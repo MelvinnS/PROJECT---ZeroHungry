@@ -12,8 +12,21 @@ export const metadata: Metadata = {
     "Bandingkan untung jual mentah langsung vs mengolahnya dulu untuk pelaku usaha pangan.",
 };
 
-export default async function KalkulatorPage() {
-  const user = await getCurrentUserProfile();
+interface KalkulatorPageProps {
+  searchParams: Promise<{
+    nama?: string;
+    kg?: string;
+    biaya?: string;
+  }>;
+}
+
+export default async function KalkulatorPage({
+  searchParams,
+}: KalkulatorPageProps) {
+  const [user, resolvedParams] = await Promise.all([
+    getCurrentUserProfile(),
+    searchParams,
+  ]);
 
   if (!user) {
     redirect("/masuk?next=/dashboard/kalkulator");
@@ -49,5 +62,46 @@ export default async function KalkulatorPage() {
     );
   }
 
-  return <KalkulatorClient />;
+  // Sanitasi searchParams
+  let initialNama = "";
+  let initialJumlahKg = "";
+  let initialBiayaOlahPerKg = "";
+
+  if (resolvedParams?.nama && typeof resolvedParams.nama === "string") {
+    initialNama = resolvedParams.nama.trim().slice(0, 80);
+  }
+  if (resolvedParams?.kg) {
+    const parsedKg = parseFloat(String(resolvedParams.kg));
+    if (!isNaN(parsedKg) && parsedKg > 0) {
+      initialJumlahKg = String(parsedKg);
+    }
+  }
+  if (resolvedParams?.biaya) {
+    const parsedBiaya = parseInt(
+      String(resolvedParams.biaya).replace(/\D/g, ""),
+      10
+    );
+    if (!isNaN(parsedBiaya) && parsedBiaya > 0) {
+      initialBiayaOlahPerKg = parsedBiaya.toLocaleString("id-ID");
+    }
+  }
+
+  const hasPrefill = Boolean(
+    initialNama || initialJumlahKg || initialBiayaOlahPerKg
+  );
+
+  return (
+    <KalkulatorClient
+      initialValues={
+        hasPrefill
+          ? {
+              namaBahan: initialNama,
+              jumlahKg: initialJumlahKg,
+              biayaOlahPerKg: initialBiayaOlahPerKg,
+            }
+          : undefined
+      }
+      hasPrefill={hasPrefill}
+    />
+  );
 }

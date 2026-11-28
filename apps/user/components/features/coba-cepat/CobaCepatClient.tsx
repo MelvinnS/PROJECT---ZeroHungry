@@ -16,11 +16,13 @@ import type { HasilMulti, InputMulti } from "@/lib/schemas-multi";
 interface CobaCepatClientProps {
   initialNama?: string;
   isLoggedIn?: boolean;
+  tipePengguna?: "rumah_tangga" | "usaha";
 }
 
 export const CobaCepatClient: React.FC<CobaCepatClientProps> = ({
   initialNama = "",
   isLoggedIn = false,
+  tipePengguna = "rumah_tangga",
 }) => {
   const formattedNama = initialNama
     ? initialNama.charAt(0).toUpperCase() + initialNama.slice(1)
@@ -164,6 +166,7 @@ export const CobaCepatClient: React.FC<CobaCepatClientProps> = ({
           onSubmit={handleSubmitForm}
           isLoading={false}
           serverError={serverError}
+          tipePengguna={tipePengguna}
         />
       )}
 
@@ -177,6 +180,7 @@ export const CobaCepatClient: React.FC<CobaCepatClientProps> = ({
           inputPayload={submittedPayloadSingle}
           source={source}
           isLoggedIn={isLoggedIn}
+          tipePengguna={tipePengguna}
           onReset={handleReset}
         />
       )}
@@ -187,6 +191,7 @@ export const CobaCepatClient: React.FC<CobaCepatClientProps> = ({
           inputPayload={submittedPayloadMulti}
           source={source}
           isLoggedIn={isLoggedIn}
+          tipePengguna={tipePengguna}
           onReset={handleReset}
         />
       )}

@@ -25,7 +25,28 @@ interface HasilAnalisisProps {
   inputPayload?: InputAnalisis | null;
   source: "live" | "fallback" | null;
   isLoggedIn?: boolean;
+  tipePengguna?: "rumah_tangga" | "usaha";
   onReset: () => void;
+}
+
+function konversiKeKg(jumlah: number, satuan: string): number {
+  const s = (satuan || "").toLowerCase().trim();
+  switch (s) {
+    case "kg":
+      return jumlah * 1;
+    case "gram":
+      return jumlah / 1000;
+    case "liter":
+      return jumlah * 1;
+    case "porsi":
+      return jumlah * 0.25;
+    case "buah":
+      return jumlah * 0.2;
+    case "ikat":
+      return jumlah * 0.3;
+    default:
+      return jumlah * 1;
+  }
 }
 
 export const HasilAnalisis: React.FC<HasilAnalisisProps> = ({
@@ -33,6 +54,7 @@ export const HasilAnalisis: React.FC<HasilAnalisisProps> = ({
   inputPayload,
   source,
   isLoggedIn = false,
+  tipePengguna = "rumah_tangga",
   onReset,
 }) => {
   // Hanya satu kartu accordion ide olahan yang terbuka sekali waktu
@@ -259,15 +281,36 @@ export const HasilAnalisis: React.FC<HasilAnalisisProps> = ({
               </div>
             ) : (
               <div className="flex flex-col gap-4">
-                {data.ide_olahan.map((ide, idx) => (
-                  <IdeOlahanCard
-                    key={idx}
-                    index={idx}
-                    ide={ide}
-                    isOpen={openCardIndex === idx}
-                    onToggle={() => handleToggleCard(idx)}
-                  />
-                ))}
+                {data.ide_olahan.map((ide, idx) => {
+                  let aksiKalkulator: { href: string } | undefined = undefined;
+                  if (tipePengguna === "usaha") {
+                    const rawKg = inputPayload
+                      ? konversiKeKg(inputPayload.jumlah, inputPayload.satuan)
+                      : 1;
+                    const jumlahKg = Math.max(0.1, Math.round(rawKg * 10) / 10);
+                    const biayaPerKg =
+                      jumlahKg > 0
+                        ? Math.round(ide.estimasi_biaya_rp / jumlahKg)
+                        : 0;
+                    const namaParam = encodeURIComponent(
+                      (ide.nama || data.bahan.nama_standar).slice(0, 80)
+                    );
+                    aksiKalkulator = {
+                      href: `/dashboard/kalkulator?nama=${namaParam}&kg=${jumlahKg}&biaya=${biayaPerKg}`,
+                    };
+                  }
+
+                  return (
+                    <IdeOlahanCard
+                      key={idx}
+                      index={idx}
+                      ide={ide}
+                      isOpen={openCardIndex === idx}
+                      onToggle={() => handleToggleCard(idx)}
+                      aksiKalkulator={aksiKalkulator}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>

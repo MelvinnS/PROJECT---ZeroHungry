@@ -70,6 +70,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   >("semua");
 
   const namaDepan = profil.nama ? profil.nama.split(" ")[0] : "Teman";
+  const isUsaha = profil.role === "usaha" || profil.role === "admin";
+  const sapaanNama = isUsaha
+    ? (profil.nama_usaha?.trim() || namaDepan)
+    : namaDepan;
+  const subtitleSapaan = isUsaha
+    ? (profil.tipe_usaha ? `${profil.tipe_usaha} · Dashboard Usaha` : "Dashboard Usaha")
+    : "Selamat datang kembali";
 
   // Filter daftar riwayat secara live
   const filteredRiwayat = useMemo(() => {
@@ -108,10 +115,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight">
-              Halo, {namaDepan}!
+              Halo, {sapaanNama}!
             </h1>
             <p className="text-xs sm:text-sm text-[#6B6B6B] mt-0.5">
-              Selamat datang kembali
+              {subtitleSapaan}
             </p>
           </div>
         </div>
@@ -154,7 +161,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="relative z-10 flex flex-col items-start max-w-xl">
           <span className="text-xs font-bold uppercase tracking-wider text-white/80 mb-2">
-            FOOD RESCUE TOTAL
+            {isUsaha ? "LIMBAH PANGAN DICEGAH" : "FOOD RESCUE TOTAL"}
           </span>
           <div className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight tabular-nums">
             {formatKg(ringkasan.totalKg)} kg
@@ -173,7 +180,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          C) SEARCH PILL
+          C) KALKULATOR CARD (khusus usaha/admin, langsung di bawah hero)
+         ───────────────────────────────────────────────────────────── */}
+      {isUsaha && (
+        <div className="bg-[#E8F5EC] rounded-[28px] p-5 sm:p-6 border-2 border-[#1B6B3A]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-white text-[#1B6B3A] flex items-center justify-center shrink-0 shadow-xs">
+              <Calculator className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm sm:text-base text-[#0F4D2E]">
+                Kalkulator Mentah vs Olahan
+              </h3>
+              <p className="text-xs text-[#1B6B3A]/80 mt-0.5">
+                Bandingkan untung jual mentah dan olah dulu.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/dashboard/kalkulator"
+            className="inline-flex items-center justify-center gap-2 bg-[#1B6B3A] hover:bg-[#0F4D2E] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full transition-all shrink-0 min-h-[44px]"
+          >
+            <span>Buka Kalkulator</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          D) SEARCH PILL
          ───────────────────────────────────────────────────────────── */}
       <div className="relative w-full">
         <div className="w-full bg-[#F3F7F4] border border-black/[0.04] focus-within:border-[#1B6B3A]/40 focus-within:bg-white rounded-full px-5 py-3 min-h-[48px] flex items-center gap-3 transition-all shadow-xs">
@@ -217,10 +252,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <div>
               <div className="text-xs sm:text-base md:text-lg font-black text-[#111111] tabular-nums truncate">
-                {ringkasan.totalPorsi} porsi
+                {isUsaha ? `${riwayat.length} analisis` : `${ringkasan.totalPorsi} porsi`}
               </div>
               <div className="text-[11px] sm:text-xs text-[#6B6B6B] font-medium mt-0.5">
-                setara
+                {isUsaha ? "tersimpan" : "setara"}
               </div>
             </div>
           </div>
@@ -241,31 +276,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* G) KARTU KHUSUS USAHA/ADMIN: KALKULATOR MENTAH VS OLAHAN */}
-        {(profil.role === "usaha" || profil.role === "admin") && (
-          <div className="mt-4 bg-[#F3F7F4] rounded-[28px] p-5 sm:p-6 border border-black/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-full bg-[#E8F5EC] text-[#1B6B3A] flex items-center justify-center shrink-0 shadow-xs">
-                <Calculator className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="font-bold text-sm sm:text-base text-[#111111]">
-                  Kalkulator Mentah vs Olahan
-                </h3>
-                <p className="text-xs text-[#6B6B6B] mt-0.5">
-                  Bandingkan untung jual mentah dan olah dulu.
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/dashboard/kalkulator"
-              className="inline-flex items-center justify-center gap-2 bg-[#1B6B3A] hover:bg-[#0F4D2E] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full transition-all shrink-0 min-h-[44px]"
-            >
-              <span>Buka Kalkulator</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        )}
       </div>
 
       {/* ─────────────────────────────────────────────────────────────

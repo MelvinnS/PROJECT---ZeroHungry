@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Calculator } from "lucide-react";
+import { Calculator, Sparkles } from "lucide-react";
 import {
   type InputKalkulator,
   type HasilKalkulator as HasilKalkulatorType,
@@ -26,6 +26,11 @@ const INITIAL_FORM_STATE: FormState = {
   biayaTetap: "",
 };
 
+interface KalkulatorClientProps {
+  initialValues?: Partial<FormState>;
+  hasPrefill?: boolean;
+}
+
 // Helper konversi string ke angka
 function parseRupiahStr(str: string): number | undefined {
   if (!str.trim()) return undefined;
@@ -42,8 +47,14 @@ function parseDecimalStr(str: string): number | undefined {
   return num;
 }
 
-export const KalkulatorClient: React.FC = () => {
-  const [formValues, setFormValues] = useState<FormState>(INITIAL_FORM_STATE);
+export const KalkulatorClient: React.FC<KalkulatorClientProps> = ({
+  initialValues,
+  hasPrefill = false,
+}) => {
+  const [formValues, setFormValues] = useState<FormState>(() => ({
+    ...INITIAL_FORM_STATE,
+    ...initialValues,
+  }));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   // Parse form values ke InputKalkulator
@@ -160,7 +171,15 @@ export const KalkulatorClient: React.FC = () => {
       {/* Grid Dua Kolom (Desktop lg: dua kolom, form kiri lebih sempit) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Kolom Form (Kiri, 5 kolom dari 12) */}
-        <div className="lg:col-span-5 no-print">
+        <div className="lg:col-span-5 no-print flex flex-col gap-4">
+          {hasPrefill && (
+            <div className="p-4 rounded-2xl bg-[#E8F5EC] border border-[#1B6B3A]/20 flex items-start gap-3 text-xs sm:text-sm text-[#0F4D2E]">
+              <Sparkles className="w-4 h-4 text-[#1B6B3A] shrink-0 mt-0.5" />
+              <p className="font-medium leading-relaxed">
+                Data diisi dari hasil analisis. Lengkapi harga jual mentah, hasil olahan (%), dan harga olahan.
+              </p>
+            </div>
+          )}
           <KalkulatorForm
             formValues={formValues}
             errors={errors}
