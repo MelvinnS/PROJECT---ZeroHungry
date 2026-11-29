@@ -4,14 +4,15 @@ import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-plus-jakarta-sans",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Admin | Dari Sisa Jadi Nilai",
-  description: "Panel administrasi platform Dari Sisa Jadi Nilai.",
+  title: "Food Rescue Admin Panel | Dari Sisa Jadi Nilai",
+  description:
+    "Panel administrasi Food Rescue untuk memantau ekosistem penyelamatan pangan nasional, pengguna, resep, dan mitra usaha.",
 };
 
 export default function RootLayout({
@@ -21,7 +22,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id" className={`${plusJakartaSans.variable} h-full antialiased`}>
-      <body className="min-h-screen bg-surface text-ink font-sans">
+      <body className="min-h-screen bg-bg-page text-ink font-sans">
         {children}
       </body>
     </html>
