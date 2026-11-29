@@ -39,6 +39,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -48,6 +49,17 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
     setPrevPathname(pathname);
     setIsOpen(false);
   }
+
+  // Bayangan tipis pada Navbar saat halaman di-scroll
+  useEffect(() => {
+    const onScroll = () => {
+      const scrolled = window.scrollY > 8;
+      setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Handle tombol Escape untuk menutup panel mobile & kunci scroll body saat terbuka
   useEffect(() => {
@@ -86,16 +98,20 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
   return (
     <header className="sticky top-0 z-50 w-full">
       {/* Bar Navigasi Atas dengan Efek Blur Terisolasi */}
-      <div className="w-full h-16 md:h-[68px] bg-white/90 backdrop-blur-md border-b border-black/[0.06] transition-all">
-        <div className="max-w-6xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between">
+      <div
+        className={`w-full h-16 md:h-20 bg-white/95 backdrop-blur-md border-b border-[#F3F4F6] transition-shadow duration-200 ${
+          isScrolled ? "shadow-[0_4px_20px_rgba(0,0,0,0.04)]" : ""
+        }`}
+      >
+        <div className="max-w-[1240px] mx-auto h-full px-5 sm:px-8 flex items-center justify-between">
           {/* Kiri: Logo + Nama Brand */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full p-1"
+            className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl p-1"
             onClick={() => setIsOpen(false)}
           >
-            <Logo size={36} />
-            <span className="font-bold text-ink text-base sm:text-lg tracking-tight group-hover:text-primary transition-colors">
+            <Logo size={40} />
+            <span className="font-bold text-ink text-[17px] min-[380px]:text-[20px] tracking-[-0.5px] group-hover:text-primary transition-colors">
               <span className="hidden min-[380px]:inline">Dari Sisa Jadi Nilai</span>
               <span className="inline min-[380px]:hidden">Sisa Jadi Nilai</span>
             </span>
@@ -103,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
 
           {/* Tengah (Desktop >= 768px): Wadah Pill Abu Muda Berisi Tepat 3 Item */}
           <nav
-            className="hidden md:flex items-center bg-[#F0F3F0] p-1 rounded-full border border-black/[0.03]"
+            className="hidden md:flex items-center bg-[#F6F7F6] p-[7px] rounded-full"
             aria-label="Navigasi Utama"
           >
             {NAV_ITEMS.map((item) => {
@@ -112,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 select-none ${
+                  className={`px-5 py-2 rounded-full text-[15px] font-medium transition-all duration-200 select-none ${
                     active
                       ? "bg-primary text-white shadow-sm font-semibold"
                       : "text-ink hover:text-primary hover:bg-black/[0.03]"
@@ -129,16 +145,16 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
           <div className="hidden md:flex items-center gap-3">
             {user ? (
               <>
-                <span className="text-sm font-medium text-ink/80 max-w-[130px] truncate" title={`Halo, ${user.nama}`}>
+                <span className="text-[15px] font-medium text-ink/80 max-w-[130px] truncate" title={`Halo, ${user.nama}`}>
                   Halo, <strong className="font-semibold text-primary">{namaDepan}</strong>
                 </span>
-                <Button variant="outline" size="md" href="/dashboard">
+                <Button variant="outline" size="md" href="/dashboard" className="text-[15px]">
                   Dashboard
                 </Button>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-rose-600 transition-colors px-2 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-muted hover:text-rose-600 transition-colors px-2 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   title="Keluar dari akun"
                   aria-label="Keluar dari akun"
                 >
@@ -148,10 +164,10 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
               </>
             ) : (
               <>
-                <Button variant="outline" size="md" href="/masuk">
+                <Button variant="outline" size="md" href="/masuk" className="text-[15px]">
                   Masuk
                 </Button>
-                <Button variant="primary" size="md" href="/daftar">
+                <Button variant="primary" size="md" href="/daftar" className="text-[15px]">
                   Daftar Gratis
                 </Button>
               </>

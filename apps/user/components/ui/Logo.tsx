@@ -5,7 +5,9 @@ interface LogoProps {
   size?: number;
 }
 
-export const Logo: React.FC<LogoProps> = ({ className = "", size = 32 }) => {
+export const Logo: React.FC<LogoProps> = ({ className = "", size = 40 }) => {
+  const rx = size <= 28 ? 9.14 : 12.8;
+
   return (
     <svg
       width={size}
@@ -16,8 +18,8 @@ export const Logo: React.FC<LogoProps> = ({ className = "", size = 32 }) => {
       className={`shrink-0 ${className}`}
       aria-label="Logo Dari Sisa Jadi Nilai"
     >
-      {/* Lingkaran dasar lembut */}
-      <circle cx="16" cy="16" r="16" fill="#E8F5EC" />
+      {/* Kotak dasar lembut sesuai spek Figma */}
+      <rect width="32" height="32" rx={rx} fill="#EAF5EE" />
       
       {/* Daun di atas mangkuk (simbol kesegaran & nilai sisa) */}
       <path
