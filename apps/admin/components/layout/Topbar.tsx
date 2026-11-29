@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   BadgeCheck,
   Bell,
   CheckCheck,
+  History,
   Leaf,
   LogOut,
   Menu,
   Moon,
   Search,
-  Settings,
   Sun,
   User,
 } from "lucide-react";
@@ -24,18 +24,23 @@ import { GlassRippleLayer } from "@/components/ui/GlassRippleLayer";
 interface TopbarProps {
   onOpenMobileMenu: () => void;
   onOpenCommandPalette: () => void;
+  onOpenProfileModal: () => void;
+  onOpenAuditLog: () => void;
   onRequestLogout: () => void;
 }
 
 export function Topbar({
   onOpenMobileMenu,
   onOpenCommandPalette,
+  onOpenProfileModal,
+  onOpenAuditLog,
   onRequestLogout,
 }: TopbarProps) {
   const {
     activeRoute,
     theme,
     toggleTheme,
+    profile,
     notifications,
     unreadNotificationsCount,
     markAllNotificationsRead,
@@ -55,13 +60,14 @@ export function Topbar({
       : "Cari bahan, resep, pengguna, atau laporan...";
 
   const [rescuePopoverOpen, setRescuePopoverOpen] = useState(false);
-  const [rescueAnchor, setRescueAnchor] = useState<DOMRect | null>(null);
+  const rescueBtnRef = useRef<HTMLButtonElement>(null);
 
   const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
-  const [notifAnchor, setNotifAnchor] = useState<DOMRect | null>(null);
+  const [notifTab, setNotifTab] = useState<"all" | "unread">("all");
+  const notifBtnRef = useRef<HTMLButtonElement>(null);
 
   const [profilePopoverOpen, setProfilePopoverOpen] = useState(false);
-  const [profileAnchor, setProfileAnchor] = useState<DOMRect | null>(null);
+  const profileBtnRef = useRef<HTMLButtonElement>(null);
 
   const {
     ripples: profileRipples,
@@ -83,10 +89,15 @@ export function Topbar({
     (ADMIN_PROFILE.dailyRescueKg / ADMIN_PROFILE.dailyTargetKg) * 100
   );
 
+  const displayedNotifs =
+    notifTab === "unread"
+      ? notifications.filter((n) => !n.read)
+      : notifications;
+
   return (
     <header className="theme-transition sticky top-0 z-[50] h-[52px] w-full border-b border-[var(--border)] bg-bg-inner/95 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1180px] items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Left: Hamburger (<1024px) + Search Input (>=768px) */}
+        {/* Left: Hamburger + Search */}
         <div className="flex flex-1 items-center gap-2.5 min-w-0">
           <GlassButton
             variant="icon"
@@ -115,7 +126,6 @@ export function Topbar({
 
         {/* Right: Actions + Profile */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Mobile Search Button (<768px) */}
           <GlassButton
             variant="icon"
             onClick={onOpenCommandPalette}
@@ -127,11 +137,9 @@ export function Topbar({
 
           {/* Chip Penyelamatan */}
           <button
+            ref={rescueBtnRef}
             type="button"
-            onClick={(e) => {
-              setRescueAnchor(e.currentTarget.getBoundingClientRect());
-              setRescuePopoverOpen((v) => !v);
-            }}
+            onClick={() => setRescuePopoverOpen((v) => !v)}
             onPointerDown={onChipPointerDown}
             onKeyDown={onChipKeyDown}
             aria-expanded={rescuePopoverOpen}
@@ -160,7 +168,18 @@ export function Topbar({
             </span>
           </button>
 
-          {/* Theme Toggle Button */}
+          {/* Audit Log Button */}
+          <GlassButton
+            variant="icon"
+            onClick={onOpenAuditLog}
+            aria-label="Log Aktivitas Admin"
+            title="Log Aktivitas Admin"
+            className="h-10 w-10 md:h-8 md:w-8"
+          >
+            <History className="h-4 w-4 text-ink" aria-hidden="true" />
+          </GlassButton>
+
+          {/* Theme Toggle */}
           <GlassButton
             variant="icon"
             onClick={toggleTheme}
@@ -193,11 +212,9 @@ export function Topbar({
 
           {/* Notification Button */}
           <GlassButton
+            ref={notifBtnRef}
             variant="icon"
-            onClick={(e) => {
-              setNotifAnchor(e.currentTarget.getBoundingClientRect());
-              setNotifPopoverOpen((v) => !v);
-            }}
+            onClick={() => setNotifPopoverOpen((v) => !v)}
             aria-expanded={notifPopoverOpen}
             aria-label={`Notifikasi (${unreadNotificationsCount} belum dibaca)`}
             className="h-10 w-10 md:h-8 md:w-8 relative"
@@ -218,15 +235,14 @@ export function Topbar({
 
           {/* Profile Pill */}
           <button
+            ref={profileBtnRef}
             type="button"
-            onClick={(e) => {
-              setProfileAnchor(e.currentTarget.getBoundingClientRect());
-              setProfilePopoverOpen((v) => !v);
-            }}
+            onClick={() => setProfilePopoverOpen((v) => !v)}
             onPointerDown={onProfilePointerDown}
             onKeyDown={onProfileKeyDown}
+            aria-haspopup="menu"
             aria-expanded={profilePopoverOpen}
-            aria-label={`Menu profil ${ADMIN_PROFILE.name}, ${ADMIN_PROFILE.role}`}
+            aria-label={`Menu profil ${profile.displayName}, ${profile.role}`}
             className={`glass-interactive ${
               isProfileBlurring ? "glass-interactive--blurring" : ""
             } inline-flex h-[40px] md:h-[34px] items-center gap-2 rounded-full bg-[var(--bg-soft)] pl-1 pr-1 md:pr-2.5 cursor-pointer hover:opacity-90`}
@@ -236,15 +252,24 @@ export function Topbar({
               onRemoveRipple={removeProfileRipple}
             />
             <span className="glass-interactive-content relative z-10 inline-flex items-center gap-2">
-              <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#E6F4EA] text-[11px] font-bold text-[#1E6B43]">
-                {ADMIN_PROFILE.initials}
-              </span>
+              {profile.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={profile.avatarUrl}
+                  alt={profile.displayName}
+                  className="h-[26px] w-[26px] rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#E6F4EA] text-[11px] font-bold text-[#1E6B43]">
+                  {profile.initials}
+                </span>
+              )}
               <span className="hidden md:flex flex-col items-start text-left leading-none">
-                <span className="text-[12px] font-semibold text-ink">
-                  {ADMIN_PROFILE.name}
+                <span className="text-[12px] font-semibold text-ink max-w-[130px] truncate">
+                  {profile.displayName}
                 </span>
                 <span className="mt-0.5 text-[10px] text-muted">
-                  {ADMIN_PROFILE.role}
+                  {profile.role}
                 </span>
               </span>
               <BadgeCheck
@@ -260,11 +285,11 @@ export function Topbar({
       <GlassPopover
         isOpen={rescuePopoverOpen}
         onClose={() => setRescuePopoverOpen(false)}
-        anchorRect={rescueAnchor}
+        anchorEl={rescueBtnRef.current}
         align="right"
         title="Ringkasan Penyelamatan Hari Ini"
       >
-        <div className="space-y-3">
+        <div className="space-y-3 p-1">
           <div className="flex items-baseline justify-between text-xs">
             <span className="text-muted">Capaian harian</span>
             <span className="font-bold text-[#1E6B43] dark:text-[#9BF5A8]">
@@ -292,39 +317,52 @@ export function Topbar({
         </div>
       </GlassPopover>
 
-      {/* Popover: Notifikasi */}
+      {/* Popover: Notification Center */}
       <GlassPopover
         isOpen={notifPopoverOpen}
         onClose={() => setNotifPopoverOpen(false)}
-        anchorRect={notifAnchor}
+        anchorEl={notifBtnRef.current}
         align="right"
-        widthClass="w-80"
-        title="Notifikasi"
+        widthClass="w-[320px]"
+        title="Pusat Notifikasi"
       >
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted">
-              {unreadNotificationsCount} belum dibaca
-            </span>
+        <div className="space-y-2.5 p-1">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 rounded-full bg-[var(--bg-soft)] p-0.5">
+              {(["all", "unread"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setNotifTab(tab)}
+                  className={`h-[24px] rounded-full px-2.5 text-[11px] font-semibold cursor-pointer ${
+                    notifTab === tab
+                      ? "bg-[#1E6B43] text-white"
+                      : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {tab === "all" ? "Semua" : `Belum dibaca (${unreadNotificationsCount})`}
+                </button>
+              ))}
+            </div>
             {unreadNotificationsCount > 0 ? (
               <button
                 type="button"
                 onClick={markAllNotificationsRead}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E6B43] dark:text-[#9BF5A8] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E6B43] dark:text-[#9BF5A8] hover:underline cursor-pointer"
               >
                 <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                Tandai semua dibaca
+                Tandai dibaca
               </button>
             ) : null}
           </div>
 
-          {notifications.length === 0 ? (
+          {displayedNotifs.length === 0 ? (
             <p className="py-6 text-center text-xs text-muted">
-              Belum ada notifikasi baru.
+              Tidak ada notifikasi pada filter ini.
             </p>
           ) : (
-            <ul className="space-y-1.5 max-h-72 overflow-y-auto">
-              {notifications.map((n) => (
+            <ul className="space-y-1.5 max-h-72 overflow-y-auto admin-thin-scroll">
+              {displayedNotifs.map((n) => (
                 <li key={n.id}>
                   <button
                     type="button"
@@ -358,53 +396,45 @@ export function Topbar({
         </div>
       </GlassPopover>
 
-      {/* Popover: Profil */}
+      {/* Solid Profile Popover (ONLY Profil Saya & Keluar; NO Pengaturan) */}
       <GlassPopover
         isOpen={profilePopoverOpen}
         onClose={() => setProfilePopoverOpen(false)}
-        anchorRect={profileAnchor}
+        anchorEl={profileBtnRef.current}
         align="right"
-        widthClass="w-56"
+        widthClass="w-[280px]"
+        roleType="menu"
       >
         <div className="space-y-1">
-          <div className="border-b border-[var(--border)] pb-2 mb-1 px-2">
-            <p className="text-[12px] font-semibold text-ink">
-              {ADMIN_PROFILE.name}
+          <div className="border-b border-[var(--border)] px-2.5 pt-1.5 pb-2.5 mb-1">
+            <p className="text-[13px] font-semibold text-ink truncate">
+              {profile.displayName}
             </p>
-            <p className="text-[11px] text-muted">{ADMIN_PROFILE.email}</p>
+            <p className="text-[11px] text-muted truncate">{profile.email}</p>
           </div>
           <button
             type="button"
+            role="menuitem"
             onClick={() => {
               setProfilePopoverOpen(false);
-              navigate("pengaturan");
+              onOpenProfileModal();
             }}
-            className="flex w-full h-[34px] items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
+            className="flex w-full h-[36px] items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
           >
             <User className="h-4 w-4 text-muted" aria-hidden="true" />
-            Profil Saya
+            <span>Profil Saya</span>
           </button>
           <button
             type="button"
-            onClick={() => {
-              setProfilePopoverOpen(false);
-              navigate("pengaturan");
-            }}
-            className="flex w-full h-[34px] items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
-          >
-            <Settings className="h-4 w-4 text-muted" aria-hidden="true" />
-            Pengaturan
-          </button>
-          <button
-            type="button"
+            role="menuitem"
             onClick={() => {
               setProfilePopoverOpen(false);
               onRequestLogout();
             }}
-            className="flex w-full h-[34px] items-center gap-2 rounded-lg px-2.5 text-xs font-semibold text-[#D92D20] hover:bg-[#FEE4E2]/60 cursor-pointer"
+            className="flex w-full h-[36px] items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-semibold text-[#D92D20] hover:bg-[#FEE4E2]/60 cursor-pointer"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            Keluar
+            <span>Keluar</span>
           </button>
         </div>
       </GlassPopover>

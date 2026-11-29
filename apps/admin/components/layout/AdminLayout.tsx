@@ -4,19 +4,28 @@ import React, { useEffect, useState } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandPalette } from "@/components/features/dashboard/CommandPalette";
+import { ProfileModal } from "@/components/features/profile/ProfileModal";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { GlassDrawer } from "@/components/ui/GlassDrawer";
+import { GlassModal } from "@/components/ui/GlassModal";
+import { GlassButton } from "@/components/ui/GlassButton";
 import { useAdminStore } from "@/lib/admin-store";
 import { useToast } from "@/components/ui/ToastProvider";
+import { Download } from "lucide-react";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
 export function AdminLayout({ children }: AdminLayoutProps) {
-  const { activeRoute, navigate } = useAdminStore();
+  const { activeRoute, navigate, auditLogs } = useAdminStore();
   const { showToast } = useToast();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isAuditOpen, setIsAuditOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [auditFilter, setAuditFilter] = useState<string>("all");
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   useEffect(() => {
@@ -24,11 +33,48 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setIsPaletteOpen((prev) => !prev);
+      } else if (
+        e.key === "?" &&
+        !["INPUT", "TEXTAREA", "SELECT"].includes(
+          (e.target as HTMLElement)?.tagName
+        ) &&
+        !(e.target as HTMLElement)?.isContentEditable
+      ) {
+        e.preventDefault();
+        setIsShortcutsOpen((prev) => !prev);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  const filteredLogs = auditLogs.filter(
+    (l) => auditFilter === "all" || l.category === auditFilter
+  );
+
+  const exportAuditCsv = () => {
+    const headers = ["Aktor", "Aksi", "Target", "Kategori", "Waktu"];
+    const rows = filteredLogs.map((l) => [
+      l.actor,
+      l.action,
+      l.target,
+      l.category,
+      l.timestamp,
+    ]);
+    const csv = [headers, ...rows]
+      .map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "log-aktivitas-admin.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast({ message: "Log aktivitas diekspor ke CSV.", tone: "success" });
+  };
 
   return (
     <div
@@ -46,6 +92,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         <Topbar
           onOpenMobileMenu={() => setIsDrawerOpen(true)}
           onOpenCommandPalette={() => setIsPaletteOpen(true)}
+          onOpenProfileModal={() => setIsProfileOpen(true)}
+          onOpenAuditLog={() => setIsAuditOpen(true)}
           onRequestLogout={() => setLogoutConfirmOpen(true)}
         />
 
@@ -61,6 +109,90 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         onClose={() => setIsPaletteOpen(false)}
         onSelectRoute={navigate}
       />
+
+      <ProfileModal
+        isOpen={isProfileOpen}
+        onClose={() => setIsProfileOpen(false)}
+      />
+
+      {/* Audit Log Drawer */}
+      <GlassDrawer
+        isOpen={isAuditOpen}
+        onClose={() => setIsAuditOpen(false)}
+        side="right"
+        title="Log Aktivitas Admin"
+        subtitle="Jejak perubahan data secara real-time"
+        widthClass="w-[390px] max-w-[92vw]"
+      >
+        <div className="p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <select
+              value={auditFilter}
+              onChange={(e) => setAuditFilter(e.target.value)}
+              aria-label="Filter kategori log"
+              className="h-[32px] rounded-full bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[12px] text-ink"
+            >
+              <option value="all">Semua Aktivitas</option>
+              <option value="recipe">Resep</option>
+              <option value="ingredient">Bahan</option>
+              <option value="profile">Profil</option>
+              <option value="partner">Mitra</option>
+            </select>
+            <GlassButton
+              variant="outline"
+              onClick={exportAuditCsv}
+              className="h-[32px] px-3 text-[11px]"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Ekspor CSV
+            </GlassButton>
+          </div>
+          <ul className="space-y-2">
+            {filteredLogs.map((log) => (
+              <li
+                key={log.id}
+                className="rounded-[12px] bg-[var(--bg-soft)] border border-[var(--border)] p-3 text-[12px]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-ink">{log.actor}</span>
+                  <span className="text-[10px] text-muted">{log.timestamp}</span>
+                </div>
+                <p className="mt-0.5 text-[var(--text-2)]">
+                  {log.action}: <strong className="text-ink">{log.target}</strong>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </GlassDrawer>
+
+      {/* Keyboard Shortcuts Help Modal (?) */}
+      <GlassModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
+        maxWidthClass="max-w-sm"
+        title="Pintasan Keyboard Admin"
+        description="Gunakan pintasan berikut untuk navigasi lebih cepat."
+      >
+        <ul className="space-y-2 text-[12px]">
+          {[
+            { key: "Ctrl / Cmd + K", desc: "Buka pencarian global lintas modul" },
+            { key: "?", desc: "Tampilkan daftar pintasan keyboard" },
+            { key: "Esc", desc: "Tutup modal, drawer, atau popover aktif" },
+            { key: "Panah Kiri / Kanan", desc: "Navigasi titik grafik & tab" },
+          ].map((item) => (
+            <li
+              key={item.key}
+              className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-soft)] px-3 py-2 border border-[var(--border)]"
+            >
+              <span className="text-[var(--text-2)]">{item.desc}</span>
+              <kbd className="rounded bg-bg-inner px-2 py-0.5 text-[11px] font-semibold text-ink border border-[var(--border)] whitespace-nowrap">
+                {item.key}
+              </kbd>
+            </li>
+          ))}
+        </ul>
+      </GlassModal>
 
       <ConfirmDialog
         isOpen={logoutConfirmOpen}
