@@ -80,7 +80,7 @@ export const OLAHAN: Olahan[] = [
       "Iris tipis adonan yang mengeras, jemur di bawah sinar matahari hingga kering garing.",
       "Goreng kerupuk kering dalam minyak panas melimpah hingga mekar renyah.",
     ],
-    gambar: "/images/katalog/kerupuk-nasi-renyah.jpg",
+    gambar: "/images/katalog/kerupuk-gendar-nasi.jpg",
   },
   {
     slug: "mendol-tempe-gurih-daun",
@@ -108,7 +108,7 @@ export const OLAHAN: Olahan[] = [
       "Kepal-kepal adonan membentuk lonjong padat agar tidak hancur saat digoreng.",
       "Goreng dalam minyak panas dengan api sedang hingga bagian luar berkulit kecokelatan renyah.",
     ],
-    gambar: "/images/katalog/mendol-tempe-gurih-daun.jpg",
+    gambar: "/images/katalog/mendol-tempe-pedas-gurih.jpg",
   },
   {
     slug: "tepung-singkong-gurih",
@@ -134,7 +134,7 @@ export const OLAHAN: Olahan[] = [
       "Blender singkong kering hingga menjadi butiran tepung halus, lalu ayak merata.",
       "Simpan dalam toples kaca kedap udara untuk bahan baluran gorengan krispi.",
     ],
-    gambar: "/images/katalog/tepung-singkong-gurih.jpg",
+    gambar: "/images/katalog/tepung-singkong-serbaguna.jpg",
   },
   {
     slug: "bolu-pisang-kukus-lembut",
@@ -163,7 +163,7 @@ export const OLAHAN: Olahan[] = [
       "Tambahkan minyak sayur, aduk lipat perlahan sampai adonan tercampur rata tanpa gelembung.",
       "Tuang adonan ke dalam loyang beralas margarin, kukus selama 30 menit hingga matang saat dites tusuk.",
     ],
-    gambar: "/images/katalog/bolu-pisang-kukus-lembut.jpg",
+    gambar: "/images/katalog/bolu-pisang-kukus.jpg",
   },
   {
     slug: "nasi-bakar-jamur-kemangi",
@@ -192,7 +192,7 @@ export const OLAHAN: Olahan[] = [
       "Bungkus porsi nasi di atas daun pisang, gulung padat dan semat kedua ujungnya dengan lidi.",
       "Bakar di atas teflon atau wajan datar bolak-balik hingga aroma daun pisang wangi terbakar.",
     ],
-    gambar: "/images/katalog/nasi-bakar-jamur-kemangi.jpg",
+    gambar: "/images/katalog/nasi-bakar-aroma-daun.jpg",
   },
   {
     slug: "nugget-tempe-sayur",
@@ -249,7 +249,7 @@ export const OLAHAN: Olahan[] = [
       "Matikan api, biarkan uap panas bumbu sedikit turun.",
       "Masukkan keripik singkong goreng, aduk cepat dan rata hingga seluruh keripik terselimuti bumbu balado.",
     ],
-    gambar: "/images/katalog/keripik-singkong-balado.jpg",
+    gambar: "/images/katalog/sawut-singkong-gula-merah.jpg",
   },
   {
     slug: "keripik-singkong-renyah",
