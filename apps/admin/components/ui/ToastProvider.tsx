@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const showToast = useCallback(
     (options: ToastOptions) => {
       const id = ++nextIdRef.current;
-      setToasts((prev) => [...prev.slice(-3), { ...options, id }]);
+      setToasts((prev) => [...prev.slice(-2), { ...options, id }]);
 
       const timer = window.setTimeout(() => {
         dismissToast(id);
@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="admin-root pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 md:left-auto md:right-5 md:translate-x-0 z-[90] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5"
+        className="admin-root pointer-events-none fixed top-[60px] left-1/2 -translate-x-1/2 md:top-auto md:bottom-5 md:left-auto md:right-5 md:translate-x-0 z-[90] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5"
       >
         {toasts.map((toast) => {
           const Icon =

@@ -230,6 +230,19 @@ async function main() {
         }
       }
 
+      // g. Tahap 2: Moderasi & Tambah Resep Baru
+      await page.goto(`${BASE_URL}/admin/resep/moderasi`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("main h1", { timeout: 15000 });
+      await setTheme(page, theme);
+      await page.waitForTimeout(250);
+      await snap("tahap2-moderasi", true);
+
+      await page.goto(`${BASE_URL}/admin/resep/baru`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("main h1", { timeout: 15000 });
+      await setTheme(page, theme);
+      await page.waitForTimeout(250);
+      await snap("tahap2-resep-baru", true);
+
       await context.close();
     }
   }

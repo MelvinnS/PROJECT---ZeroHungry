@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { GlassDrawer } from "@/components/ui/GlassDrawer";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassSelect } from "@/components/ui/GlassSelect";
 import { useAdminStore } from "@/lib/admin-store";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Download } from "lucide-react";
@@ -137,18 +138,19 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       >
         <div className="p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <select
+            <GlassSelect
               value={auditFilter}
-              onChange={(e) => setAuditFilter(e.target.value)}
-              aria-label="Filter kategori log"
-              className="h-[32px] rounded-full bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[12px] text-ink"
-            >
-              <option value="all">Semua Aktivitas</option>
-              <option value="recipe">Resep</option>
-              <option value="ingredient">Bahan</option>
-              <option value="profile">Profil</option>
-              <option value="partner">Mitra</option>
-            </select>
+              onChange={(val) => setAuditFilter(val)}
+              ariaLabel="Filter kategori log"
+              options={[
+                { value: "all", label: "Semua Aktivitas" },
+                { value: "recipe", label: "Resep" },
+                { value: "ingredient", label: "Bahan" },
+                { value: "profile", label: "Profil" },
+                { value: "partner", label: "Mitra" },
+              ]}
+              className="h-[32px] rounded-full bg-[var(--bg-soft)] text-[12px]"
+            />
             <GlassButton
               variant="outline"
               onClick={exportAuditCsv}

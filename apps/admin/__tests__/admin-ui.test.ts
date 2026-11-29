@@ -297,3 +297,24 @@ test("i18n dictionary provides matching id/en keys and id-ID Intl formatters", (
   assert.ok(formatDateID("2026-11-29T00:00:00Z").includes("2026"));
   assert.equal(formatRelativeTimeID(120), "2 jam lalu");
 });
+
+import { matchKitchenIconId } from "../components/icons/kitchen";
+import {
+  DEFAULT_KITCHEN_EQUIPMENT,
+  validateNewEquipment,
+} from "../lib/kitchen-equipment";
+
+test("kitchen icon mapper and custom equipment validation work as expected", () => {
+  assert.equal(matchKitchenIconId("Spatula Silikon"), "spatula");
+  assert.equal(matchKitchenIconId("Wajan Anti Lengket"), "wajan");
+  assert.equal(matchKitchenIconId("Alat Misterius"), "umum");
+
+  const dup = validateNewEquipment("  spatula  ", DEFAULT_KITCHEN_EQUIPMENT);
+  assert.equal(dup.ok, false);
+
+  const short = validateNewEquipment("A", DEFAULT_KITCHEN_EQUIPMENT);
+  assert.equal(short.ok, false);
+
+  const valid = validateNewEquipment("Sendok Kayu Jati", DEFAULT_KITCHEN_EQUIPMENT);
+  assert.equal(valid.ok, true);
+});

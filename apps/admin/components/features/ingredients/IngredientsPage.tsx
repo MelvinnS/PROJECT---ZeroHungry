@@ -22,6 +22,7 @@ import {
 } from "@/lib/dashboard-data";
 import { useAdminStore } from "@/lib/admin-store";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassSelect } from "@/components/ui/GlassSelect";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -215,33 +216,29 @@ export function IngredientsPage({
             />
           </div>
 
-          <select
+          <GlassSelect
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            aria-label="Filter kategori komoditas"
-            className="h-11 rounded-full bg-bg-inner px-4 text-sm text-ink border border-border-subtle focus:border-[#1E6B43] focus:outline-none focus:ring-2 focus:ring-[#1E6B43]/20"
-          >
-            <option value="all">Semua Kategori</option>
-            {INGREDIENT_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setCategoryFilter(val)}
+            ariaLabel="Filter kategori komoditas"
+            options={[
+              { value: "all", label: "Semua Kategori" },
+              ...INGREDIENT_CATEGORIES.map((cat) => ({ value: cat, label: cat })),
+            ]}
+            className="h-11 rounded-full bg-bg-inner text-sm"
+          />
 
-          <select
+          <GlassSelect
             value={tempFilter}
-            onChange={(e) =>
-              setTempFilter(e.target.value as "all" | StorageTemperature)
-            }
-            aria-label="Filter kondisi suhu"
-            className="h-11 rounded-full bg-bg-inner px-4 text-sm text-ink border border-border-subtle focus:border-[#1E6B43] focus:outline-none focus:ring-2 focus:ring-[#1E6B43]/20"
-          >
-            <option value="all">Semua Suhu</option>
-            <option value="room">Suhu Ruang</option>
-            <option value="fridge">Kulkas (4°C)</option>
-            <option value="freezer">Freezer</option>
-          </select>
+            onChange={(val) => setTempFilter(val as "all" | StorageTemperature)}
+            ariaLabel="Filter kondisi suhu"
+            options={[
+              { value: "all", label: "Semua Suhu" },
+              { value: "room", label: "Suhu Ruang" },
+              { value: "fridge", label: "Kulkas (4°C)" },
+              { value: "freezer", label: "Freezer" },
+            ]}
+            className="h-11 rounded-full bg-bg-inner text-sm"
+          />
         </div>
 
         {/* Bulk Action Bar */}

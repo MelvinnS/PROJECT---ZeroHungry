@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Check,
-  ChevronDown,
   Leaf,
   Loader2,
   Snowflake,
@@ -29,6 +28,7 @@ import {
 import { useAdminStore } from "@/lib/admin-store";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassSelect } from "@/components/ui/GlassSelect";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 interface IngredientFormModalProps {
@@ -363,29 +363,22 @@ export function IngredientFormModal({
               >
                 Kategori Komoditas
               </label>
-              <div className="relative">
-                <select
-                  id="ing-category"
-                  value={values.category}
-                  onChange={(e) =>
-                    setValues((v) => ({
-                      ...v,
-                      category: e.target.value as IngredientFormValues["category"],
-                    }))
-                  }
-                  className="h-[36px] w-full min-w-0 appearance-none rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
-                >
-                  {INGREDIENT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
-                  aria-hidden="true"
-                />
-              </div>
+              <GlassSelect
+                id="ing-category"
+                value={values.category}
+                onChange={(val) =>
+                  setValues((v) => ({
+                    ...v,
+                    category: val as IngredientFormValues["category"],
+                  }))
+                }
+                options={INGREDIENT_CATEGORIES.map((cat) => ({
+                  value: cat,
+                  label: cat,
+                }))}
+                ariaLabel="Kategori Komoditas"
+                className="h-[36px] w-full"
+              />
             </div>
           </div>
 

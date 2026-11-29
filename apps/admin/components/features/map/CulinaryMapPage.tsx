@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassSelect } from "@/components/ui/GlassSelect";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassPopover } from "@/components/ui/GlassPopover";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -295,22 +296,17 @@ export function CulinaryMapPage() {
             ) : null}
           </div>
 
-          <select
+          <GlassSelect
             value={regionFilter}
-            onChange={(e) => {
-              const reg = e.target.value as RegionGroup;
+            onChange={(val) => {
+              const reg = val as RegionGroup;
               setRegionFilter(reg);
               setFlyToBounds(getRegionBounds(reg, provinces));
             }}
-            aria-label="Filter wilayah kepulauan"
-            className="h-[34px] rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-3 pr-8 text-[12px] font-medium text-ink"
-          >
-            {REGION_GROUPS.map((reg) => (
-              <option key={reg} value={reg}>
-                {reg}
-              </option>
-            ))}
-          </select>
+            ariaLabel="Filter wilayah kepulauan"
+            options={REGION_GROUPS.map((reg) => ({ value: reg, label: reg }))}
+            className="h-[34px] rounded-full bg-[var(--bg-soft)] text-[12px] font-medium"
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
