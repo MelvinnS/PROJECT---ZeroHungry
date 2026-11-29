@@ -194,3 +194,87 @@ test("culinary map helpers search provinces, compute region bounds, and build Ge
   const dishGeo = buildDishesGeoJson(INITIAL_CULINARY_DISHES);
   assert.equal(dishGeo.features.length, 30);
 });
+
+import { computePopoverPosition } from "../lib/popover-position";
+import {
+  evaluatePasswordStrength,
+  validatePasswordChange,
+  validateProfileForm,
+} from "../lib/profile-validation";
+import {
+  clampDomain,
+  computeTooltipPlacement,
+  getYAxisTicks,
+  interpolateSeriesPoints,
+  zoomDomainAround,
+} from "../lib/chart-utils";
+
+test("computePopoverPosition flips vertically and shifts horizontally within viewport", () => {
+  const pos = computePopoverPosition(
+    { top: 750, bottom: 785, left: 1300, right: 1435, width: 135, height: 35 },
+    { width: 280, height: 200 },
+    { width: 1440, height: 800 },
+    "right",
+    8
+  );
+  assert.equal(pos.placement, "top");
+  assert.ok(pos.top >= 8 && pos.top + 200 <= 800 - 8);
+  assert.ok(pos.left >= 8 && pos.left + 280 <= 1440 - 8);
+});
+
+test("validateProfileForm, evaluatePasswordStrength, and validatePasswordChange enforce rules", () => {
+  const errs = validateProfileForm({
+    fullName: "SR",
+    displayName: "",
+    email: "invalid-email",
+    phone: "12345",
+    unit: "Unit",
+    location: "Jakarta",
+    timezone: "Asia/Jakarta (WIB)",
+    language: "id",
+    bio: "x".repeat(161),
+    avatarUrl: "",
+  });
+  assert.ok(errs.fullName);
+  assert.ok(errs.displayName);
+  assert.ok(errs.email);
+  assert.ok(errs.phone);
+  assert.ok(errs.bio);
+
+  const weak = evaluatePasswordStrength("abc");
+  assert.equal(weak.hasMinLength, false);
+
+  const strong = evaluatePasswordStrength("FoodRescue2026!");
+  assert.equal(strong.score, 4);
+
+  const pwErrs = validatePasswordChange({
+    currentPassword: "",
+    newPassword: "short",
+    confirmPassword: "other",
+  });
+  assert.ok(pwErrs.currentPassword);
+  assert.ok(pwErrs.newPassword);
+  assert.ok(pwErrs.confirmPassword);
+});
+
+test("chart-utils handles domain clamping, cursor-centered zoom, tooltip flip, and morphing", () => {
+  const zoomed = zoomDomainAround({ start: 0, end: 5 }, 0.5, 0.5, 6);
+  assert.ok(zoomed.end - zoomed.start < 5);
+
+  const clamped = clampDomain({ start: -2, end: 10 }, 6);
+  assert.equal(clamped.start, 0);
+  assert.equal(clamped.end, 5);
+
+  const tip = computeTooltipPlacement(580, 100, 640, 172);
+  assert.equal(tip.flipLeft, true);
+
+  assert.deepEqual(getYAxisTicks(15000), [0, 5000, 10000, 15000]);
+
+  const morphed = interpolateSeriesPoints(
+    [{ label: "A", shortValue: "0", actual: 0, projected: 0 }],
+    [{ label: "A", shortValue: "100", actual: 100, projected: 200 }],
+    0.5
+  );
+  assert.equal(morphed[0].actual, 50);
+  assert.equal(morphed[0].projected, 100);
+});
