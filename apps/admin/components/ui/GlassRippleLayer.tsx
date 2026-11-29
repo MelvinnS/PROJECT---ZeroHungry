@@ -4,9 +4,13 @@ import type { GlassRippleItem } from "@/hooks/useGlassRipple";
 
 interface GlassRippleLayerProps {
   ripples: GlassRippleItem[];
+  onRemoveRipple?: (id: number) => void;
 }
 
-export function GlassRippleLayer({ ripples }: GlassRippleLayerProps) {
+export function GlassRippleLayer({
+  ripples,
+  onRemoveRipple,
+}: GlassRippleLayerProps) {
   if (ripples.length === 0) return null;
 
   return (
@@ -17,6 +21,7 @@ export function GlassRippleLayer({ ripples }: GlassRippleLayerProps) {
       {ripples.map((ripple) => (
         <span
           key={ripple.id}
+          onAnimationEnd={() => onRemoveRipple?.(ripple.id)}
           className={`glass-ripple-circle ${
             ripple.tone === "dark"
               ? "glass-ripple-circle--dark"

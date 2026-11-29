@@ -9,7 +9,8 @@ export type GlassButtonVariant =
   | "outline"
   | "white"
   | "ghost"
-  | "icon";
+  | "icon"
+  | "danger";
 
 export interface GlassButtonProps
   extends React.ComponentPropsWithRef<"button"> {
@@ -22,12 +23,14 @@ const VARIANT_CLASSES: Record<GlassButtonVariant, string> = {
   primary:
     "bg-[#1E6B43] text-white hover:bg-[#185736] shadow-[0_1px_2px_rgba(0,0,0,0.06)]",
   outline:
-    "bg-white text-[#111111] border border-[#EAEAEA] hover:bg-[#F5F5F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+    "bg-bg-inner text-ink border border-border-subtle hover:bg-bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
   white:
     "bg-white text-[#1E6B43] hover:bg-[#E6F4EA] shadow-[0_1px_2px_rgba(0,0,0,0.06)]",
   ghost:
-    "bg-transparent text-[#6B6B6B] hover:bg-[#E6F4EA]/60 hover:text-[#1E6B43]",
-  icon: "bg-white text-[#111111] border border-[#EAEAEA] hover:bg-[#F5F5F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+    "bg-transparent text-muted hover:bg-green-100/60 hover:text-[#1E6B43] dark:hover:text-[#9BF5A8]",
+  icon: "bg-bg-inner text-ink border border-border-subtle hover:bg-bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+  danger:
+    "bg-[#D92D20] text-white hover:bg-[#B42318] shadow-[0_1px_2px_rgba(0,0,0,0.06)]",
 };
 
 export function GlassButton({
@@ -43,11 +46,13 @@ export function GlassButton({
   ...props
 }: GlassButtonProps) {
   const resolvedTone =
-    rippleTone ?? (variant === "primary" ? "dark" : "light");
+    rippleTone ??
+    (variant === "primary" || variant === "danger" ? "dark" : "light");
 
   const {
     ripples,
     isBlurring,
+    removeRipple,
     onPointerDown: handleRipplePointerDown,
     onKeyDown: handleRippleKeyDown,
   } = useGlassRipple({
@@ -75,7 +80,7 @@ export function GlassButton({
       } ${className}`}
       {...props}
     >
-      <GlassRippleLayer ripples={ripples} />
+      <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
       <span className="glass-interactive-content relative z-10 inline-flex items-center justify-center gap-2">
         {children}
       </span>

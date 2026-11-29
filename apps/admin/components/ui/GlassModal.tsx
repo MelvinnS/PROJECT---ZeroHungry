@@ -1,15 +1,23 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassOverlay } from "@/components/ui/GlassOverlay";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 interface GlassModalProps {
   isOpen: boolean;
   onClose: () => void;
-  title: string;
+  title: React.ReactNode;
   description?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
+  maxWidthClass?: string;
+  zIndexClass?: string;
+  showTitleDot?: boolean;
+  mobileAsSheet?: boolean;
 }
 
 export function GlassModal({
@@ -18,72 +26,195 @@ export function GlassModal({
   title,
   description,
   children,
+  footer,
+  maxWidthClass = "max-w-[672px]",
+  zIndexClass = "z-[80]",
+  showTitleDot = false,
+  mobileAsSheet = true,
 }: GlassModalProps) {
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const dragStartYRef = useRef<number | null>(null);
+  const titleId = useId();
+  const descId = useId();
+
+  useBodyScrollLock(isOpen || mounted);
+
+  useEffect(() => {
+    if (isOpen) {
+      setMounted(true);
+      setClosing(false);
+    } else if (mounted) {
+      setClosing(true);
+      const timer = window.setTimeout(() => {
+        setMounted(false);
+        setClosing(false);
+      }, 190);
+      return () => window.clearTimeout(timer);
+    }
+  }, [isOpen, mounted]);
+
+  const requestClose = useCallback(() => {
+    onClose();
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
-    closeButtonRef.current?.focus();
+
+    const focusTimer = window.setTimeout(() => {
+      if (!panelRef.current) return;
+      const firstInput = panelRef.current.querySelector<HTMLElement>(
+        'input:not([type="file"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])'
+      );
+      firstInput?.focus();
+    }, 30);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        e.stopPropagation();
+        requestClose();
+        return;
+      }
+
+      if (e.key === "Tab" && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = originalOverflow;
       previousFocusRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, requestClose]);
 
-  if (!isOpen) return null;
+  if (!mounted || typeof document === "undefined") return null;
 
-  return (
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!mobileAsSheet) return;
+    dragStartYRef.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!mobileAsSheet || dragStartYRef.current === null) return;
+    const delta = e.changedTouches[0].clientY - dragStartYRef.current;
+    dragStartYRef.current = null;
+    if (delta > 75) {
+      requestClose();
+    }
+  };
+
+  const panelAnimClass = mobileAsSheet
+    ? closing
+      ? "animate-glass-sheet-out md:animate-glass-modal-out"
+      : "animate-glass-sheet-in md:animate-glass-modal-in"
+    : closing
+    ? "animate-glass-modal-out"
+    : "animate-glass-modal-in";
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className={`fixed inset-0 ${zIndexClass} flex ${
+        mobileAsSheet
+          ? "items-end md:items-center justify-center md:p-6"
+          : "items-center justify-center p-4 md:p-6"
+      }`}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="glass-modal-title"
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
     >
+      <GlassOverlay closing={closing} onClick={requestClose} />
+
       <div
-        className="glass-overlay animate-overlay-enter fixed inset-0"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div className="glass-modal-panel animate-modal-enter relative z-10 w-full max-w-lg rounded-[28px] p-6 sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div>
+        ref={panelRef}
+        className={`glass-modal-surface ${panelAnimClass} relative z-10 flex w-full flex-col overflow-hidden ${maxWidthClass} ${
+          mobileAsSheet
+            ? "max-h-[92dvh] md:max-h-[calc(100dvh-64px)] rounded-t-[28px] md:rounded-[32px] pb-[env(safe-area-inset-bottom)]"
+            : "max-h-[calc(100dvh-64px)] rounded-[28px]"
+        }`}
+      >
+        {mobileAsSheet ? (
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="flex justify-center pt-3 pb-1 md:hidden cursor-grab"
+            aria-hidden="true"
+          >
+            <span className="h-1.5 w-11 rounded-full bg-muted/30" />
+          </div>
+        ) : null}
+
+        {/* Modal Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-border-subtle/70 px-6 pt-5 pb-4 sm:px-8 sm:pt-7 sm:pb-5">
+          <div className="min-w-0">
             <h2
-              id="glass-modal-title"
-              className="text-xl font-bold text-[#111111]"
+              id={titleId}
+              className="flex items-center gap-2.5 text-[18px] sm:text-[20px] font-semibold leading-snug text-ink"
             >
-              {title}
+              {showTitleDot ? (
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1E6B43]"
+                  aria-hidden="true"
+                />
+              ) : null}
+              <span>{title}</span>
             </h2>
             {description ? (
-              <p className="mt-1 text-sm text-[#6B6B6B]">{description}</p>
+              <p
+                id={descId}
+                className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted"
+              >
+                {description}
+              </p>
             ) : null}
           </div>
+
           <GlassButton
-            ref={closeButtonRef}
             variant="icon"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Tutup dialog"
-            className="h-11 w-11 shrink-0"
+            className="h-10 w-10 min-h-[44px] min-w-[44px] shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </GlassButton>
         </div>
-        <div className="mt-5">{children}</div>
+
+        {/* Scrollable Modal Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-5 sm:px-8 sm:py-6">
+          {children}
+        </div>
+
+        {/* Sticky Footer with subtle top fade */}
+        {footer ? (
+          <div className="relative border-t border-border-subtle/70 bg-bg-inner/95 px-6 py-4 sm:px-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-5 inset-x-0 h-5 bg-gradient-to-t from-bg-inner/90 to-transparent"
+            />
+            {footer}
+          </div>
+        ) : null}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

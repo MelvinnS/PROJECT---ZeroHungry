@@ -10,6 +10,30 @@ export interface GlassRippleItem {
   tone: "dark" | "light";
 }
 
+export interface RectLike {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export function computeRippleGeometry(
+  rect: RectLike,
+  clientX?: number,
+  clientY?: number
+): { x: number; y: number; size: number } {
+  const hasPointerCoords =
+    typeof clientX === "number" &&
+    typeof clientY === "number" &&
+    (clientX !== 0 || clientY !== 0);
+
+  const x = hasPointerCoords ? clientX - rect.left : rect.width / 2;
+  const y = hasPointerCoords ? clientY - rect.top : rect.height / 2;
+  const size = Math.max(rect.width, rect.height, 44);
+
+  return { x, y, size };
+}
+
 interface UseGlassRippleOptions {
   tone?: "dark" | "light";
   disabled?: boolean;
@@ -22,13 +46,27 @@ export function useGlassRipple({
   const [ripples, setRipples] = useState<GlassRippleItem[]>([]);
   const [isBlurring, setIsBlurring] = useState(false);
   const nextIdRef = useRef(0);
-  const timeoutsRef = useRef<number[]>([]);
+  const blurTimerRef = useRef<number | null>(null);
+  const fallbackTimersRef = useRef<Map<number, number>>(new Map());
 
   useEffect(() => {
-    const timeouts = timeoutsRef.current;
+    const timers = fallbackTimersRef.current;
     return () => {
-      timeouts.forEach((t) => window.clearTimeout(t));
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current);
+      }
+      timers.forEach((timerId) => window.clearTimeout(timerId));
+      timers.clear();
     };
+  }, []);
+
+  const removeRipple = useCallback((id: number) => {
+    const timer = fallbackTimersRef.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      fallbackTimersRef.current.delete(id);
+    }
+    setRipples((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
   const triggerRipple = useCallback(
@@ -47,34 +85,29 @@ export function useGlassRipple({
       if (prefersReducedMotion) return;
 
       const rect = target.getBoundingClientRect();
-      const x =
-        typeof clientX === "number" && clientX !== 0
-          ? clientX - rect.left
-          : rect.width / 2;
-      const y =
-        typeof clientY === "number" && clientY !== 0
-          ? clientY - rect.top
-          : rect.height / 2;
-      const size = Math.max(rect.width, rect.height, 44);
+      const { x, y, size } = computeRippleGeometry(rect, clientX, clientY);
       const id = ++nextIdRef.current;
 
       setRipples((prev) => [
-        ...prev,
+        ...prev.slice(-5),
         { id, x, y, size, tone: overrideTone ?? tone },
       ]);
       setIsBlurring(true);
 
-      const blurTimer = window.setTimeout(() => {
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current);
+      }
+      blurTimerRef.current = window.setTimeout(() => {
         setIsBlurring(false);
       }, 250);
 
-      const removeTimer = window.setTimeout(() => {
-        setRipples((prev) => prev.filter((item) => item.id !== id));
-      }, 680);
-
-      timeoutsRef.current.push(blurTimer, removeTimer);
+      // Safety fallback in case animationend doesn't fire (e.g., hidden tab)
+      const fallbackId = window.setTimeout(() => {
+        removeRipple(id);
+      }, 800);
+      fallbackTimersRef.current.set(id, fallbackId);
     },
-    [disabled, tone]
+    [disabled, tone, removeRipple]
   );
 
   const onPointerDown = useCallback(
@@ -97,6 +130,7 @@ export function useGlassRipple({
     ripples,
     isBlurring,
     triggerRipple,
+    removeRipple,
     onPointerDown,
     onKeyDown,
   };
