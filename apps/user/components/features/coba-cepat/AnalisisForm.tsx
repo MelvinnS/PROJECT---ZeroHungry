@@ -72,8 +72,11 @@ const ALAT_OPTIONS = [
 
 const QUICK_TAGS = ["Berjamur", "Berbau busuk", "Berlendir"];
 
-export const createDefaultBahanItem = (initialNama = ""): ItemBahanForm => ({
-  id: Math.random().toString(36).substring(2, 9),
+export const createDefaultBahanItem = (
+  initialNama = "",
+  id = "bahan-1"
+): ItemBahanForm => ({
+  id,
   nama: initialNama,
   jumlah: 1,
   satuan: "kg",
@@ -133,9 +136,12 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
     }
   };
 
+  const nextIdCounter = useRef(2);
+
   const handleTambahBahan = () => {
     if (items.length >= 5) return;
-    setItems((prev) => [...prev, createDefaultBahanItem()]);
+    const newId = `bahan-${nextIdCounter.current++}`;
+    setItems((prev) => [...prev, createDefaultBahanItem("", newId)]);
   };
 
   const handleHapusBahan = (id: string) => {
@@ -308,26 +314,30 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
     }
   };
 
+  const isMulti = items.length > 1;
+
   return (
-    <div className="w-full max-w-xl mx-auto rounded-[32px] bg-white p-6 sm:p-8 md:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/[0.04] text-left animate-fade-in">
+    <div className="w-full max-w-[580px] mx-auto rounded-[28px] bg-white p-6 sm:p-8 md:p-10 shadow-[0_8px_32px_rgba(0,0,0,0.05)] border border-black/[0.06] text-left animate-fade-in">
       {/* Header Form */}
       <div className="text-center mb-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+        <h1 className="text-2xl sm:text-[32px] font-extrabold text-ink tracking-tight leading-tight">
           Bahan apa yang tersisa?
         </h1>
-        <p className="text-muted text-sm sm:text-base mt-2">
-          Masukkan 1 hingga 5 bahan. Ketahui cara mengolahnya jadi masakan bernilai dan aman.
+        <p className="text-muted text-sm sm:text-[15px] mt-2">
+          Ketahui cara mengolahnya jadi masakan bernilai dan aman.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
         {/* Bagian Bahan yang Tersisa */}
         <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-semibold text-ink">
-              Bahan yang tersisa ({items.length}/5)
-            </label>
-          </div>
+          {isMulti && (
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-semibold text-ink">
+                Bahan yang tersisa ({items.length}/5)
+              </label>
+            </div>
+          )}
 
           {/* Daftar Baris Bahan */}
           <div className="flex flex-col gap-5">
@@ -337,15 +347,19 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="p-4 sm:p-5 rounded-2xl bg-surface border border-black/[0.04] flex flex-col gap-4 relative animate-fade-in"
+                  className={
+                    isMulti
+                      ? "p-4 sm:p-5 rounded-2xl bg-surface border border-black/[0.06] flex flex-col gap-4 relative animate-fade-in"
+                      : "flex flex-col gap-5"
+                  }
                 >
-                  {/* Header baris bahan */}
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted">
-                      Bahan #{index + 1}
-                    </span>
+                  {/* Header baris bahan hanya muncul saat mode multi-bahan */}
+                  {isMulti && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                        Bahan #{index + 1}
+                      </span>
 
-                    {items.length > 1 && (
                       <button
                         type="button"
                         onClick={() => handleHapusBahan(item.id)}
@@ -354,8 +368,8 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {/* 1. Nama Bahan */}
                   <div>
@@ -378,12 +392,13 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
                       required
                       aria-required="true"
                       autoComplete="off"
+                      className="!rounded-xl !bg-white !border-black/[0.12] focus:!border-primary"
                     />
                   </div>
 
                   {/* 2. Jumlah & Takaran (2 kolom sejajar) */}
                   <div>
-                    <label className="block text-xs sm:text-sm font-semibold text-ink mb-1.5">
+                    <label className="block text-sm font-semibold text-ink mb-2">
                       Jumlah & Takaran
                     </label>
                     <div className="grid grid-cols-2 gap-3">
@@ -408,6 +423,7 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
                           required
                           aria-required="true"
                           aria-label={`Jumlah bahan ke-${index + 1}`}
+                          className="!rounded-xl !bg-white !border-black/[0.12] focus:!border-primary"
                         />
                       </div>
                       <div>
@@ -430,6 +446,7 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
                             { value: "ikat", label: "ikat" },
                           ]}
                           aria-label={`Satuan takaran bahan ke-${index + 1}`}
+                          className="!rounded-xl !bg-white !border-black/[0.12] focus:!border-primary"
                         />
                       </div>
                     </div>
@@ -533,21 +550,24 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
             })}
           </div>
 
-          {/* Tombol Tambah Bahan */}
-          <Button
-            type="button"
-            variant="outline"
-            size="md"
-            fullWidth
-            disabled={items.length >= 5}
-            onClick={handleTambahBahan}
-            className="border-dashed border-2 border-primary/30 text-primary hover:bg-primary-soft hover:border-primary/50 transition-all font-semibold py-3"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            <span>
-              {items.length >= 5 ? "Maksimal 5 bahan" : "+ Tambah bahan"}
-            </span>
-          </Button>
+          {/* Kontrol Tambah Bahan (sekunder saat 1 bahan agar default sesuai Figma) */}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled={items.length >= 5}
+              onClick={handleTambahBahan}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-[#15542d] disabled:opacity-40 transition-colors cursor-pointer py-1"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>
+                {items.length >= 5
+                  ? "Maksimal 5 bahan"
+                  : isMulti
+                  ? `Tambah bahan (${items.length}/5)`
+                  : "Tambah bahan lain (opsional)"}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Alat Dapur yang Ada (Chip multi-pilih, satu untuk semua bahan) */}
