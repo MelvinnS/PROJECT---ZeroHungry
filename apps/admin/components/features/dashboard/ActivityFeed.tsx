@@ -18,11 +18,24 @@ export function ActivityFeed() {
   const {
     activities,
     historyActivities,
+    globalPeriod,
     approveActivity,
     rejectActivity,
     welcomeVolunteer,
     navigate,
   } = useAdminStore();
+
+  const periodMeta: Record<string, { label: string; count: number }> = {
+    "7d": { label: "7 Hari Terakhir", count: 3 },
+    "30d": { label: "30 Hari Terakhir", count: 4 },
+    quarter: { label: "Kuartal Ini", count: 5 },
+    custom: { label: "Periode Kustom", count: 5 },
+  };
+  const currentPeriodMeta = periodMeta[globalPeriod] ?? periodMeta["30d"];
+  const visibleFeedActivities =
+    currentPeriodMeta.count > activities.length
+      ? [...activities, ...historyActivities.slice(0, currentPeriodMeta.count - activities.length)]
+      : activities.slice(0, currentPeriodMeta.count);
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [filter, setFilter] = useState<HistoryFilter>("all");
@@ -65,7 +78,7 @@ export function ActivityFeed() {
               Aktivitas Terbaru
             </h2>
             <p className="mt-0.5 text-[12px] text-muted">
-              Pembaruan komunitas waktu nyata
+              Pembaruan komunitas &bull; {currentPeriodMeta.label}
             </p>
           </div>
 
@@ -80,7 +93,7 @@ export function ActivityFeed() {
         </div>
 
         <div className="mt-3.5 flex flex-col gap-2">
-          {activities.map((item, idx) => (
+          {visibleFeedActivities.map((item, idx) => (
             <ActivityItem
               key={item.id}
               item={item}

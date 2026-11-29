@@ -29,7 +29,8 @@ export function UserGrowthChart({
 }: {
   onSelectPoint?: (point: GrowthPoint, period: ChartPeriod) => void;
 }) {
-  const { theme } = useAdminStore();
+  const { theme, globalPeriod } = useAdminStore();
+  const [prevGlobalPeriod, setPrevGlobalPeriod] = useState(globalPeriod);
   const [period, setPeriod] = useState<ChartPeriod>("Bulanan");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [showActual, setShowActual] = useState(true);
@@ -44,6 +45,21 @@ export function UserGrowthChart({
   const [customProjections, setCustomProjections] = useState<
     Record<number, number>
   >({});
+
+  if (globalPeriod !== prevGlobalPeriod) {
+    const mapped: ChartPeriod =
+      globalPeriod === "7d"
+        ? "Mingguan"
+        : globalPeriod === "30d"
+        ? "Bulanan"
+        : "Tahunan";
+    const nextPts = USER_GROWTH_SERIES[mapped].points;
+    setPrevGlobalPeriod(globalPeriod);
+    setPeriod(mapped);
+    setPoints(nextPts);
+    setDomain({ start: 0, end: nextPts.length - 1 });
+    setCustomProjections({});
+  }
 
   const [isPanning, setIsPanning] = useState(false);
   const [draggingProjIdx, setDraggingProjIdx] = useState<number | null>(null);

@@ -36,11 +36,15 @@ import {
 const ITEMS_PER_PAGE = 4;
 
 export function RecipeModerationPage() {
-  const { navigate } = useAdminStore();
+  const { navigate, addAuditLog } = useAdminStore();
   const { showToast } = useToast();
 
   const [recipes, setRecipes] = useState<RecipeModerationItem[]>(
     INITIAL_MODERATION_RECIPES
+  );
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkAction, setBulkAction] = useState<"approve" | "reject" | null>(
+    null
   );
   const [activeTab, setActiveTab] = useState<ModerationTab>("queue");
   const [priorityMode, setPriorityMode] = useState("Surplus Cepat Busuk");
@@ -108,6 +112,7 @@ export function RecipeModerationPage() {
     setRecipes((prev) =>
       prev.map((r) => (r.id === target.id ? { ...r, status: "approved" } : r))
     );
+    addAuditLog("Menyetujui resep", target.title, "recipe");
     setApproveTarget(null);
     setMobileSheetOpen(false);
 
@@ -136,6 +141,7 @@ export function RecipeModerationPage() {
           : r
       )
     );
+    addAuditLog("Menolak resep", target.title, "recipe");
     setRejectTarget(null);
     setRejectReason("");
     setMobileSheetOpen(false);
@@ -160,11 +166,49 @@ export function RecipeModerationPage() {
           : r
       )
     );
+    addAuditLog("Meminta revisi resep", item.title, "recipe");
     setCuratorNote("");
     setMobileSheetOpen(false);
     showToast({
       message: `Permintaan revisi dikirim ke ${item.authorName}.`,
       tone: "info",
+    });
+  };
+
+  const handleBulkConfirm = () => {
+    if (!bulkAction || selectedIds.length === 0) return;
+    const idsSet = new Set(selectedIds);
+    const snapshot = recipes.filter((r) => idsSet.has(r.id));
+    const nextStatus: ModerationStatus =
+      bulkAction === "approve" ? "approved" : "rejected";
+
+    setRecipes((prev) =>
+      prev.map((r) => (idsSet.has(r.id) ? { ...r, status: nextStatus } : r))
+    );
+    addAuditLog(
+      bulkAction === "approve" ? "Menyetujui massal" : "Menolak massal",
+      `${selectedIds.length} resep`,
+      "recipe"
+    );
+    setSelectedIds([]);
+    setBulkAction(null);
+
+    showToast({
+      message: `${snapshot.length} resep ${
+        bulkAction === "approve" ? "diterbitkan" : "ditolak"
+      }.`,
+      tone: bulkAction === "approve" ? "success" : "warning",
+      actionLabel: "Urungkan",
+      onAction: () => {
+        const statusById = new Map(snapshot.map((s) => [s.id, s.status]));
+        setRecipes((prev) =>
+          prev.map((r) =>
+            statusById.has(r.id)
+              ? { ...r, status: statusById.get(r.id) as ModerationStatus }
+              : r
+          )
+        );
+      },
     });
   };
 
@@ -583,7 +627,7 @@ export function RecipeModerationPage() {
               </div>
 
               {/* Search + Category + Sort */}
-              <div className="flex flex-col sm:flex-row gap-2">
+              <div className="flex flex-col xl:flex-row gap-2 min-w-0">
                 <div className="relative flex-1 min-w-0">
                   <Search
                     className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted"
@@ -595,39 +639,95 @@ export function RecipeModerationPage() {
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder="Cari judul resep atau nama kontributor..."
                     aria-label="Cari judul resep atau nama kontributor"
-                    className="h-[34px] w-full rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-9 pr-3 text-[13px] text-ink placeholder:text-muted focus:ring-2 focus:ring-[#1E6B43]"
+                    className="h-[34px] w-full min-w-0 rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-9 pr-3 text-[13px] text-ink placeholder:text-muted focus:ring-2 focus:ring-[#1E6B43]"
                   />
                 </div>
 
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => {
-                    setCategoryFilter(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  aria-label="Kategori Surplus"
-                  className="h-[34px] rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-3 pr-7 text-[12px] text-ink"
-                >
-                  <option value="all">Semua Kategori Surplus</option>
-                  <option value="Biji & Kulit">Biji &amp; Kulit</option>
-                  <option value="Sayuran & Buah">Sayuran &amp; Buah</option>
-                  <option value="Roti & Tepung">Roti &amp; Tepung</option>
-                  <option value="Protein Nabati">Protein Nabati</option>
-                </select>
+                <div className="flex flex-wrap sm:flex-nowrap gap-2 min-w-0">
+                  <select
+                    value={categoryFilter}
+                    onChange={(e) => {
+                      setCategoryFilter(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Kategori Surplus"
+                    className="h-[34px] min-w-0 flex-1 xl:flex-none rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-3 pr-7 text-[12px] text-ink"
+                  >
+                    <option value="all">Semua Kategori Surplus</option>
+                    <option value="Biji & Kulit">Biji &amp; Kulit</option>
+                    <option value="Sayuran & Buah">Sayuran &amp; Buah</option>
+                    <option value="Roti & Tepung">Roti &amp; Tepung</option>
+                    <option value="Protein Nabati">Protein Nabati</option>
+                  </select>
 
-                <select
-                  value={sortBy}
-                  onChange={(e) =>
-                    setSortBy(e.target.value as ModerationSort)
-                  }
-                  aria-label="Urutkan antrean"
-                  className="h-[34px] rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-3 pr-7 text-[12px] text-ink"
-                >
-                  <option value="newest">Terbaru</option>
-                  <option value="oldest">Terlama</option>
-                  <option value="surplus_desc">Surplus Terbanyak</option>
-                  <option value="spoilage_priority">Prioritas Busuk</option>
-                </select>
+                  <select
+                    value={sortBy}
+                    onChange={(e) =>
+                      setSortBy(e.target.value as ModerationSort)
+                    }
+                    aria-label="Urutkan antrean"
+                    className="h-[34px] min-w-0 flex-1 xl:flex-none rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-3 pr-7 text-[12px] text-ink"
+                  >
+                    <option value="newest">Terbaru</option>
+                    <option value="oldest">Terlama</option>
+                    <option value="surplus_desc">Surplus Terbanyak</option>
+                    <option value="spoilage_priority">Prioritas Busuk</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Select All + Bulk Action Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
+                <label className="inline-flex items-center gap-2 text-[12px] font-medium text-ink cursor-pointer">
+                  <input
+                    type="checkbox"
+                    aria-label="Pilih semua resep di halaman ini"
+                    checked={
+                      pagedItems.length > 0 &&
+                      pagedItems.every((i) => selectedIds.includes(i.id))
+                    }
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedIds(pagedItems.map((i) => i.id));
+                      } else {
+                        setSelectedIds([]);
+                      }
+                    }}
+                    className="h-4 w-4 rounded accent-[#1E6B43] cursor-pointer"
+                  />
+                  <span>Pilih semua ({pagedItems.length})</span>
+                </label>
+
+                {selectedIds.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-semibold text-[#1E6B43]">
+                      {selectedIds.length} dipilih
+                    </span>
+                    <GlassButton
+                      variant="primary"
+                      onClick={() => setBulkAction("approve")}
+                      className="h-[28px] px-2.5 text-[11px]"
+                    >
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      Setujui Terpilih
+                    </GlassButton>
+                    <GlassButton
+                      variant="danger"
+                      onClick={() => setBulkAction("reject")}
+                      className="h-[28px] px-2.5 text-[11px]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      Tolak Terpilih
+                    </GlassButton>
+                    <GlassButton
+                      variant="outline"
+                      onClick={() => setSelectedIds([])}
+                      className="h-[28px] px-2.5 text-[11px]"
+                    >
+                      Batal
+                    </GlassButton>
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -668,8 +768,22 @@ export function RecipeModerationPage() {
                       }`}
                     >
                       <div className="p-4 flex flex-col sm:flex-row gap-3.5">
-                        {/* Thumbnail 120x96 */}
-                        <div className="relative h-24 w-full sm:w-[120px] shrink-0 overflow-hidden rounded-[14px] bg-[var(--bg-soft)]">
+                        <div className="flex items-start gap-2.5 w-full sm:w-auto shrink-0">
+                          <input
+                            type="checkbox"
+                            aria-label={`Pilih resep ${item.title}`}
+                            checked={selectedIds.includes(item.id)}
+                            onChange={(e) =>
+                              setSelectedIds((prev) =>
+                                e.target.checked
+                                  ? [...prev, item.id]
+                                  : prev.filter((id) => id !== item.id)
+                              )
+                            }
+                            className="mt-1 h-4 w-4 rounded accent-[#1E6B43] cursor-pointer shrink-0"
+                          />
+                          {/* Thumbnail 120x96 */}
+                          <div className="relative h-24 flex-1 min-w-0 sm:flex-none sm:w-[120px] shrink-0 overflow-hidden rounded-[14px] bg-[var(--bg-soft)]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={item.photoUrl}
@@ -681,6 +795,7 @@ export function RecipeModerationPage() {
                               Baru
                             </span>
                           ) : null}
+                          </div>
                         </div>
 
                         <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
@@ -887,6 +1002,27 @@ export function RecipeModerationPage() {
         description={`Resep "${approveTarget?.title ?? ""}" akan langsung tampil di katalog pengguna.`}
         confirmLabel="Ya, Terbitkan"
         variant="primary"
+      />
+
+      {/* Bulk Moderation Confirm Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(bulkAction)}
+        onCancel={() => setBulkAction(null)}
+        onConfirm={handleBulkConfirm}
+        title={
+          bulkAction === "approve"
+            ? `Setujui ${selectedIds.length} Resep Terpilih?`
+            : `Tolak ${selectedIds.length} Resep Terpilih?`
+        }
+        description={
+          bulkAction === "approve"
+            ? "Seluruh resep yang dipilih akan diterbitkan ke katalog komunitas."
+            : "Seluruh resep yang dipilih akan dipindahkan ke status Ditolak."
+        }
+        confirmLabel={
+          bulkAction === "approve" ? "Ya, Setujui Semua" : "Ya, Tolak Semua"
+        }
+        variant={bulkAction === "approve" ? "primary" : "danger"}
       />
 
       {/* Reject Reason Modal */}
