@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+import { AdminStoreProvider } from "@/lib/admin-store";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -23,7 +25,9 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${plusJakartaSans.variable} h-full antialiased`}>
       <body className="min-h-screen bg-bg-page text-ink font-sans">
-        {children}
+        <ToastProvider>
+          <AdminStoreProvider>{children}</AdminStoreProvider>
+        </ToastProvider>
       </body>
     </html>
   );

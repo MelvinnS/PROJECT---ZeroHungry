@@ -16,24 +16,34 @@ const ACTIVITY_ICON_STYLES: Record<
 > = {
   "user-plus": {
     Icon: UserPlus,
-    wrapperClass: "bg-[#E6F4EA]",
-    iconClass: "text-[#1E6B43]",
+    wrapperClass: "bg-green-100",
+    iconClass: "text-[#1E6B43] dark:text-[#9BF5A8]",
   },
   "chef-hat": {
     Icon: ChefHat,
-    wrapperClass: "bg-[#FFF1D6]",
+    wrapperClass: "bg-amber-bg",
     iconClass: "text-[#E0A100]",
   },
   store: {
     Icon: Store,
-    wrapperClass: "bg-[#DCEBFF]",
+    wrapperClass: "bg-blue-bg",
     iconClass: "text-[#2F6FDB]",
   },
   "check-circle": {
     Icon: CheckCircle2,
-    wrapperClass: "bg-[#E6F4EA]",
-    iconClass: "text-[#2E8B57]",
+    wrapperClass: "bg-green-100",
+    iconClass: "text-[#2E8B57] dark:text-[#9BF5A8]",
   },
+};
+
+const BADGE_CLASSES: Record<
+  NonNullable<ActivityFeedItemData["badge"]>["variant"],
+  string
+> = {
+  amber: "bg-amber-bg text-[#E0A100]",
+  blue: "bg-blue-bg text-[#2F6FDB]",
+  green: "bg-green-100 text-[#1E6B43] dark:text-[#9BF5A8]",
+  red: "bg-[#FEE4E2] text-[#D92D20]",
 };
 
 interface ActivityItemProps {
@@ -44,9 +54,10 @@ interface ActivityItemProps {
 
 export function ActivityItem({ item, index, onSelect }: ActivityItemProps) {
   const { Icon, wrapperClass, iconClass } = ACTIVITY_ICON_STYLES[item.icon];
-  const { ripples, isBlurring, onPointerDown, onKeyDown } = useGlassRipple({
-    tone: "light",
-  });
+  const { ripples, isBlurring, removeRipple, onPointerDown, onKeyDown } =
+    useGlassRipple({
+      tone: "light",
+    });
 
   return (
     <button
@@ -55,11 +66,13 @@ export function ActivityItem({ item, index, onSelect }: ActivityItemProps) {
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
       style={{ animationDelay: `${index * 80}ms` }}
-      className={`animate-fade-up glass-interactive ${
+      className={`${
+        item.isNew ? "animate-row-highlight" : "animate-fade-up"
+      } glass-interactive ${
         isBlurring ? "glass-interactive--blurring" : ""
-      } w-full rounded-[20px] bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_16px_rgba(17,17,17,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] cursor-pointer`}
+      } w-full rounded-[20px] bg-bg-inner p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_16px_rgba(17,17,17,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] cursor-pointer`}
     >
-      <GlassRippleLayer ripples={ripples} />
+      <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
       <div className="glass-interactive-content relative z-10 flex items-start gap-3.5">
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${wrapperClass}`}
@@ -69,17 +82,17 @@ export function ActivityItem({ item, index, onSelect }: ActivityItemProps) {
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-sm font-semibold text-[#111111] leading-snug">
+            <p className="text-sm font-semibold text-ink leading-snug">
               {item.title}
             </p>
             {!item.badge ? (
-              <span className="shrink-0 text-[11px] font-medium text-[#6B6B6B] whitespace-nowrap">
+              <span className="shrink-0 text-[11px] font-medium text-muted whitespace-nowrap">
                 {item.timeAgo}
               </span>
             ) : null}
           </div>
 
-          <p className="mt-0.5 text-xs text-[#6B6B6B] leading-relaxed">
+          <p className="mt-0.5 text-xs text-muted leading-relaxed">
             {item.subtitle}
           </p>
 
@@ -87,14 +100,12 @@ export function ActivityItem({ item, index, onSelect }: ActivityItemProps) {
             <div className="mt-2.5 flex items-center justify-between gap-2">
               <span
                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
-                  item.badge.variant === "amber"
-                    ? "bg-[#FFF1D6] text-[#E0A100]"
-                    : "bg-[#DCEBFF] text-[#2F6FDB]"
+                  BADGE_CLASSES[item.badge.variant]
                 }`}
               >
                 {item.badge.label}
               </span>
-              <span className="shrink-0 text-[11px] font-medium text-[#6B6B6B] whitespace-nowrap">
+              <span className="shrink-0 text-[11px] font-medium text-muted whitespace-nowrap">
                 {item.timeAgo}
               </span>
             </div>

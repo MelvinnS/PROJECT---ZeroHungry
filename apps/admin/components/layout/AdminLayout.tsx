@@ -1,47 +1,49 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
-import type { SidebarMenuId } from "@/lib/dashboard-data";
+import { CommandPalette } from "@/components/features/dashboard/CommandPalette";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useAdminStore } from "@/lib/admin-store";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  onOpenMobileSearch: () => void;
-  onOpenNotifications: () => void;
-  onToggleThemeNotice: () => void;
 }
 
-export function AdminLayout({
-  children,
-  searchQuery,
-  onSearchChange,
-  onOpenMobileSearch,
-  onOpenNotifications,
-  onToggleThemeNotice,
-}: AdminLayoutProps) {
-  const [activeMenu, setActiveMenu] = useState<SidebarMenuId>("dashboard");
+export function AdminLayout({ children }: AdminLayoutProps) {
+  const { activeRoute, navigate } = useAdminStore();
+  const { showToast } = useToast();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsPaletteOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
-    <div className="flex min-h-screen w-full bg-white text-[#111111]">
+    <div className="theme-transition flex min-h-screen w-full bg-bg-page text-ink">
       <Sidebar
-        activeMenu={activeMenu}
-        onSelectMenu={setActiveMenu}
+        activeMenu={activeRoute}
+        onSelectMenu={navigate}
         isDrawerOpen={isDrawerOpen}
         onCloseDrawer={() => setIsDrawerOpen(false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
-          searchQuery={searchQuery}
-          onSearchChange={onSearchChange}
           onOpenMobileMenu={() => setIsDrawerOpen(true)}
-          onOpenMobileSearch={onOpenMobileSearch}
-          onOpenNotifications={onOpenNotifications}
-          onToggleThemeNotice={onToggleThemeNotice}
+          onOpenCommandPalette={() => setIsPaletteOpen(true)}
+          onRequestLogout={() => setLogoutConfirmOpen(true)}
         />
 
         <main className="flex-1 w-full">
@@ -50,6 +52,26 @@ export function AdminLayout({
           </div>
         </main>
       </div>
+
+      <CommandPalette
+        isOpen={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        onSelectRoute={navigate}
+      />
+
+      <ConfirmDialog
+        isOpen={logoutConfirmOpen}
+        onCancel={() => setLogoutConfirmOpen(false)}
+        onConfirm={() => {
+          setLogoutConfirmOpen(false);
+          showToast({ message: "Berhasil keluar", tone: "info" });
+          navigate("login");
+        }}
+        title="Keluar dari Panel Admin?"
+        description="Sesi admin Anda akan diakhiri. Anda dapat masuk kembali kapan saja."
+        confirmLabel="Keluar"
+        variant="danger"
+      />
     </div>
   );
 }

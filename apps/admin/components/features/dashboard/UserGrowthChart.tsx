@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   USER_GROWTH_SERIES,
   formatNumberID,
@@ -11,43 +11,15 @@ import { GlassRippleLayer } from "@/components/ui/GlassRippleLayer";
 
 const PERIODS: ChartPeriod[] = ["Mingguan", "Bulanan", "Tahunan"];
 
-interface SegmentedTabProps {
-  period: ChartPeriod;
-  isActive: boolean;
-  onSelect: (period: ChartPeriod) => void;
-}
-
-function SegmentedTab({ period, isActive, onSelect }: SegmentedTabProps) {
-  const { ripples, isBlurring, onPointerDown, onKeyDown } = useGlassRipple({
-    tone: isActive ? "dark" : "light",
-  });
-
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={isActive}
-      onClick={() => onSelect(period)}
-      onPointerDown={onPointerDown}
-      onKeyDown={onKeyDown}
-      className={`glass-interactive ${
-        isBlurring ? "glass-interactive--blurring" : ""
-      } flex-1 md:flex-initial min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] ${
-        isActive
-          ? "bg-[#1E6B43] text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-          : "text-[#6B6B6B] hover:text-[#111111] hover:bg-black/[0.04]"
-      }`}
-    >
-      <GlassRippleLayer ripples={ripples} />
-      <span className="glass-interactive-content relative z-10">{period}</span>
-    </button>
-  );
-}
-
 export function UserGrowthChart() {
   const [period, setPeriod] = useState<ChartPeriod>("Bulanan");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const { ripples, isBlurring, removeRipple, onPointerDown, onKeyDown } =
+    useGlassRipple({ tone: "light" });
+
+  const activeTabIndex = PERIODS.indexOf(period);
   const series = USER_GROWTH_SERIES[period];
   const width = 600;
   const height = 210;
@@ -76,7 +48,10 @@ export function UserGrowthChart() {
 
       const buildLine = (coords: { x: number; y: number }[]) =>
         coords
-          .map((c, idx) => `${idx === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
+          .map(
+            (c, idx) =>
+              `${idx === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`
+          )
           .join(" ");
 
       const aLine = buildLine(aCoords);
@@ -98,21 +73,41 @@ export function UserGrowthChart() {
   const activePoint =
     hoveredIndex !== null ? actualCoords[hoveredIndex] : null;
 
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    onKeyDown(e);
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = (idx + 1) % PERIODS.length;
+      setPeriod(PERIODS[next]);
+      setHoveredIndex(null);
+      tabRefs.current[next]?.focus();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prev = (idx - 1 + PERIODS.length) % PERIODS.length;
+      setPeriod(PERIODS[prev]);
+      setHoveredIndex(null);
+      tabRefs.current[prev]?.focus();
+    }
+  };
+
   return (
     <section
       aria-labelledby="chart-panel-title"
-      className="rounded-[28px] bg-[#F5F5F5] p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+      className="theme-transition rounded-[28px] bg-bg-card p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
     >
-      {/* Header + Segmented Control */}
+      {/* Header + Segmented Control with sliding pill */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h2
             id="chart-panel-title"
-            className="text-[20px] font-semibold leading-tight text-[#111111]"
+            className="text-[20px] font-semibold leading-tight text-ink"
           >
             Pertumbuhan Pengguna
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-[#6B6B6B]">
+          <p className="mt-1 text-xs sm:text-sm text-muted">
             Akumulasi pertumbuhan akun relawan &amp; mitra terdaftar
           </p>
         </div>
@@ -120,33 +115,63 @@ export function UserGrowthChart() {
         <div
           role="tablist"
           aria-label="Pilih rentang waktu grafik pertumbuhan pengguna"
-          className="inline-flex w-full md:w-auto items-center rounded-full bg-white p-1 border border-[#EAEAEA]"
+          className="relative grid w-full md:w-[270px] grid-cols-3 rounded-full bg-bg-inner p-1 border border-border-subtle"
         >
-          {PERIODS.map((item) => (
-            <SegmentedTab
-              key={item}
-              period={item}
-              isActive={period === item}
-              onSelect={(p) => {
-                setPeriod(p);
-                setHoveredIndex(null);
-              }}
-            />
-          ))}
+          {/* Sliding active green pill */}
+          <span
+            aria-hidden="true"
+            style={{
+              transform: `translateX(${activeTabIndex * 100}%)`,
+            }}
+            className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-[#1E6B43] shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          />
+
+          {PERIODS.map((item, idx) => {
+            const isActive = period === item;
+            return (
+              <button
+                key={item}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => {
+                  setPeriod(item);
+                  setHoveredIndex(null);
+                }}
+                onPointerDown={onPointerDown}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`glass-interactive ${
+                  isBlurring ? "glass-interactive--blurring" : ""
+                } relative z-10 min-h-[38px] rounded-full px-3 py-1.5 text-xs sm:text-[13px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] transition-colors ${
+                  isActive ? "text-white" : "text-muted hover:text-ink"
+                }`}
+              >
+                <GlassRippleLayer
+                  ripples={ripples}
+                  onRemoveRipple={removeRipple}
+                />
+                <span className="glass-interactive-content relative z-10">
+                  {item}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Inner White Card */}
-      <div className="mt-5 rounded-[22px] bg-white p-4 sm:p-6 border border-[#EAEAEA]/70">
+      {/* Inner Card */}
+      <div className="theme-transition mt-5 rounded-[22px] bg-bg-inner p-4 sm:p-6 border border-border-subtle">
         {/* Legend */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs">
-          <span className="font-semibold text-[#111111]">
-            {series.targetLabel}
-          </span>
-          <div className="flex flex-wrap items-center gap-4 text-[#6B6B6B]">
+          <span className="font-semibold text-ink">{series.targetLabel}</span>
+          <div className="flex flex-wrap items-center gap-4 text-muted">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span
-                className="h-2.5 w-2.5 rounded-full bg-[#1E6B43]"
+                className="h-2.5 w-2.5 rounded-full bg-[#1E6B43] dark:bg-[#2E8B57]"
                 aria-hidden="true"
               />
               {series.actualLegend}
@@ -166,19 +191,20 @@ export function UserGrowthChart() {
           {activePoint ? (
             <div
               role="status"
-              className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-xl bg-[#111111] px-3 py-2 text-[11px] text-white shadow-lg whitespace-nowrap"
+              className="glass-surface-lg pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-xl px-3 py-2 text-[11px] text-ink whitespace-nowrap"
               style={{
                 left: `${(activePoint.x / width) * 100}%`,
                 top: `${Math.max((activePoint.y / height) * 100 - 4, 8)}%`,
               }}
             >
-              <div className="font-semibold text-[#9BF5A8]">
+              <div className="font-bold text-[#1E6B43] dark:text-[#9BF5A8]">
                 {activePoint.point.label}
               </div>
               <div>
-                Riil: <strong>{formatNumberID(activePoint.point.actual)}</strong>
+                Riil:{" "}
+                <strong>{formatNumberID(activePoint.point.actual)}</strong>
               </div>
-              <div className="text-white/80">
+              <div className="text-muted">
                 Proyeksi: {formatNumberID(activePoint.point.projected)}
               </div>
             </div>
@@ -201,12 +227,11 @@ export function UserGrowthChart() {
                 x2="0"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#2E8B57" stopOpacity="0.22" />
+                <stop offset="0%" stopColor="#2E8B57" stopOpacity="0.24" />
                 <stop offset="100%" stopColor="#2E8B57" stopOpacity="0.0" />
               </linearGradient>
             </defs>
 
-            {/* 3 thin horizontal grid lines */}
             {[0.25, 0.55, 0.85].map((ratio) => {
               const y = topPad + plotHeight * ratio;
               return (
@@ -216,16 +241,14 @@ export function UserGrowthChart() {
                   y1={y}
                   x2={width}
                   y2={y}
-                  stroke="#EAEAEA"
+                  stroke="var(--border-subtle)"
                   strokeWidth="1"
                 />
               );
             })}
 
-            {/* Area fill under actual curve */}
             <path d={areaPath} fill={`url(#growthAreaGrad-${period})`} />
 
-            {/* Dashed mint projection line */}
             <path
               d={projectedPath}
               fill="none"
@@ -235,7 +258,6 @@ export function UserGrowthChart() {
               strokeLinecap="round"
             />
 
-            {/* Solid green actual line with draw animation */}
             <path
               d={actualPath}
               fill="none"
@@ -248,7 +270,6 @@ export function UserGrowthChart() {
               className="animate-chart-line"
             />
 
-            {/* Projected subtle dots */}
             {projectedCoords.map((c) => (
               <circle
                 key={`proj-${c.point.label}`}
@@ -259,7 +280,6 @@ export function UserGrowthChart() {
               />
             ))}
 
-            {/* Actual interactive markers */}
             {actualCoords.map((c, idx) => {
               const isHovered = hoveredIndex === idx;
               return (
@@ -268,8 +288,10 @@ export function UserGrowthChart() {
                   className="cursor-pointer"
                   onMouseEnter={() => setHoveredIndex(idx)}
                   onMouseLeave={() => setHoveredIndex(null)}
+                  onClick={() =>
+                    setHoveredIndex((prev) => (prev === idx ? null : idx))
+                  }
                 >
-                  {/* Larger invisible hit target */}
                   <circle
                     cx={c.x}
                     cy={c.y}
@@ -287,7 +309,7 @@ export function UserGrowthChart() {
                     cx={c.x}
                     cy={c.y}
                     r={isHovered ? 7 : 5.5}
-                    fill="#FFFFFF"
+                    fill="var(--bg-inner)"
                     stroke="#1E6B43"
                     strokeWidth={isHovered ? 3.5 : 3}
                     className="transition-all duration-150"
@@ -297,20 +319,23 @@ export function UserGrowthChart() {
             })}
           </svg>
 
-          {/* X-axis values and month labels aligned 1:1 with SVG points */}
           <div className="mt-2 grid grid-cols-6 text-center">
             {series.points.map((pt) => (
               <div key={pt.label} className="flex flex-col items-center">
                 <span
                   className={`text-[11px] sm:text-xs font-semibold tabular-nums ${
-                    pt.highlight ? "text-[#1E6B43]" : "text-[#111111]"
+                    pt.highlight
+                      ? "text-[#1E6B43] dark:text-[#9BF5A8]"
+                      : "text-ink"
                   }`}
                 >
                   {pt.shortValue}
                 </span>
                 <span
                   className={`mt-0.5 text-[11px] sm:text-xs font-medium ${
-                    pt.highlight ? "font-bold text-[#1E6B43]" : "text-[#6B6B6B]"
+                    pt.highlight
+                      ? "font-bold text-[#1E6B43] dark:text-[#9BF5A8]"
+                      : "text-muted"
                   }`}
                 >
                   {pt.label}

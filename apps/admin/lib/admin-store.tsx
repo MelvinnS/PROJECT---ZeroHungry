@@ -5,7 +5,6 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import {
@@ -79,7 +78,6 @@ export function AdminStoreProvider({
   const [ingredients, setIngredients] =
     useState<IngredientItem[]>(INITIAL_INGREDIENTS);
   const [totalIngredientsCount, setTotalIngredientsCount] = useState(148);
-  const undoTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -90,16 +88,9 @@ export function AdminStoreProvider({
       "(prefers-color-scheme: dark)"
     ).matches;
     const initial: ThemeMode = saved ?? (prefersDark ? "dark" : "light");
-    setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (undoTimerRef.current !== null) {
-        window.clearTimeout(undoTimerRef.current);
-      }
-    };
+    const raf = window.requestAnimationFrame(() => setTheme(initial));
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
   const toggleTheme = useCallback(() => {

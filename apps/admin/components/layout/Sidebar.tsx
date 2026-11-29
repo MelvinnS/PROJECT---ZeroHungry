@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useState } from "react";
 import {
   Award,
   BarChart3,
@@ -21,6 +21,8 @@ import {
 import { useGlassRipple } from "@/hooks/useGlassRipple";
 import { GlassRippleLayer } from "@/components/ui/GlassRippleLayer";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassDrawer } from "@/components/ui/GlassDrawer";
+import { GlassPopover } from "@/components/ui/GlassPopover";
 
 const MENU_ICONS: Record<
   SidebarMenuId,
@@ -45,9 +47,10 @@ interface SidebarNavItemProps {
 
 function SidebarNavItem({ item, isActive, onSelect }: SidebarNavItemProps) {
   const Icon = MENU_ICONS[item.id];
-  const { ripples, isBlurring, onPointerDown, onKeyDown } = useGlassRipple({
-    tone: "light",
-  });
+  const { ripples, isBlurring, removeRipple, onPointerDown, onKeyDown } =
+    useGlassRipple({
+      tone: "light",
+    });
 
   return (
     <button
@@ -58,17 +61,17 @@ function SidebarNavItem({ item, isActive, onSelect }: SidebarNavItemProps) {
       aria-current={isActive ? "page" : undefined}
       className={`glass-interactive ${
         isBlurring ? "glass-interactive--blurring" : ""
-      } w-full min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-[16px] text-left text-[14px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] ${
+      } w-full min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-[16px] text-left text-[14px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] transition-all duration-200 ${
         isActive
-          ? "bg-[#9BF5A8] text-[#1E6B43] font-semibold"
-          : "text-[#4A4A4A] hover:bg-[#E6F4EA]/70 hover:text-[#1E6B43]"
+          ? "bg-[#9BF5A8] text-[#1E6B43] font-semibold shadow-[0_1px_2px_rgba(30,107,67,0.12)]"
+          : "text-muted hover:bg-green-100/70 hover:text-[#1E6B43] dark:hover:text-[#9BF5A8]"
       }`}
     >
-      <GlassRippleLayer ripples={ripples} />
+      <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
       <span className="glass-interactive-content relative z-10 flex items-center gap-3 w-full">
         <Icon
-          className={`h-[18px] w-[18px] shrink-0 ${
-            isActive ? "text-[#1E6B43]" : "text-[#6B6B6B]"
+          className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 ${
+            isActive ? "text-[#1E6B43] scale-105" : "text-muted"
           }`}
           aria-hidden={true}
         />
@@ -79,35 +82,35 @@ function SidebarNavItem({ item, isActive, onSelect }: SidebarNavItemProps) {
 }
 
 interface SidebarContentProps {
-  activeMenu: SidebarMenuId;
+  activeMenu: string;
   onSelectMenu: (id: SidebarMenuId) => void;
   onCloseMobile?: () => void;
-  closeButtonRef?: React.Ref<HTMLButtonElement>;
 }
 
 function SidebarContent({
   activeMenu,
   onSelectMenu,
   onCloseMobile,
-  closeButtonRef,
 }: SidebarContentProps) {
+  const [sdgOpen, setSdgOpen] = useState(false);
+  const [sdgAnchor, setSdgAnchor] = useState<DOMRect | null>(null);
+  const { ripples, isBlurring, removeRipple, onPointerDown, onKeyDown } =
+    useGlassRipple({ tone: "light" });
+
   return (
-    <div className="flex h-full flex-col justify-between bg-white">
+    <div className="theme-transition flex h-full flex-col justify-between bg-bg-inner">
       <div>
         <div className="flex items-start justify-between px-6 pt-6 pb-5">
           <div>
-            <div className="text-[22px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#1E6B43]">
+            <div className="text-[22px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#1E6B43] dark:text-[#9BF5A8]">
               Food
               <br />
               Rescue
             </div>
-            <p className="mt-1 text-xs font-medium text-[#6B6B6B]">
-              Admin Panel
-            </p>
+            <p className="mt-1 text-xs font-medium text-muted">Admin Panel</p>
           </div>
           {onCloseMobile ? (
             <GlassButton
-              ref={closeButtonRef}
               variant="icon"
               onClick={onCloseMobile}
               aria-label="Tutup menu navigasi"
@@ -130,24 +133,61 @@ function SidebarContent({
         </nav>
       </div>
 
-      <div className="border-t border-[#EAEAEA] px-4 py-4">
-        <div className="flex items-center justify-between gap-2 rounded-full bg-[#F5F5F5] px-3.5 py-2 text-xs">
-          <span className="inline-flex items-center gap-2 font-medium text-[#4A4A4A]">
-            <span
-              className="h-2 w-2 rounded-full bg-[#2E8B57]"
-              aria-hidden="true"
-            />
-            SDG 12.3 Aktif
+      <div className="border-t border-border-subtle px-4 py-4">
+        <button
+          type="button"
+          onClick={(e) => {
+            setSdgAnchor(e.currentTarget.getBoundingClientRect());
+            setSdgOpen((v) => !v);
+          }}
+          onPointerDown={onPointerDown}
+          onKeyDown={onKeyDown}
+          aria-expanded={sdgOpen}
+          className={`glass-interactive ${
+            isBlurring ? "glass-interactive--blurring" : ""
+          } flex w-full min-h-[40px] items-center justify-between gap-2 rounded-full bg-bg-card px-3.5 py-2 text-xs cursor-pointer hover:bg-green-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43]`}
+        >
+          <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
+          <span className="glass-interactive-content relative z-10 flex w-full items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 font-medium text-ink">
+              <span
+                className="h-2 w-2 rounded-full bg-[#2E8B57]"
+                aria-hidden="true"
+              />
+              SDG 12.3 Aktif
+            </span>
+            <span className="font-bold text-[#1E6B43] dark:text-[#9BF5A8]">
+              -48% Limbah
+            </span>
           </span>
-          <span className="font-bold text-[#1E6B43]">-48% Limbah</span>
-        </div>
+        </button>
+
+        <GlassPopover
+          isOpen={sdgOpen}
+          onClose={() => setSdgOpen(false)}
+          anchorRect={sdgAnchor}
+          align="left"
+          title="Target SDG 12.3 — Food Loss & Waste"
+          widthClass="w-72"
+        >
+          <p className="text-xs leading-relaxed text-muted">
+            Program Food Rescue mendukung target PBB{" "}
+            <strong className="text-ink">SDG 12.3</strong> untuk memangkas
+            setidaknya 50% limbah pangan ritel dan konsumen pada 2030. Capaian
+            saat ini berada di{" "}
+            <strong className="text-[#1E6B43] dark:text-[#9BF5A8]">
+              -48% reduksi limbah
+            </strong>
+            .
+          </p>
+        </GlassPopover>
       </div>
     </div>
   );
 }
 
 interface SidebarProps {
-  activeMenu: SidebarMenuId;
+  activeMenu: string;
   onSelectMenu: (id: SidebarMenuId) => void;
   isDrawerOpen: boolean;
   onCloseDrawer: () => void;
@@ -159,48 +199,6 @@ export function Sidebar({
   isDrawerOpen,
   onCloseDrawer,
 }: SidebarProps) {
-  const drawerRef = useRef<HTMLDivElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isDrawerOpen) return;
-
-    closeButtonRef.current?.focus();
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onCloseDrawer();
-        return;
-      }
-
-      if (e.key === "Tab" && drawerRef.current) {
-        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isDrawerOpen, onCloseDrawer]);
-
   const handleSelect = (id: SidebarMenuId) => {
     onSelectMenu(id);
     if (isDrawerOpen) {
@@ -210,8 +208,7 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Fixed Sidebar (>=1024px) */}
-      <aside className="hidden lg:block lg:w-[260px] lg:shrink-0 border-r border-[#EAEAEA] bg-white">
+      <aside className="hidden lg:block lg:w-[260px] lg:shrink-0 border-r border-border-subtle bg-bg-inner z-[40]">
         <div className="sticky top-0 h-screen overflow-y-auto">
           <SidebarContent
             activeMenu={activeMenu}
@@ -220,32 +217,19 @@ export function Sidebar({
         </div>
       </aside>
 
-      {/* Mobile & Tablet Off-Canvas Drawer (<1024px) */}
-      {isDrawerOpen ? (
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu navigasi admin"
-        >
-          <div
-            className="glass-overlay animate-overlay-enter fixed inset-0"
-            onClick={onCloseDrawer}
-            aria-hidden="true"
-          />
-          <aside
-            ref={drawerRef}
-            className="relative z-10 h-full w-[260px] max-w-[85vw] border-r border-[#EAEAEA] bg-white shadow-2xl transition-transform duration-300 ease-out"
-          >
-            <SidebarContent
-              activeMenu={activeMenu}
-              onSelectMenu={handleSelect}
-              onCloseMobile={onCloseDrawer}
-              closeButtonRef={closeButtonRef}
-            />
-          </aside>
-        </div>
-      ) : null}
+      <GlassDrawer
+        isOpen={isDrawerOpen}
+        onClose={onCloseDrawer}
+        side="left"
+        widthClass="w-[260px] max-w-[85vw]"
+        hideHeader
+      >
+        <SidebarContent
+          activeMenu={activeMenu}
+          onSelectMenu={handleSelect}
+          onCloseMobile={onCloseDrawer}
+        />
+      </GlassDrawer>
     </>
   );
 }

@@ -40,15 +40,23 @@ export function GlassDrawer({
 
   useEffect(() => {
     if (isOpen) {
-      setMounted(true);
-      setClosing(false);
+      const raf = window.requestAnimationFrame(() => {
+        setMounted(true);
+        setClosing(false);
+      });
+      return () => window.cancelAnimationFrame(raf);
     } else if (mounted) {
-      setClosing(true);
+      const raf = window.requestAnimationFrame(() => {
+        setClosing(true);
+      });
       const timer = window.setTimeout(() => {
         setMounted(false);
         setClosing(false);
       }, 190);
-      return () => window.clearTimeout(timer);
+      return () => {
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(timer);
+      };
     }
   }, [isOpen, mounted]);
 
