@@ -3,15 +3,18 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bold,
+  CalendarClock,
   ChevronLeft,
   ChevronRight,
   Copy,
   Eye,
   FileEdit,
+  History,
   Italic,
   List,
   ListOrdered,
   MoreVertical,
+  Play,
   Plus,
   Quote,
   Search,
@@ -26,16 +29,28 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassPopover } from "@/components/ui/GlassPopover";
+import { GlassSelect } from "@/components/ui/GlassSelect";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useAdminStore } from "@/lib/admin-store";
 import {
+  EDUCATION_STATUS_LABELS,
   INITIAL_EDUCATION_CONTENTS,
+  educationContentAdapter,
   estimateReadingTimeMinutes,
   filterEducationItems,
   sanitizeEditorHtml,
   type EducationContentItem,
+  type EducationStatus,
   type EducationType,
 } from "@/lib/education-content-data";
+import type {
+  EducationStatusHistoryEntry,
+  VideoMetadataContract,
+} from "@/lib/data/education-types";
+import { mediaAdapter } from "@/lib/data/media";
+import { VideoEditorSection } from "@/components/features/education/VideoEditorSection";
+import { VideoPreviewPlayer } from "@/components/features/education/VideoPreviewPlayer";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -44,19 +59,95 @@ const TYPE_BADGE_STYLE: Record<EducationType, string> = {
   Artikel: "bg-[#E6F4EA] text-[#14532D]",
   Infografis: "bg-[var(--bg-soft)] text-[var(--text-2)]",
   "Tabel Umur Simpan": "bg-[var(--bg-soft)] text-[var(--text-2)]",
+  Video: "bg-[#E0F2FE] text-[#0369A1] dark:bg-[#0C4A6E]/40 dark:text-[#7DD3FC]",
 };
+
+const STATUS_DOT_STYLE: Record<EducationStatus, string> = {
+  published: "bg-[#1E6B43]",
+  scheduled: "bg-[#0284C7]",
+  pending_review: "bg-[#D97706]",
+  draft: "bg-muted/40",
+  archived: "bg-muted/25",
+};
+
+const DEFAULT_VIDEO_META: VideoMetadataContract = {
+  sourceType: "upload",
+  language: "id",
+  audience: "Umum",
+};
+
+function formatWibNow(): string {
+  try {
+    return `${new Intl.DateTimeFormat("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Jakarta",
+    }).format(new Date())} WIB`;
+  } catch {
+    return "Baru saja (WIB)";
+  }
+}
+
+function VideoModalPreview({ item }: { item: EducationContentItem }) {
+  const [blobUrl, setBlobUrl] = useState<string | undefined>(undefined);
+  const video = item.video;
+
+  useEffect(() => {
+    let active = true;
+    let created: string | undefined;
+    if (video?.sourceType === "upload" && video.mediaId) {
+      mediaAdapter.getVideoBlob(video.mediaId).then((blob) => {
+        if (!active || !blob) return;
+        created = URL.createObjectURL(blob);
+        setBlobUrl(created);
+      });
+    } else {
+      Promise.resolve().then(() => {
+        if (active) setBlobUrl(undefined);
+      });
+    }
+    return () => {
+      active = false;
+      if (created) URL.revokeObjectURL(created);
+    };
+  }, [video?.sourceType, video?.mediaId]);
+
+  if (!video) return null;
+
+  return (
+    <div className="space-y-2.5 mb-3">
+      <VideoPreviewPlayer
+        src={video.sourceType === "upload" ? blobUrl : undefined}
+        embedUrl={video.sourceType === "embed" ? video.embedUrl : undefined}
+        poster={video.thumbnailUrl ?? item.coverUrl}
+        title={item.title}
+        vttText={video.vttSubtitleText}
+      />
+      {video.transcript ? (
+        <div className="rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] p-2.5 text-[12px] text-[var(--text-2)]">
+          <p className="font-semibold text-ink mb-1">Transkrip Video</p>
+          <p>{video.transcript}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export function EducationManagerPage() {
   const { showToast } = useToast();
+  const { addAuditLog, profile, ingredients } = useAdminStore();
 
   const [items, setItems] = useState<EducationContentItem[]>(
     INITIAL_EDUCATION_CONTENTS
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | EducationType>("all");
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "published" | "draft"
-  >("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | EducationStatus>(
+    "all"
+  );
   const [currentPage, setCurrentPage] = useState(1);
 
   // Editor state
@@ -82,8 +173,21 @@ export function EducationManagerPage() {
   const [draftHtml, setDraftHtml] = useState(
     INITIAL_EDUCATION_CONTENTS[0].contentHtml
   );
+  const [draftStatus, setDraftStatus] = useState<EducationStatus>(
+    INITIAL_EDUCATION_CONTENTS[0].status
+  );
+  const [draftScheduledAtWib, setDraftScheduledAtWib] = useState<string>(
+    INITIAL_EDUCATION_CONTENTS[0].scheduledAtWib ?? ""
+  );
+  const [draftVideo, setDraftVideo] = useState<VideoMetadataContract>(
+    INITIAL_EDUCATION_CONTENTS[0].video ?? DEFAULT_VIDEO_META
+  );
+  const [draftHistory, setDraftHistory] = useState<
+    EducationStatusHistoryEntry[]
+  >(INITIAL_EDUCATION_CONTENTS[0].history ?? []);
+  const [paragraphFormat, setParagraphFormat] = useState("P");
   const [saveBadgeState, setSaveBadgeState] = useState<
-    "saved" | "saving"
+    "saved" | "saving" | "unsaved"
   >("saved");
   const [isDirty, setIsDirty] = useState(false);
 
@@ -99,9 +203,45 @@ export function EducationManagerPage() {
     null
   );
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  const [pendingSelectItem, setPendingSelectItem] =
+    useState<EducationContentItem | null>(null);
 
   const editorRef = useRef<HTMLDivElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
+
+  const ingredientOptions = useMemo(
+    () => Array.from(new Set(ingredients.map((ing) => ing.name))).sort(),
+    [ingredients]
+  );
+
+  // Hidrasi dari localStorage adapter secara asinkron (Mode Demo)
+  useEffect(() => {
+    let active = true;
+    educationContentAdapter.list().then((stored) => {
+      if (active && stored.length > 0) {
+        setItems(stored);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Peringatan keluar halaman saat masih ada perubahan belum disimpan
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
+
+  const persistItems = (next: EducationContentItem[]) => {
+    setItems(next);
+    void educationContentAdapter.save(next);
+  };
 
   const filtered = useMemo(
     () =>
@@ -143,6 +283,10 @@ export function EducationManagerPage() {
     setDraftTags(item.tags);
     setDraftAudience(item.audience);
     setDraftHtml(item.contentHtml);
+    setDraftStatus(item.status);
+    setDraftScheduledAtWib(item.scheduledAtWib ?? "");
+    setDraftVideo(item.video ?? DEFAULT_VIDEO_META);
+    setDraftHistory(item.history ?? []);
     setIsDirty(false);
     setSaveBadgeState("saved");
     if (editorRef.current) {
@@ -158,8 +302,7 @@ export function EducationManagerPage() {
 
   const markSaving = () => {
     setIsDirty(true);
-    setSaveBadgeState("saving");
-    window.setTimeout(() => setSaveBadgeState("saved"), 450);
+    setSaveBadgeState("unsaved");
   };
 
   const resetForNewContent = () => {
@@ -170,6 +313,10 @@ export function EducationManagerPage() {
     setDraftTags(["Zero Waste"]);
     setDraftAudience("Rumah Tangga");
     setDraftHtml("<p>Tulis materi edukasi penyelamatan pangan di sini...</p>");
+    setDraftStatus("draft");
+    setDraftScheduledAtWib("");
+    setDraftVideo(DEFAULT_VIDEO_META);
+    setDraftHistory([]);
     setIsDirty(false);
     setSaveBadgeState("saved");
     if (window.innerWidth < 1024) {
@@ -177,7 +324,8 @@ export function EducationManagerPage() {
     }
   };
 
-  const handleSave = (targetStatus: "draft" | "published") => {
+  const handleSave = (overrideStatus?: EducationStatus) => {
+    const targetStatus = overrideStatus ?? draftStatus;
     if (draftTitle.trim().length < 4) {
       showToast({
         message: "Judul konten minimal 4 karakter.",
@@ -186,9 +334,42 @@ export function EducationManagerPage() {
       return;
     }
 
+    if (targetStatus === "scheduled" && !draftScheduledAtWib.trim()) {
+      showToast({
+        message: "Pilih tanggal dan jam tayang (WIB) untuk konten terjadwal.",
+        tone: "warning",
+      });
+      return;
+    }
+
+    if (
+      draftCategory === "Video" &&
+      targetStatus === "published" &&
+      !draftVideo.mediaId &&
+      !draftVideo.embedUrl
+    ) {
+      showToast({
+        message:
+          "Unggah berkas video atau terapkan tautan YouTube/Vimeo sebelum menerbitkan.",
+        tone: "warning",
+      });
+      return;
+    }
+
     const cleanHtml = sanitizeEditorHtml(
       editorRef.current?.innerHTML ?? draftHtml
     );
+    const actor = profile.displayName || "Admin ZeroHungry";
+    const historyEntry: EducationStatusHistoryEntry = {
+      status: targetStatus,
+      changedBy: actor,
+      changedAt: formatWibNow(),
+      note:
+        targetStatus === "scheduled" && draftScheduledAtWib
+          ? `Dijadwalkan ${draftScheduledAtWib.replace("T", " ")} WIB`
+          : undefined,
+    };
+    const nextHistory = [...draftHistory, historyEntry];
 
     if (activeId === "new") {
       const created: EducationContentItem = {
@@ -200,37 +381,52 @@ export function EducationManagerPage() {
           "Materi edukasi penyelamatan pangan.",
         type: draftCategory,
         status: targetStatus,
-        dateLabel: "Baru saja",
-        authorName: "Siti Rahmawati",
-        authorInitials: "SR",
+        dateLabel: formatWibNow(),
+        scheduledAtWib:
+          targetStatus === "scheduled" ? draftScheduledAtWib : undefined,
+        authorName: actor,
+        authorInitials: profile.initials || "AZ",
         coverUrl: draftCover,
         tags: draftTags,
         audience: draftAudience,
         contentHtml: cleanHtml,
+        video: draftCategory === "Video" ? draftVideo : undefined,
+        history: nextHistory,
         isHighlighted: true,
       };
-      setItems((prev) => [created, ...prev]);
+      persistItems([created, ...items]);
       setActiveId(created.id);
+      addAuditLog("Membuat konten edukasi", created.title, "system");
     } else {
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === activeId
-            ? {
-                ...item,
-                title: draftTitle.trim(),
-                type: draftCategory,
-                coverUrl: draftCover,
-                tags: draftTags,
-                audience: draftAudience,
-                contentHtml: cleanHtml,
-                status: targetStatus,
-                isHighlighted: true,
-              }
-            : item
-        )
+      const nextList = items.map((item) =>
+        item.id === activeId
+          ? {
+              ...item,
+              title: draftTitle.trim(),
+              type: draftCategory,
+              coverUrl: draftCover,
+              tags: draftTags,
+              audience: draftAudience,
+              contentHtml: cleanHtml,
+              status: targetStatus,
+              scheduledAtWib:
+                targetStatus === "scheduled" ? draftScheduledAtWib : undefined,
+              video: draftCategory === "Video" ? draftVideo : undefined,
+              history: nextHistory,
+              isHighlighted: true,
+            }
+          : item
+      );
+      persistItems(nextList);
+      addAuditLog(
+        `Mengubah konten (${EDUCATION_STATUS_LABELS[targetStatus]})`,
+        draftTitle.trim(),
+        "system"
       );
     }
 
+    setDraftStatus(targetStatus);
+    setDraftHistory(nextHistory);
     setIsDirty(false);
     setSaveBadgeState("saved");
     setMobileEditorOpen(false);
@@ -238,7 +434,7 @@ export function EducationManagerPage() {
       message:
         targetStatus === "published"
           ? "Konten edukasi berhasil diterbitkan!"
-          : "Draf konten tersimpan.",
+          : `Konten disimpan dengan status ${EDUCATION_STATUS_LABELS[targetStatus]}.`,
       tone: "success",
     });
   };
@@ -270,14 +466,24 @@ export function EducationManagerPage() {
           </h2>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <span className="inline-flex h-[20px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2 text-[10px] font-semibold text-[#1E6B43] whitespace-nowrap">
+          <span
+            className={`inline-flex h-[20px] items-center gap-1 rounded-full px-2 text-[10px] font-semibold whitespace-nowrap ${
+              saveBadgeState === "unsaved"
+                ? "bg-[#FEF3C7] text-[#92400E] dark:bg-[#78350F]/40 dark:text-[#FDE68A]"
+                : "bg-[var(--mint-100)] text-[#1E6B43]"
+            }`}
+          >
             <span
-              className="h-1.5 w-1.5 rounded-full bg-[#1E6B43]"
+              className={`h-1.5 w-1.5 rounded-full ${
+                saveBadgeState === "unsaved" ? "bg-[#D97706]" : "bg-[#1E6B43]"
+              }`}
               aria-hidden="true"
             />
             {saveBadgeState === "saving"
               ? "Menyimpan..."
-              : "Draf Otomatis Tersimpan"}
+              : saveBadgeState === "unsaved"
+                ? "Perubahan belum disimpan"
+                : "Tersimpan lokal (Mode Demo)"}
           </span>
           <span className="text-[11px] text-muted">
             {activeId === "new"
@@ -341,20 +547,22 @@ export function EducationManagerPage() {
             >
               Kategori
             </label>
-            <select
+            <GlassSelect
               id="edu-cat"
+              ariaLabel="Kategori konten"
               value={draftCategory}
-              onChange={(e) => {
-                setDraftCategory(e.target.value as EducationType);
+              onChange={(val) => {
+                setDraftCategory(val as EducationType);
                 markSaving();
               }}
-              className="h-[34px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-2.5 text-[12px] text-ink"
-            >
-              <option value="Artikel">Artikel</option>
-              <option value="Infografis">Infografis</option>
-              <option value="Tabel Umur Simpan">Tabel Umur Simpan</option>
-              <option value="Panduan">Panduan</option>
-            </select>
+              options={[
+                { value: "Artikel", label: "Artikel" },
+                { value: "Infografis", label: "Infografis" },
+                { value: "Tabel Umur Simpan", label: "Tabel Umur Simpan" },
+                { value: "Panduan", label: "Panduan" },
+                { value: "Video", label: "Video" },
+              ]}
+            />
           </div>
           <div>
             <label
@@ -363,23 +571,76 @@ export function EducationManagerPage() {
             >
               Target Audiens
             </label>
-            <select
+            <GlassSelect
               id="edu-audience"
+              ariaLabel="Target audiens"
               value={draftAudience}
-              onChange={(e) => {
-                setDraftAudience(
-                  e.target.value as EducationContentItem["audience"]
-                );
+              onChange={(val) => {
+                setDraftAudience(val as EducationContentItem["audience"]);
                 markSaving();
               }}
-              className="h-[34px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-2.5 text-[12px] text-ink"
-            >
-              <option value="Semua Segmen">Semua Segmen</option>
-              <option value="Rumah Tangga">Rumah Tangga</option>
-              <option value="UMKM Kuliner">UMKM Kuliner</option>
-              <option value="Relawan Dapur">Relawan Dapur</option>
-            </select>
+              options={[
+                { value: "Semua Segmen", label: "Semua Segmen" },
+                { value: "Rumah Tangga", label: "Rumah Tangga" },
+                { value: "UMKM Kuliner", label: "UMKM Kuliner" },
+                { value: "Relawan Dapur", label: "Relawan Dapur" },
+              ]}
+            />
           </div>
+        </div>
+
+        {/* Status Alur Kerja & Penjadwalan WIB */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label
+              htmlFor="edu-status"
+              className="block text-[11px] font-semibold text-ink mb-1"
+            >
+              Status Publikasi
+            </label>
+            <GlassSelect
+              id="edu-status"
+              ariaLabel="Status publikasi"
+              value={draftStatus}
+              onChange={(val) => {
+                setDraftStatus(val as EducationStatus);
+                markSaving();
+              }}
+              options={[
+                { value: "draft", label: "Draf" },
+                { value: "pending_review", label: "Menunggu Tinjauan" },
+                { value: "scheduled", label: "Dijadwalkan (WIB)" },
+                { value: "published", label: "Terbit" },
+                { value: "archived", label: "Diarsipkan" },
+              ]}
+            />
+          </div>
+          {draftStatus === "scheduled" ? (
+            <div>
+              <label
+                htmlFor="edu-schedule-wib"
+                className="block text-[11px] font-semibold text-ink mb-1"
+              >
+                Jadwal Tayang (WIB)
+              </label>
+              <div className="relative">
+                <CalendarClock
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  id="edu-schedule-wib"
+                  type="datetime-local"
+                  value={draftScheduledAtWib}
+                  onChange={(e) => {
+                    setDraftScheduledAtWib(e.target.value);
+                    markSaving();
+                  }}
+                  className="h-[36px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] pl-8 pr-2.5 text-[12px] text-ink"
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {/* Title */}
@@ -459,18 +720,42 @@ export function EducationManagerPage() {
           </div>
         </div>
 
+        {/* Bagian Khusus Video Edukasi */}
+        {draftCategory === "Video" ? (
+          <VideoEditorSection
+            value={draftVideo}
+            title={draftTitle}
+            ingredientOptions={ingredientOptions}
+            onChange={(nextVideo) => {
+              setDraftVideo(nextVideo);
+              markSaving();
+            }}
+            onThumbnailCaptured={(dataUrl) => {
+              setDraftCover(dataUrl);
+              markSaving();
+            }}
+          />
+        ) : null}
+
         {/* Lightweight Rich Text Editor */}
         <div className="rounded-[12px] border border-[var(--border)] overflow-hidden bg-bg-inner">
           <div className="flex flex-wrap items-center gap-1 border-b border-[var(--border)] bg-[var(--bg-soft)] p-1.5">
-            <select
-              aria-label="Gaya paragraf"
-              onChange={(e) => execFormat("formatBlock", e.target.value)}
-              className="h-[28px] rounded-md bg-bg-inner border border-[var(--border)] px-1.5 text-[11px] text-ink"
-            >
-              <option value="P">Paragraf</option>
-              <option value="H2">Heading 2</option>
-              <option value="H3">Heading 3</option>
-            </select>
+            <div className="w-[116px] shrink-0">
+              <GlassSelect
+                ariaLabel="Gaya paragraf"
+                value={paragraphFormat}
+                onChange={(val) => {
+                  setParagraphFormat(val);
+                  execFormat("formatBlock", val);
+                }}
+                options={[
+                  { value: "P", label: "Paragraf" },
+                  { value: "H2", label: "Judul 2 (H2)" },
+                  { value: "H3", label: "Judul 3 (H3)" },
+                ]}
+                className="h-[28px] text-[11px]"
+              />
+            </div>
             {[
               { icon: Bold, cmd: "bold", label: "Tebal" },
               { icon: Italic, cmd: "italic", label: "Miring" },
@@ -531,25 +816,57 @@ export function EducationManagerPage() {
             Segmen: <strong className="text-ink">{draftAudience}</strong>
           </span>
         </div>
+
+        {/* Riwayat Perubahan Status */}
+        {draftHistory.length > 0 ? (
+          <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] p-2.5 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink">
+              <History className="h-3.5 w-3.5 text-[#1E6B43]" aria-hidden="true" />
+              <span>Riwayat Perubahan Status</span>
+            </div>
+            <ul className="space-y-1">
+              {draftHistory.slice(-4).reverse().map((entry, idx) => (
+                <li
+                  key={`${entry.changedAt}-${idx}`}
+                  className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-muted"
+                >
+                  <span>
+                    <strong className="text-ink">
+                      {EDUCATION_STATUS_LABELS[entry.status]}
+                    </strong>{" "}
+                    &bull; {entry.changedBy}
+                    {entry.note ? ` (${entry.note})` : ""}
+                  </span>
+                  <span className="tabular-nums">{entry.changedAt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       {/* Sticky Footer */}
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] bg-bg-inner px-4 py-3">
         <GlassButton
           variant="outline"
-          onClick={() =>
-            isDirty ? setDiscardConfirmOpen(true) : setMobileEditorOpen(false)
-          }
+          onClick={() => {
+            if (isDirty) {
+              setPendingSelectItem(null);
+              setDiscardConfirmOpen(true);
+            } else {
+              setMobileEditorOpen(false);
+            }
+          }}
           className="h-[34px] px-3 text-[12px] whitespace-nowrap"
         >
           Batal
         </GlassButton>
         <GlassButton
           variant="outline"
-          onClick={() => handleSave("draft")}
+          onClick={() => handleSave()}
           className="h-[34px] px-3 text-[12px] whitespace-nowrap"
         >
-          Simpan Draf
+          Simpan ({EDUCATION_STATUS_LABELS[draftStatus]})
         </GlassButton>
         <GlassButton
           variant="primary"
@@ -584,12 +901,17 @@ export function EducationManagerPage() {
 
             <GlassButton
               variant="primary"
-              onClick={() =>
-                isDirty ? setDiscardConfirmOpen(true) : resetForNewContent()
-              }
-              className="admin-lift h-[34px] px-4 text-[13px] whitespace-nowrap"
+              onClick={() => {
+                if (isDirty) {
+                  setPendingSelectItem(null);
+                  setDiscardConfirmOpen(true);
+                } else {
+                  resetForNewContent();
+                }
+              }}
+              className="admin-lift h-[36px] px-4 text-[13px] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Buat Konten Baru</span>
             </GlassButton>
           </>
@@ -600,72 +922,66 @@ export function EducationManagerPage() {
         className="admin-enter grid grid-cols-1 lg:grid-cols-[minmax(0,1.38fr)_minmax(340px,1fr)] gap-4 items-start"
         style={{ "--enter-index": 1 } as React.CSSProperties}
       >
-        {/* Left: Search, Filters & List */}
+        {/* Left: Search, Unified Filter Bar & List */}
         <div className="space-y-3 min-w-0">
-          <div className="rounded-[16px] bg-[var(--bg-card)] border border-[var(--border)] p-3.5 space-y-3">
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="Cari judul, topik, atau penulis edukasi..."
-                aria-label="Cari judul, topik, atau penulis edukasi"
-                className="h-[34px] w-full rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-9 pr-3 text-[13px] text-ink"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
-                    "all",
-                    "Artikel",
-                    "Infografis",
-                    "Tabel Umur Simpan",
-                    "Panduan",
-                  ] as const
-                ).map((t) => (
-                  <GlassButton
-                    key={t}
-                    variant={typeFilter === t ? "primary" : "outline"}
-                    onClick={() => {
-                      setTypeFilter(t);
-                      setCurrentPage(1);
-                    }}
-                    className="h-[28px] px-3 text-[11px] whitespace-nowrap"
-                  >
-                    {t === "all" ? `Semua (${totalCount})` : t}
-                  </GlassButton>
-                ))}
+          <div className="rounded-[16px] bg-[var(--bg-card)] border border-[var(--border)] p-3.5">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Cari judul, topik, atau penulis..."
+                  aria-label="Cari judul, topik, atau penulis edukasi"
+                  className="h-[36px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] pl-9 pr-3 text-[13px] text-ink"
+                />
               </div>
 
-              <div className="flex items-center gap-1.5">
-                {(
-                  [
-                    { id: "all", label: "Semua" },
-                    { id: "published", label: `Terbit (${publishedCount})` },
-                    { id: "draft", label: `Draf (${draftCount})` },
-                  ] as const
-                ).map((s) => (
-                  <GlassButton
-                    key={s.id}
-                    variant={statusFilter === s.id ? "primary" : "ghost"}
-                    onClick={() => {
-                      setStatusFilter(s.id);
+              <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
+                <div className="sm:w-[168px]">
+                  <GlassSelect
+                    ariaLabel="Filter tipe konten"
+                    value={typeFilter}
+                    onChange={(val) => {
+                      setTypeFilter(val as "all" | EducationType);
                       setCurrentPage(1);
                     }}
-                    className="h-[28px] px-2.5 text-[11px] whitespace-nowrap"
-                  >
-                    {s.label}
-                  </GlassButton>
-                ))}
+                    options={[
+                      { value: "all", label: `Semua Tipe (${totalCount})` },
+                      { value: "Artikel", label: "Artikel" },
+                      { value: "Panduan", label: "Panduan" },
+                      { value: "Infografis", label: "Infografis" },
+                      { value: "Tabel Umur Simpan", label: "Tabel Umur Simpan" },
+                      { value: "Video", label: "Video" },
+                    ]}
+                  />
+                </div>
+
+                <div className="sm:w-[172px]">
+                  <GlassSelect
+                    ariaLabel="Filter status konten"
+                    value={statusFilter}
+                    onChange={(val) => {
+                      setStatusFilter(val as "all" | EducationStatus);
+                      setCurrentPage(1);
+                    }}
+                    options={[
+                      { value: "all", label: "Semua Status" },
+                      { value: "published", label: `Terbit (${publishedCount})` },
+                      { value: "scheduled", label: "Dijadwalkan" },
+                      { value: "pending_review", label: "Menunggu Tinjauan" },
+                      { value: "draft", label: `Draf (${draftCount})` },
+                      { value: "archived", label: "Diarsipkan" },
+                    ]}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -685,13 +1001,21 @@ export function EducationManagerPage() {
                   } p-3 flex flex-col sm:flex-row gap-3`}
                 >
                   {/* Thumbnail 120x88 */}
-                  <div className="h-[88px] w-full sm:w-[120px] shrink-0 overflow-hidden rounded-[12px] bg-[var(--bg-soft)]">
+                  <div className="relative h-[88px] w-full sm:w-[120px] shrink-0 overflow-hidden rounded-[12px] bg-[var(--bg-soft)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.coverUrl}
                       alt={item.title}
                       className="h-full w-full object-cover"
                     />
+                    {item.type === "Video" ? (
+                      <span
+                        className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"
+                        aria-hidden="true"
+                      >
+                        <Play className="h-6 w-6 fill-white/90" />
+                      </span>
+                    ) : null}
                   </div>
 
                   <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
@@ -707,25 +1031,28 @@ export function EducationManagerPage() {
                         <span className="inline-flex items-center gap-1.5 text-[11px] text-muted whitespace-nowrap">
                           <span
                             className={`h-2 w-2 rounded-full ${
-                              item.status === "published"
-                                ? "bg-[#1E6B43]"
-                                : "bg-muted/40"
+                              STATUS_DOT_STYLE[item.status]
                             }`}
                           />
-                          {item.status === "published" ? "Terbit" : "Draf"}{" "}
-                          &bull; {item.dateLabel}
+                          {EDUCATION_STATUS_LABELS[item.status]} &bull;{" "}
+                          {item.dateLabel}
                         </span>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => {
+                          if (isDirty && item.id !== activeId) {
+                            setPendingSelectItem(item);
+                            setDiscardConfirmOpen(true);
+                            return;
+                          }
                           loadIntoEditor(item);
                           if (window.innerWidth < 1024) {
                             setMobileEditorOpen(true);
                           }
                         }}
-                        className="mt-1 text-left text-[14px] font-semibold text-ink hover:text-[#1E6B43] line-clamp-2 cursor-pointer"
+                        className="mt-1 w-full text-left text-[14px] font-semibold text-ink hover:text-[#1E6B43] line-clamp-2 cursor-pointer"
                       >
                         {item.title}
                       </button>
@@ -843,12 +1170,17 @@ export function EducationManagerPage() {
         description={`${previewItem?.type ?? ""} • Oleh ${previewItem?.authorName ?? ""}`}
       >
         {previewItem ? (
-          <div
-            className="prose prose-sm max-w-none text-[13px] text-ink space-y-2"
-            dangerouslySetInnerHTML={{
-              __html: sanitizeEditorHtml(previewItem.contentHtml),
-            }}
-          />
+          <div>
+            {previewItem.type === "Video" ? (
+              <VideoModalPreview item={previewItem} />
+            ) : null}
+            <div
+              className="prose prose-sm max-w-none text-[13px] text-ink space-y-2"
+              dangerouslySetInnerHTML={{
+                __html: sanitizeEditorHtml(previewItem.contentHtml),
+              }}
+            />
+          </div>
         ) : null}
       </GlassModal>
 
@@ -872,9 +1204,10 @@ export function EducationManagerPage() {
                   status: "draft",
                   isHighlighted: true,
                 };
-                setItems((prev) => [copy, ...prev]);
+                persistItems([copy, ...items]);
+                addAuditLog("Menduplikasi konten", copy.title, "system");
                 setMenuTarget(null);
-                showToast({ message: "Konten diduplikasi sebagai draft." });
+                showToast({ message: "Konten diduplikasi sebagai draf." });
               }}
               className="flex w-full h-[32px] items-center gap-2 rounded-lg px-2.5 text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
             >
@@ -884,10 +1217,14 @@ export function EducationManagerPage() {
             <button
               type="button"
               onClick={() => {
-                setItems((prev) =>
-                  prev.map((i) =>
-                    i.id === menuTarget.id ? { ...i, status: "draft" } : i
-                  )
+                const nextList = items.map((i) =>
+                  i.id === menuTarget.id ? { ...i, status: "draft" as const } : i
+                );
+                persistItems(nextList);
+                addAuditLog(
+                  "Mengubah status menjadi Draf",
+                  menuTarget.title,
+                  "system"
                 );
                 setMenuTarget(null);
                 showToast({ message: "Status diubah menjadi Draf." });
@@ -916,13 +1253,14 @@ export function EducationManagerPage() {
         onConfirm={() => {
           if (!deleteTarget) return;
           const removed = deleteTarget;
-          setItems((prev) => prev.filter((i) => i.id !== removed.id));
+          persistItems(items.filter((i) => i.id !== removed.id));
+          addAuditLog("Menghapus konten edukasi", removed.title, "system");
           setDeleteTarget(null);
           showToast({
             message: `"${removed.title}" dihapus.`,
             tone: "warning",
             actionLabel: "Urungkan",
-            onAction: () => setItems((prev) => [removed, ...prev]),
+            onAction: () => persistItems([removed, ...items]),
           });
         }}
         title="Hapus Konten Edukasi?"
@@ -933,10 +1271,21 @@ export function EducationManagerPage() {
 
       <ConfirmDialog
         isOpen={discardConfirmOpen}
-        onCancel={() => setDiscardConfirmOpen(false)}
+        onCancel={() => {
+          setDiscardConfirmOpen(false);
+          setPendingSelectItem(null);
+        }}
         onConfirm={() => {
           setDiscardConfirmOpen(false);
-          resetForNewContent();
+          if (pendingSelectItem) {
+            loadIntoEditor(pendingSelectItem);
+            setPendingSelectItem(null);
+            if (window.innerWidth < 1024) {
+              setMobileEditorOpen(true);
+            }
+          } else {
+            resetForNewContent();
+          }
         }}
         title="Buang perubahan di editor?"
         description="Perubahan konten saat ini belum disimpan."

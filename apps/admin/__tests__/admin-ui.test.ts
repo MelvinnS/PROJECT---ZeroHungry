@@ -318,3 +318,66 @@ test("kitchen icon mapper and custom equipment validation work as expected", () 
   const valid = validateNewEquipment("Sendok Kayu Jati", DEFAULT_KITCHEN_EQUIPMENT);
   assert.equal(valid.ok, true);
 });
+
+import {
+  MAX_VIDEO_SIZE_BYTES,
+  detectRealVideoMime,
+  parseVideoEmbedUrl,
+  validateVideoFile,
+} from "../lib/data/media";
+
+test("parseVideoEmbedUrl parses YouTube/Vimeo into privacy embeds and rejects invalid URLs", () => {
+  const yt = parseVideoEmbedUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  assert.equal(yt.ok, true);
+  if (yt.ok) {
+    assert.equal(yt.provider, "youtube");
+    assert.equal(yt.videoId, "dQw4w9WgXcQ");
+    assert.equal(yt.embedUrl, "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+  }
+
+  const ytShort = parseVideoEmbedUrl("https://youtu.be/dQw4w9WgXcQ");
+  assert.equal(ytShort.ok, true);
+
+  const vimeo = parseVideoEmbedUrl("https://vimeo.com/76979871");
+  assert.equal(vimeo.ok, true);
+  if (vimeo.ok) {
+    assert.equal(vimeo.provider, "vimeo");
+    assert.equal(vimeo.embedUrl, "https://player.vimeo.com/video/76979871?dnt=1");
+  }
+
+  const bad = parseVideoEmbedUrl("https://example.com/video.mp4");
+  assert.equal(bad.ok, false);
+});
+
+test("detectRealVideoMime and validateVideoFile verify magic bytes and 50 MB size limit", async () => {
+  // MP4 ftyp header
+  const mp4Bytes = new Uint8Array([
+    0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32,
+  ]);
+  const mp4File = new File([mp4Bytes], "demo.mp4", { type: "video/mp4" });
+  assert.equal(await detectRealVideoMime(mp4File), "video/mp4");
+  const mp4Res = await validateVideoFile(mp4File);
+  assert.equal(mp4Res.ok, true);
+
+  // WebM EBML header
+  const webmBytes = new Uint8Array([
+    0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 0x01, 0x42, 0xf7, 0x81,
+  ]);
+  const webmFile = new File([webmBytes], "clip.webm", { type: "video/webm" });
+  assert.equal(await detectRealVideoMime(webmFile), "video/webm");
+
+  // Fake extension with invalid bytes
+  const fakeFile = new File([new TextEncoder().encode("not a video!!")], "fake.mp4", {
+    type: "video/mp4",
+  });
+  const fakeRes = await validateVideoFile(fakeFile);
+  assert.equal(fakeRes.ok, false);
+
+  // Size > 50 MB
+  const oversized = {
+    size: MAX_VIDEO_SIZE_BYTES + 1,
+    slice: () => new Blob([mp4Bytes]),
+  } as unknown as File;
+  const overRes = await validateVideoFile(oversized);
+  assert.equal(overRes.ok, false);
+});

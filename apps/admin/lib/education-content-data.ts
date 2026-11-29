@@ -1,10 +1,30 @@
+import { createLocalStorageAdapter } from "@/lib/data/local-adapter";
+import type {
+  EducationStatusHistoryEntry,
+  VideoMetadataContract,
+} from "@/lib/data/education-types";
+
 export type EducationType =
   | "Artikel"
   | "Infografis"
   | "Tabel Umur Simpan"
-  | "Panduan";
+  | "Panduan"
+  | "Video";
 
-export type EducationStatus = "published" | "draft" | "archived";
+export type EducationStatus =
+  | "draft"
+  | "pending_review"
+  | "scheduled"
+  | "published"
+  | "archived";
+
+export const EDUCATION_STATUS_LABELS: Record<EducationStatus, string> = {
+  draft: "Draf",
+  pending_review: "Menunggu Tinjauan",
+  scheduled: "Dijadwalkan",
+  published: "Terbit",
+  archived: "Diarsipkan",
+};
 
 export interface EducationContentItem {
   id: string;
@@ -14,12 +34,15 @@ export interface EducationContentItem {
   type: EducationType;
   status: EducationStatus;
   dateLabel: string;
+  scheduledAtWib?: string;
   authorName: string;
   authorInitials: string;
   coverUrl: string;
   tags: string[];
   audience: "Rumah Tangga" | "UMKM Kuliner" | "Relawan Dapur" | "Semua Segmen";
   contentHtml: string;
+  video?: VideoMetadataContract;
+  history?: EducationStatusHistoryEntry[];
   isHighlighted?: boolean;
 }
 
@@ -43,12 +66,14 @@ export function filterEducationItems(
   params: {
     searchQuery: string;
     typeFilter: "all" | EducationType;
-    statusFilter: "all" | "published" | "draft";
+    statusFilter: "all" | EducationStatus;
   }
 ): EducationContentItem[] {
   const q = params.searchQuery.trim().toLowerCase();
   return items.filter((item) => {
-    if (item.status === "archived") return false;
+    if (params.statusFilter !== "archived" && item.status === "archived") {
+      return false;
+    }
     if (params.typeFilter !== "all" && item.type !== params.typeFilter) {
       return false;
     }
@@ -170,4 +195,54 @@ export const INITIAL_EDUCATION_CONTENTS: EducationContentItem[] = [
     contentHtml:
       "<h2>Best Before Bukan Tanggal Basi</h2><p>Label Baik Digunakan Sebelum menunjukkan mutu puncak rasa dan tekstur, bukan batas keamanan konsumsi.</p>",
   },
+  {
+    id: "edu-7",
+    code: "#EDU-2025-095",
+    title: "Video: Teknik Blanching Sayuran Layu agar Segar & Siap Olah Kembali",
+    summary:
+      "Demonstrasi singkat merendam sayuran berdaun dalam air es untuk mengembalikan kerenyahan sebelum dimasak.",
+    type: "Video",
+    status: "published",
+    dateLabel: "18 Feb 2025, 10:15",
+    authorName: "Siti Rahmawati",
+    authorInitials: "SR",
+    coverUrl: "/images/katalog/nugget-batang-bayam-tempe.jpg",
+    tags: ["Video", "Blanching", "Sayuran"],
+    audience: "Rumah Tangga",
+    contentHtml:
+      "<p>Video tutorial berdurasi 3 menit untuk mengolah sayuran layu agar kembali segar dan aman dikonsumsi.</p>",
+    video: {
+      sourceType: "embed",
+      externalUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      embedUrl: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+      durationSeconds: 185,
+      thumbnailUrl: "/images/katalog/nugget-batang-bayam-tempe.jpg",
+      language: "id",
+      audience: "Umum",
+      transcript:
+        "Langkah pertama, potong ujung batang bayam sekitar 1 cm lalu rendam dalam air dingin selama 10 menit.",
+      relatedIngredientName: "Bayam Hijau",
+      relatedRecipeTitle: "Nugget Batang Bayam Tempe",
+    },
+    history: [
+      {
+        status: "draft",
+        changedBy: "Siti Rahmawati",
+        changedAt: "18 Feb 2025, 09:00 WIB",
+        note: "Draf video dibuat",
+      },
+      {
+        status: "published",
+        changedBy: "Siti Rahmawati",
+        changedAt: "18 Feb 2025, 10:15 WIB",
+        note: "Diterbitkan setelah tinjauan",
+      },
+    ],
+  },
 ];
+
+export const educationContentAdapter =
+  createLocalStorageAdapter<EducationContentItem>(
+    "zerohungry_admin_education_v1",
+    INITIAL_EDUCATION_CONTENTS
+  );
