@@ -10,6 +10,10 @@ import { ActivityFeed } from "@/components/features/dashboard/ActivityFeed";
 import { ExportRecapModal } from "@/components/features/dashboard/ExportRecapModal";
 import { IngredientsPage } from "@/components/features/ingredients/IngredientsPage";
 import { IngredientFormModal } from "@/components/features/ingredients/IngredientFormModal";
+import { RecipeModerationPage } from "@/components/features/recipes/RecipeModerationPage";
+import { RecipeCreatePage } from "@/components/features/recipes/RecipeCreatePage";
+import { EducationManagerPage } from "@/components/features/education/EducationManagerPage";
+import { CulinaryMapPage } from "@/components/features/map/CulinaryMapPage";
 import { AdminSectionPlaceholder } from "@/components/features/placeholder/AdminSectionPlaceholder";
 import { useAdminStore } from "@/lib/admin-store";
 import type { IngredientItem } from "@/lib/dashboard-data";
@@ -20,6 +24,8 @@ export default function AdminHomePage() {
   const [ingredientModalOpen, setIngredientModalOpen] = useState(false);
   const [editingIngredient, setEditingIngredient] =
     useState<IngredientItem | null>(null);
+
+  const currentRoute = activeRoute;
 
   const openAddIngredient = () => {
     setEditingIngredient(null);
@@ -33,7 +39,7 @@ export default function AdminHomePage() {
 
   return (
     <AdminLayout>
-      {activeRoute === "dashboard" ? (
+      {currentRoute === "dashboard" ? (
         <div className="flex flex-col gap-[14px]">
           <HeroSection
             onDownloadRecap={() => setExportOpen(true)}
@@ -66,13 +72,21 @@ export default function AdminHomePage() {
             <ActivityFeed />
           </div>
         </div>
-      ) : activeRoute === "bahan" ? (
+      ) : currentRoute === "bahan" ? (
         <IngredientsPage
           onOpenAddModal={openAddIngredient}
           onOpenEditModal={openEditIngredient}
         />
+      ) : currentRoute === "resep" ? (
+        <RecipeModerationPage />
+      ) : currentRoute === "resep-baru" ? (
+        <RecipeCreatePage />
+      ) : currentRoute === "edukasi" ? (
+        <EducationManagerPage />
+      ) : currentRoute === "peta" ? (
+        <CulinaryMapPage />
       ) : (
-        <AdminSectionPlaceholder route={activeRoute} />
+        <AdminSectionPlaceholder route={currentRoute} />
       )}
 
       <ExportRecapModal
