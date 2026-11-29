@@ -132,6 +132,55 @@
   --glass-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
 }
 
+.dark .admin-root .text-\[\#1E6B43\],
+.dark .admin-root .text-\[\#14532D\] {
+  color: #6EE7B7;
+}
+
+.dark .admin-root .bg-white.text-\[\#1E6B43\],
+.dark .admin-root .bg-white .text-\[\#1E6B43\],
+.dark .admin-root .bg-white\/95.text-\[\#14532D\],
+.dark .admin-root .bg-white\/95 .text-\[\#14532D\],
+.dark .admin-root .bg-white\/90.text-\[\#1E6B43\],
+.dark .admin-root .bg-white\/90 .text-\[\#1E6B43\],
+.dark .admin-root .bg-\[\#E6F4EA\].text-\[\#1E6B43\],
+.dark .admin-root .bg-\[\#E6F4EA\] .text-\[\#1E6B43\],
+.dark .admin-root .bg-\[\#E6F4EA\].text-\[\#14532D\],
+.dark .admin-root .bg-\[\#E6F4EA\] .text-\[\#14532D\],
+.dark .admin-root .bg-\[\#9BF5A8\].text-\[\#14532D\],
+.dark .admin-root .bg-\[\#9BF5A8\] .text-\[\#14532D\] {
+  color: #14532D;
+}
+
+.dark .admin-root .text-\[\#B45309\] {
+  color: #FCD34D;
+}
+
+.dark .admin-root .bg-\[\#FFF1D6\].text-\[\#B45309\],
+.dark .admin-root .bg-\[\#FFF1D6\] .text-\[\#B45309\] {
+  color: #92400E;
+}
+
+.dark .admin-root .text-\[\#1D4ED8\] {
+  color: #93C5FD;
+}
+
+.dark .admin-root .bg-\[\#DCEBFF\].text-\[\#1D4ED8\],
+.dark .admin-root .bg-\[\#DCEBFF\] .text-\[\#1D4ED8\] {
+  color: #1D4ED8;
+}
+
+.dark .admin-root .text-\[\#D92D20\] {
+  color: #FCA5A5;
+}
+
+@media (max-width: 768px) {
+  .admin-root :is(button, a, select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="tab"], [role="menuitem"]):not(.maplibregl-ctrl-group button) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 @theme {
   --color-green-900: #14532D;
   --color-green-700: #1E6B43;

@@ -28,7 +28,8 @@ export function GlassPopover({
   widthClass = "w-[280px]",
   roleType = "dialog",
 }: GlassPopoverProps) {
-  const popoverRef = useRef<HTMLDivElement>(null);
+  const mobilePopoverRef = useRef<HTMLDivElement>(null);
+  const desktopPopoverRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const [coords, setCoords] = useState<{
     top: number;
@@ -44,7 +45,7 @@ export function GlassPopover({
     const rect = anchorEl?.getBoundingClientRect() ?? anchorRect;
     if (!rect || typeof window === "undefined") return;
 
-    const popEl = popoverRef.current;
+    const popEl = desktopPopoverRef.current;
     const popWidth = Math.min(
       popEl?.offsetWidth || 280,
       window.innerWidth - 16
@@ -69,11 +70,14 @@ export function GlassPopover({
   useEffect(() => {
     if (!isOpen) return;
 
+    const getActiveContainer = () =>
+      window.innerWidth < 640 ? mobilePopoverRef.current : desktopPopoverRef.current;
+
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const raf = window.requestAnimationFrame(() => {
       recalculate();
       if (roleType === "menu") {
-        const firstItem = popoverRef.current?.querySelector<HTMLElement>(
+        const firstItem = getActiveContainer()?.querySelector<HTMLElement>(
           '[role="menuitem"]:not([disabled]), button:not([disabled])'
         );
         firstItem?.focus();
@@ -87,13 +91,14 @@ export function GlassPopover({
         return;
       }
 
+      const activeEl = getActiveContainer();
       if (
         roleType === "menu" &&
         (e.key === "ArrowDown" || e.key === "ArrowUp") &&
-        popoverRef.current
+        activeEl
       ) {
         const items = Array.from(
-          popoverRef.current.querySelectorAll<HTMLElement>(
+          activeEl.querySelectorAll<HTMLElement>(
             '[role="menuitem"]:not([disabled])'
           )
         );
@@ -112,11 +117,10 @@ export function GlassPopover({
 
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(target) &&
-        !(anchorEl && anchorEl.contains(target))
-      ) {
+      const insideMobile = mobilePopoverRef.current?.contains(target) ?? false;
+      const insideDesktop = desktopPopoverRef.current?.contains(target) ?? false;
+      const insideAnchor = anchorEl?.contains(target) ?? false;
+      if (!insideMobile && !insideDesktop && !insideAnchor) {
         onClose();
       }
     };
@@ -147,10 +151,10 @@ export function GlassPopover({
       <div className="admin-root fixed inset-0 z-[60] flex items-end sm:hidden">
         <GlassOverlay onClick={onClose} />
         <div
-          ref={popoverRef}
+          ref={mobilePopoverRef}
           role={roleType}
           aria-label={title ?? "Menu aksi"}
-          className="animate-glass-sheet-in relative z-10 w-full rounded-t-[20px] bg-white/[0.98] dark:bg-[#1B2420]/[0.98] backdrop-blur-md border-t border-[var(--border)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_12px_32px_rgba(16,24,20,0.14)]"
+          className="animate-glass-sheet-in relative z-10 w-full rounded-t-[20px] bg-[rgba(255,255,255,0.98)] dark:bg-[rgba(27,36,32,0.98)] backdrop-blur-md border-t border-[var(--border)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_12px_32px_rgba(16,24,20,0.14)]"
         >
           <div
             className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-muted/30"
@@ -165,7 +169,7 @@ export function GlassPopover({
 
       {/* Desktop / Tablet (>=640px) Solid Collision-Safe Popover */}
       <div
-        ref={popoverRef}
+        ref={desktopPopoverRef}
         role={roleType}
         aria-label={title ?? "Menu aksi"}
         style={{
@@ -173,7 +177,7 @@ export function GlassPopover({
           left: coords.left,
           transformOrigin: coords.transformOrigin,
         }}
-        className={`admin-root animate-popover-in fixed z-[60] hidden sm:block ${widthClass} max-w-[calc(100vw-16px)] rounded-[16px] bg-white/[0.98] dark:bg-[#1B2420]/[0.98] backdrop-blur-md border border-[var(--border)] p-2 shadow-[0_12px_32px_rgba(16,24,20,0.14)]`}
+        className={`admin-root animate-popover-in fixed z-[60] hidden sm:block ${widthClass} max-w-[calc(100vw-16px)] rounded-[16px] bg-[rgba(255,255,255,0.98)] dark:bg-[rgba(27,36,32,0.98)] backdrop-blur-md border border-[var(--border)] p-2 shadow-[0_12px_32px_rgba(16,24,20,0.14)]`}
       >
         {title ? (
           <h3 className="px-2 pt-1 pb-2 text-xs font-semibold text-ink border-b border-[var(--border)] mb-1.5">

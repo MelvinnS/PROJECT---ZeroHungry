@@ -2,7 +2,7 @@
 
 **Tanggal Audit:** 29 November 2026  
 **Branch:** `wahyu/itdev` (`apps/admin`)  
-**Skor Kesiapan Saat Ini:** **92 / 100** *(naik dari **59 / 100** sebelum perbaikan & implementasi P0/P1)*
+**Skor Kesiapan Saat Ini:** **92 / 100** *(estimasi internal, bukan hasil audit independen; naik dari **59 / 100** sebelum perbaikan & implementasi P0/P1)*
 
 ---
 
@@ -118,15 +118,16 @@ Audit dilakukan melalui penelusuran seluruh rute `apps/admin` (`Dashboard`, `Man
 
 ---
 
-## 8. Bukti Verifikasi (Audit Nyata)
+## 8. Bukti Verifikasi (Audit Nyata & Stabilitas)
 
-1. **Audit Overflow (`npm run audit:overflow`)**:
+1. **Audit Overflow, Touch Target, Kontras Gelap & Surface (`npm run audit:overflow`)**:
    - Skrip: [`apps/admin/scripts/audit-overflow.ts`](../scripts/audit-overflow.ts)
-   - Hasil JSON: [`apps/admin/docs/overflow-audit-report.json`](./overflow-audit-report.json)
-   - Cakupan: 6 viewport (`360x800`, `390x844`, `768x1024`, `1024x768`, `1440x900`, `1920x1080`) × 2 tema (`light`, `dark`) × 5 rute + state modal/popover/drawer = **0 pelanggaran**.
-2. **Verifikasi Visual (`npm run verify:visual`)**:
-   - Skrip: [`apps/admin/scripts/visual-verify.ts`](../scripts/visual-verify.ts)
-   - Direktori Screenshot: [`apps/admin/docs/screenshots/`](./screenshots/) (172 screenshot terang & gelap untuk dashboard, modal Tambah Bahan, popover profil, modal Profil Saya 3 tab, chart pan/zoom/tooltip/drag, drawer Audit Log, Notification Center, dan modal shortcut `?`).
+   - Cakupan: 3 viewport (`360x800`, `768x1024`, `1440x900`) × 2 tema (`light`, `dark`) × 5 rute + 8 menu sidebar (`Manajemen Pengguna`, `Database Bahan`, `Resep & Olahan`, `Konten Edukasi`, `Peta Kuliner`, `Tantangan & Lencana`, `Laporan & Analitik`, `Pengaturan`) + 6 state terbuka (`popover-profil`, `modal-profil`, `popover-notif`, `drawer-audit`, `modal-shortcuts`, `modal-tambah-bahan`).
+   - Hasil 3× run beruntun: **Run 1: 0 pelanggaran**, **Run 2: 0 pelanggaran**, **Run 3: 0 pelanggaran** (`flaky = 0`).
+   - File output lokal `docs/overflow-audit-report.json` dikecualikan dari git via [`apps/admin/.gitignore`](../.gitignore).
+2. **Bukti Screenshot Representatif (`docs/evidence/`)**:
+   - 6 screenshot representatif tersimpan di [`apps/admin/docs/evidence/`](./evidence/) (sampel `360x800`, `768x1024`, `1440x900`, terang & gelap).
+   - Direktori output penuh `docs/screenshots/` dari [`apps/admin/scripts/visual-verify.ts`](../scripts/visual-verify.ts) dikecualikan dari git via [`apps/admin/.gitignore`](../.gitignore).
 3. **Unit Test Terpadu (`npm test`)**:
    - Seluruh unit test disatukan di [`apps/admin/__tests__/admin-ui.test.ts`](../__tests__/admin-ui.test.ts) dan dijalankan melalui script `npm test` di [`apps/admin/package.json`](../package.json).
 4. **Typecheck, Lint, Build**:

@@ -41,12 +41,12 @@ const TEMP_BADGE: Record<
 > = {
   room: {
     label: "Suhu Ruang",
-    className: "bg-amber-bg text-[#E0A100]",
+    className: "bg-amber-bg text-[#92400E] dark:text-[#FCD34D]",
     Icon: Sun,
   },
   fridge: {
     label: "Kulkas (4°C)",
-    className: "bg-blue-bg text-[#2F6FDB]",
+    className: "bg-blue-bg text-[#1D4ED8] dark:text-[#93C5FD]",
     Icon: Thermometer,
   },
   freezer: {

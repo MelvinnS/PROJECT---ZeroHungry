@@ -112,7 +112,7 @@ export function Topbar({
             type="button"
             onClick={onOpenCommandPalette}
             aria-label="Buka pencarian cepat (Ctrl+K)"
-            className="hidden md:flex relative h-[34px] w-full max-w-[360px] items-center justify-between gap-2 rounded-full bg-[var(--bg-soft)] pl-3.5 pr-2 text-[13px] text-muted border border-transparent hover:border-[#1E6B43]/30 cursor-pointer transition-colors"
+            className="hidden md:flex min-w-0 relative h-[34px] w-full max-w-[360px] items-center justify-between gap-2 rounded-full bg-[var(--bg-soft)] pl-3.5 pr-2 text-[13px] text-muted border border-transparent hover:border-[#1E6B43]/30 cursor-pointer transition-colors"
           >
             <span className="flex items-center gap-2 min-w-0">
               <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
