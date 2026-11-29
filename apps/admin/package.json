@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start -p 3001",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npx tsx --tsconfig tsconfig.json --test __tests__/admin-ui.test.ts",
+    "audit:overflow": "npx tsx --tsconfig tsconfig.json scripts/audit-overflow.ts",
+    "verify:visual": "npx tsx --tsconfig tsconfig.json scripts/visual-verify.ts"
   },
   "dependencies": {
     "lucide-react": "^1.75.0",
@@ -23,6 +26,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright": "^1.65.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
