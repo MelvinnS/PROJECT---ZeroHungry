@@ -1,5 +1,6 @@
 import React from "react";
 import { ShoppingBasket, ShieldCheck, CookingPot } from "lucide-react";
+import { Reveal } from "@/components/ui/Reveal";
 
 interface StepItem {
   icon: React.ElementType;
@@ -38,25 +39,24 @@ export const CaraKerja: React.FC = () => {
         {STEPS.map((step, index) => {
           const Icon = step.icon;
           return (
-            <div
-              key={index}
-              className="bg-surface rounded-[24px] p-8 flex flex-col items-start text-left"
-            >
-              {/* Kotak Ikon Putih 56px */}
-              <div className="w-14 h-14 rounded-[16px] bg-white shadow-[0_4px_14px_rgba(0,0,0,0.05)] flex items-center justify-center text-primary mb-6">
-                <Icon className="w-6 h-6 stroke-[2]" />
+            <Reveal key={index} delayMs={index * 80} className="h-full">
+              <div className="h-full bg-surface rounded-[24px] p-8 flex flex-col items-start text-left">
+                {/* Kotak Ikon Putih 56px */}
+                <div className="w-14 h-14 rounded-[16px] bg-white shadow-[0_4px_14px_rgba(0,0,0,0.05)] flex items-center justify-center text-primary mb-6">
+                  <Icon className="w-6 h-6 stroke-[2]" />
+                </div>
+
+                {/* Judul Bernomor */}
+                <h3 className="text-[20px] font-bold text-ink mb-2.5 leading-snug">
+                  {step.title}
+                </h3>
+
+                {/* Deskripsi */}
+                <p className="text-muted text-[16px] leading-relaxed">
+                  {step.description}
+                </p>
               </div>
-
-              {/* Judul Bernomor */}
-              <h3 className="text-[20px] font-bold text-ink mb-2.5 leading-snug">
-                {step.title}
-              </h3>
-
-              {/* Deskripsi */}
-              <p className="text-muted text-[16px] leading-relaxed">
-                {step.description}
-              </p>
-            </div>
+            </Reveal>
           );
         })}
       </div>

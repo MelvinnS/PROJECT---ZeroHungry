@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { Reveal } from "@/components/ui/Reveal";
 import { IdeOlahanCard } from "./IdeOlahanCard";
 import { ChefChat } from "@/components/features/chef/ChefChat";
 import type { HasilAnalisis as HasilAnalisisType, InputAnalisis } from "@/lib/schemas";
@@ -260,13 +261,14 @@ export const HasilAnalisis: React.FC<HasilAnalisisProps> = ({
             ) : (
               <div className="flex flex-col gap-4">
                 {data.ide_olahan.map((ide, idx) => (
-                  <IdeOlahanCard
-                    key={idx}
-                    index={idx}
-                    ide={ide}
-                    isOpen={openCardIndex === idx}
-                    onToggle={() => handleToggleCard(idx)}
-                  />
+                  <Reveal key={idx} delayMs={Math.min(idx, 4) * 80}>
+                    <IdeOlahanCard
+                      index={idx}
+                      ide={ide}
+                      isOpen={openCardIndex === idx}
+                      onToggle={() => handleToggleCard(idx)}
+                    />
+                  </Reveal>
                 ))}
               </div>
             )}
@@ -280,10 +282,10 @@ export const HasilAnalisis: React.FC<HasilAnalisisProps> = ({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {data.pengawetan.slice(0, 2).map((awet, idx) => (
-                  <div
-                    key={idx}
-                    className="p-5 rounded-[24px] bg-white border border-black/[0.04] shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col justify-between text-left"
-                  >
+                  <Reveal key={idx} delayMs={idx * 80} className="h-full">
+                    <div
+                      className="h-full p-5 rounded-[24px] bg-white border border-black/[0.04] shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col justify-between text-left"
+                    >
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <h4 className="font-bold text-base text-ink">
@@ -310,7 +312,8 @@ export const HasilAnalisis: React.FC<HasilAnalisisProps> = ({
                         ))}
                       </ol>
                     )}
-                  </div>
+                    </div>
+                  </Reveal>
                 ))}
               </div>
             </div>

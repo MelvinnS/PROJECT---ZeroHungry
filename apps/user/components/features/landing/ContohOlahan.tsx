@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/components/ui/Reveal";
 
 interface OlahanItem {
   slug: string;
@@ -55,31 +56,32 @@ export const ContohOlahan: React.FC = () => {
 
       {/* Grid 3 Kartu Olahan */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-        {CONTOH_OLAHAN.map((item) => (
-          <Link
-            key={item.slug}
-            href={`/katalog/${item.slug}`}
-            className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[24px] transition-transform duration-200 motion-safe:hover:-translate-y-1"
-          >
-            {/* Foto Tinggi 256px dengan Rounded 24px */}
-            <div className="relative w-full h-[220px] sm:h-[240px] lg:h-[256px] rounded-[24px] overflow-hidden bg-surface">
-              <Image
-                src={item.gambar}
-                alt={item.alt}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 376px"
-                className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
-              />
-            </div>
+        {CONTOH_OLAHAN.map((item, idx) => (
+          <Reveal key={item.slug} delayMs={idx * 80}>
+            <Link
+              href={`/katalog/${item.slug}`}
+              className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[24px] transition-transform duration-200 motion-safe:hover:-translate-y-1"
+            >
+              {/* Foto Tinggi 256px dengan Rounded 24px */}
+              <div className="relative w-full h-[220px] sm:h-[240px] lg:h-[256px] rounded-[24px] overflow-hidden bg-surface">
+                <Image
+                  src={item.gambar}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 376px"
+                  className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+                />
+              </div>
 
-            {/* Nama & Durasi */}
-            <h3 className="font-bold text-[20px] text-ink mt-4 mb-1 group-hover:text-primary transition-colors leading-snug">
-              {item.nama}
-            </h3>
-            <p className="text-muted text-[15px] font-medium">
-              Durasi: {item.durasi}
-            </p>
-          </Link>
+              {/* Nama & Durasi */}
+              <h3 className="font-bold text-[20px] text-ink mt-4 mb-1 group-hover:text-primary transition-colors leading-snug">
+                {item.nama}
+              </h3>
+              <p className="text-muted text-[15px] font-medium">
+                Durasi: {item.durasi}
+              </p>
+            </Link>
+          </Reveal>
         ))}
       </div>
     </section>

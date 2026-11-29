@@ -10,6 +10,7 @@ import {
 } from "@/lib/katalog-data";
 import { OlahanCard } from "@/components/features/katalog/OlahanCard";
 import { Button } from "@/components/ui/Button";
+import { Reveal } from "@/components/ui/Reveal";
 
 const INITIAL_VISIBLE_COUNT = 8;
 const LOAD_MORE_STEP = 4;
@@ -141,8 +142,10 @@ export const KatalogClient: React.FC = () => {
       {filteredOlahan.length > 0 ? (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 transition-opacity duration-200">
-            {visibleOlahan.map((item) => (
-              <OlahanCard key={item.slug} olahan={item} />
+            {visibleOlahan.map((item, idx) => (
+              <Reveal key={item.slug} delayMs={Math.min(idx, 4) * 70} className="h-full">
+                <OlahanCard olahan={item} />
+              </Reveal>
             ))}
           </div>
 
