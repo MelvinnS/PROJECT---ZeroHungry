@@ -39,16 +39,15 @@ export function StatCard({ stat, onClick }: StatCardProps) {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReducedMotion) {
-      setDisplayValue(stat.value);
-      return;
-    }
-
-    const duration = 800;
+    const duration = prefersReducedMotion ? 0 : 800;
     const startTime = performance.now();
     let frameId = 0;
 
     const tick = (now: number) => {
+      if (duration === 0) {
+        setDisplayValue(stat.value);
+        return;
+      }
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
       // ease-out cubic
