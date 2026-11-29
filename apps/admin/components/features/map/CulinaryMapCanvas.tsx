@@ -1,0 +1,871 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import type * as maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import {
+  Compass,
+  Crosshair,
+  Layers,
+  LocateFixed,
+  Maximize2,
+  Minimize2,
+  Minus,
+  Plus,
+  RefreshCw,
+} from "lucide-react";
+import {
+  buildDishesGeoJson,
+  buildProvincesGeoJson,
+  type CulinaryDishItem,
+  type ProvinceRecord,
+} from "@/lib/culinary-map-data";
+import { useAdminStore } from "@/lib/admin-store";
+import { useToast } from "@/components/ui/ToastProvider";
+import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassPopover } from "@/components/ui/GlassPopover";
+
+export type MapStyleMode = "standard" | "satellite" | "terrain";
+
+export interface MapLayerVisibility {
+  provinces: boolean;
+  dishes: boolean;
+  surplusHeatmap: boolean;
+}
+
+interface CulinaryMapCanvasProps {
+  provinces: ProvinceRecord[];
+  dishes: CulinaryDishItem[];
+  selectedProvinceSlug: string;
+  hoveredDishId: string | null;
+  pickMode: boolean;
+  flyToBounds: [number, number, number, number] | null;
+  onSelectProvince: (slug: string) => void;
+  onSelectDish: (dish: CulinaryDishItem) => void;
+  onHoverDish: (dishId: string | null) => void;
+  onPickCoordinates: (coords: [number, number]) => void;
+}
+
+function buildRasterStyle(
+  mode: MapStyleMode,
+  isDark: boolean
+): maplibregl.StyleSpecification {
+  const tileUrl =
+    mode === "satellite"
+      ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      : mode === "terrain"
+      ? "https://tile.opentopomap.org/{z}/{x}/{y}.png"
+      : isDark
+      ? "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png"
+      : "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
+
+  const attribution =
+    mode === "satellite"
+      ? "Tiles © Esri"
+      : mode === "terrain"
+      ? "© OpenTopoMap (CC-BY-SA)"
+      : "© OpenStreetMap © CARTO";
+
+  return {
+    version: 8,
+    sources: {
+      "base-tiles": {
+        type: "raster",
+        tiles: [tileUrl],
+        tileSize: 256,
+        attribution,
+      },
+    },
+    layers: [
+      {
+        id: "base-tiles-layer",
+        type: "raster",
+        source: "base-tiles",
+        minzoom: 0,
+        maxzoom: 19,
+      },
+    ],
+  };
+}
+
+export function CulinaryMapCanvas({
+  provinces,
+  dishes,
+  selectedProvinceSlug,
+  hoveredDishId,
+  pickMode,
+  flyToBounds,
+  onSelectProvince,
+  onSelectDish,
+  onHoverDish,
+  onPickCoordinates,
+}: CulinaryMapCanvasProps) {
+  const { theme } = useAdminStore();
+  const { showToast } = useToast();
+
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const popupRef = useRef<maplibregl.Popup | null>(null);
+  const hoveredProvRef = useRef<string | null>(null);
+  const prevSelectedRef = useRef<string | null>(null);
+
+  const [mapReady, setMapReady] = useState(false);
+  const [tileError, setTileError] = useState(false);
+  const [styleMode, setStyleMode] = useState<MapStyleMode>("standard");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [ctrlHintVisible, setCtrlHintVisible] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [layersAnchor, setLayersAnchor] = useState<DOMRect | null>(null);
+  const [layers, setLayers] = useState<MapLayerVisibility>({
+    provinces: true,
+    dishes: true,
+    surplusHeatmap: false,
+  });
+  const [hoverInfo, setHoverInfo] = useState<{
+    name: string;
+    count: number;
+    status: string;
+  } | null>(null);
+
+  const provincesRef = useRef(provinces);
+  const dishesRef = useRef(dishes);
+  const pickModeRef = useRef(pickMode);
+  const onSelectProvinceRef = useRef(onSelectProvince);
+  const onSelectDishRef = useRef(onSelectDish);
+  const onHoverDishRef = useRef(onHoverDish);
+  const onPickCoordinatesRef = useRef(onPickCoordinates);
+
+  useEffect(() => {
+    provincesRef.current = provinces;
+    dishesRef.current = dishes;
+    pickModeRef.current = pickMode;
+    onSelectProvinceRef.current = onSelectProvince;
+    onSelectDishRef.current = onSelectDish;
+    onHoverDishRef.current = onHoverDish;
+    onPickCoordinatesRef.current = onPickCoordinates;
+  }, [
+    provinces,
+    dishes,
+    pickMode,
+    onSelectProvince,
+    onSelectDish,
+    onHoverDish,
+    onPickCoordinates,
+  ]);
+
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const attachCustomSourcesAndLayers = (map: maplibregl.Map) => {
+    const provGeo = buildProvincesGeoJson(provincesRef.current);
+    const dishGeo = buildDishesGeoJson(dishesRef.current);
+
+    if (!map.getSource("provinces-src")) {
+      map.addSource("provinces-src", {
+        type: "geojson",
+        data: provGeo,
+        promoteId: "slug",
+      });
+    }
+
+    if (!map.getLayer("provinces-fill")) {
+      map.addLayer({
+        id: "provinces-fill",
+        type: "fill",
+        source: "provinces-src",
+        paint: {
+          "fill-color": [
+            "case",
+            ["boolean", ["feature-state", "selected"], false],
+            "#1E6B43",
+            ["==", ["get", "status"], "full"],
+            "#9BF5A8",
+            "#CBD5D0",
+          ],
+          "fill-opacity": [
+            "case",
+            ["boolean", ["feature-state", "selected"], false],
+            0.55,
+            ["boolean", ["feature-state", "hover"], false],
+            0.62,
+            ["==", ["get", "status"], "full"],
+            0.42,
+            0.32,
+          ],
+        },
+      });
+    }
+
+    if (!map.getLayer("provinces-outline")) {
+      map.addLayer({
+        id: "provinces-outline",
+        type: "line",
+        source: "provinces-src",
+        paint: {
+          "line-color": [
+            "case",
+            ["boolean", ["feature-state", "selected"], false],
+            "#14532D",
+            "#2E8B57",
+          ],
+          "line-width": [
+            "case",
+            ["boolean", ["feature-state", "selected"], false],
+            2.5,
+            1,
+          ],
+          "line-opacity": 0.75,
+        },
+      });
+    }
+
+    if (!map.getSource("dishes-src")) {
+      map.addSource("dishes-src", {
+        type: "geojson",
+        data: dishGeo,
+        cluster: true,
+        clusterMaxZoom: 9,
+        clusterRadius: 42,
+      });
+    }
+
+    if (!map.getLayer("dishes-heatmap")) {
+      map.addLayer({
+        id: "dishes-heatmap",
+        type: "heatmap",
+        source: "dishes-src",
+        layout: { visibility: "none" },
+        paint: {
+          "heatmap-weight": 1,
+          "heatmap-intensity": 1.1,
+          "heatmap-radius": 28,
+          "heatmap-color": [
+            "interpolate",
+            ["linear"],
+            ["heatmap-density"],
+            0,
+            "rgba(30,107,67,0)",
+            0.4,
+            "rgba(155,245,168,0.65)",
+            1,
+            "rgba(30,107,67,0.9)",
+          ],
+        },
+      });
+    }
+
+    if (!map.getLayer("dishes-clusters")) {
+      map.addLayer({
+        id: "dishes-clusters",
+        type: "circle",
+        source: "dishes-src",
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": "#1E6B43",
+          "circle-radius": ["step", ["get", "point_count"], 16, 5, 20, 15, 24],
+          "circle-stroke-width": 2.5,
+          "circle-stroke-color": "#FFFFFF",
+        },
+      });
+    }
+
+    if (!map.getLayer("dishes-cluster-count")) {
+      map.addLayer({
+        id: "dishes-cluster-count",
+        type: "symbol",
+        source: "dishes-src",
+        filter: ["has", "point_count"],
+        layout: {
+          "text-field": ["get", "point_count_abbreviated"],
+          "text-size": 12,
+        },
+        paint: {
+          "text-color": "#FFFFFF",
+        },
+      });
+    }
+
+    if (!map.getLayer("dishes-points")) {
+      map.addLayer({
+        id: "dishes-points",
+        type: "circle",
+        source: "dishes-src",
+        filter: ["!", ["has", "point_count"]],
+        paint: {
+          "circle-radius": 7,
+          "circle-color": "#2E8B57",
+          "circle-stroke-width": 2.5,
+          "circle-stroke-color": "#FFFFFF",
+        },
+      });
+    }
+
+    if (!map.getLayer("dishes-labels")) {
+      map.addLayer({
+        id: "dishes-labels",
+        type: "symbol",
+        source: "dishes-src",
+        filter: ["!", ["has", "point_count"]],
+        minzoom: 7.5,
+        layout: {
+          "text-field": ["get", "name"],
+          "text-size": 11,
+          "text-offset": [0, 1.3],
+          "text-anchor": "top",
+        },
+        paint: {
+          "text-color": "#14532D",
+          "text-halo-color": "#FFFFFF",
+          "text-halo-width": 1.5,
+        },
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!mapContainerRef.current) return;
+    let isMounted = true;
+
+    const init = async () => {
+      const ml = await import("maplibre-gl");
+      if (!isMounted || !mapContainerRef.current) return;
+
+      const map = new ml.Map({
+        container: mapContainerRef.current,
+        style: buildRasterStyle(styleMode, theme === "dark"),
+        center: [118, -2.5],
+        zoom: 4.2,
+        minZoom: 3.5,
+        maxZoom: 17,
+        maxBounds: [
+          [90, -14],
+          [146, 10],
+        ],
+        scrollZoom: false,
+      });
+
+      mapRef.current = map;
+
+      map.on("error", () => {
+        setTileError(true);
+      });
+
+      map.on("load", () => {
+        if (!isMounted) return;
+        setMapReady(true);
+        attachCustomSourcesAndLayers(map);
+
+        if (selectedProvinceSlug) {
+          map.setFeatureState(
+            { source: "provinces-src", id: selectedProvinceSlug },
+            { selected: true }
+          );
+          prevSelectedRef.current = selectedProvinceSlug;
+        }
+      });
+
+      // Ctrl + scroll zoom hint
+      const canvasEl = mapContainerRef.current;
+      const handleWheel = (e: WheelEvent) => {
+        if (e.ctrlKey || e.metaKey) {
+          map.scrollZoom.enable();
+          setCtrlHintVisible(false);
+        } else {
+          map.scrollZoom.disable();
+          setCtrlHintVisible(true);
+          window.setTimeout(() => setCtrlHintVisible(false), 1600);
+        }
+      };
+      canvasEl.addEventListener("wheel", handleWheel, { passive: true });
+
+      map.on("mousemove", "provinces-fill", (e: maplibregl.MapLayerMouseEvent) => {
+        const feat = e.features?.[0];
+        if (!feat) return;
+        const slug = String(feat.properties?.slug ?? "");
+        map.getCanvas().style.cursor = pickModeRef.current
+          ? "crosshair"
+          : "pointer";
+
+        if (hoveredProvRef.current && hoveredProvRef.current !== slug) {
+          map.setFeatureState(
+            { source: "provinces-src", id: hoveredProvRef.current },
+            { hover: false }
+          );
+        }
+        hoveredProvRef.current = slug;
+        map.setFeatureState(
+          { source: "provinces-src", id: slug },
+          { hover: true }
+        );
+
+        const count = dishesRef.current.filter(
+          (d) => d.provinceSlug === slug
+        ).length;
+        setHoverInfo({
+          name: String(feat.properties?.name ?? ""),
+          count,
+          status: String(feat.properties?.status ?? ""),
+        });
+      });
+
+      map.on("mouseleave", "provinces-fill", () => {
+        map.getCanvas().style.cursor = pickModeRef.current ? "crosshair" : "";
+        if (hoveredProvRef.current) {
+          map.setFeatureState(
+            { source: "provinces-src", id: hoveredProvRef.current },
+            { hover: false }
+          );
+          hoveredProvRef.current = null;
+        }
+        setHoverInfo(null);
+      });
+
+      map.on("click", (e: maplibregl.MapMouseEvent) => {
+        if (pickModeRef.current) {
+          onPickCoordinatesRef.current([
+            Number(e.lngLat.lng.toFixed(4)),
+            Number(e.lngLat.lat.toFixed(4)),
+          ]);
+          return;
+        }
+
+        const dishFeats = map.queryRenderedFeatures(e.point, {
+          layers: ["dishes-points"],
+        });
+        if (dishFeats.length > 0) {
+          const id = String(dishFeats[0].properties?.id ?? "");
+          const dish = dishesRef.current.find((d) => d.id === id);
+          if (dish) {
+            onSelectDishRef.current(dish);
+            popupRef.current?.remove();
+            popupRef.current = new ml.Popup({ offset: 14, closeButton: true })
+              .setLngLat(dish.coordinates)
+              .setHTML(
+                `<div style="padding:10px 12px;max-width:220px;">
+                  <div style="font-weight:700;font-size:12px;color:#14532D;">${dish.name}</div>
+                  <div style="font-size:11px;color:#6B7280;margin-top:2px;">${dish.city} • ${dish.durationMinutes} mnt</div>
+                </div>`
+              )
+              .addTo(map);
+          }
+          return;
+        }
+
+        const clusterFeats = map.queryRenderedFeatures(e.point, {
+          layers: ["dishes-clusters"],
+        });
+        if (clusterFeats.length > 0) {
+          const coords = (
+            clusterFeats[0].geometry as GeoJSON.Point
+          ).coordinates as [number, number];
+          map.easeTo({
+            center: coords,
+            zoom: map.getZoom() + 2,
+            duration: prefersReducedMotion() ? 0 : 450,
+          });
+          return;
+        }
+
+        const provFeats = map.queryRenderedFeatures(e.point, {
+          layers: ["provinces-fill"],
+        });
+        if (provFeats.length > 0) {
+          const slug = String(provFeats[0].properties?.slug ?? "");
+          if (slug) onSelectProvinceRef.current(slug);
+        }
+      });
+
+      map.on("mouseenter", "dishes-points", (e: maplibregl.MapLayerMouseEvent) => {
+        map.getCanvas().style.cursor = "pointer";
+        const id = String(e.features?.[0]?.properties?.id ?? "");
+        if (id) onHoverDishRef.current(id);
+      });
+      map.on("mouseleave", "dishes-points", () => {
+        map.getCanvas().style.cursor = "";
+        onHoverDishRef.current(null);
+      });
+
+      return () => {
+        canvasEl.removeEventListener("wheel", handleWheel);
+      };
+    };
+
+    init();
+
+    return () => {
+      isMounted = false;
+      popupRef.current?.remove();
+      mapRef.current?.remove();
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Update map style on mode or dark theme change
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    map.setStyle(buildRasterStyle(styleMode, theme === "dark"));
+    map.once("style.load", () => {
+      attachCustomSourcesAndLayers(map);
+      if (selectedProvinceSlug) {
+        map.setFeatureState(
+          { source: "provinces-src", id: selectedProvinceSlug },
+          { selected: true }
+        );
+      }
+    });
+  }, [styleMode, theme, mapReady, selectedProvinceSlug]);
+
+  // Sync dishes source on CRUD
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const src = map.getSource("dishes-src") as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    src?.setData(buildDishesGeoJson(dishes));
+  }, [dishes, mapReady]);
+
+  // Sync selected province feature-state
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !map.getSource("provinces-src")) return;
+
+    if (prevSelectedRef.current && prevSelectedRef.current !== selectedProvinceSlug) {
+      map.setFeatureState(
+        { source: "provinces-src", id: prevSelectedRef.current },
+        { selected: false }
+      );
+    }
+    map.setFeatureState(
+      { source: "provinces-src", id: selectedProvinceSlug },
+      { selected: true }
+    );
+    prevSelectedRef.current = selectedProvinceSlug;
+  }, [selectedProvinceSlug, mapReady]);
+
+  // Sync flyToBounds
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !flyToBounds) return;
+    map.fitBounds(
+      [
+        [flyToBounds[0], flyToBounds[1]],
+        [flyToBounds[2], flyToBounds[3]],
+      ],
+      {
+        padding: 40,
+        duration: prefersReducedMotion() ? 0 : 900,
+        maxZoom: 8.5,
+      }
+    );
+  }, [flyToBounds, mapReady]);
+
+  // Sync layer visibility
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const setVis = (id: string, visible: boolean) => {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+      }
+    };
+    setVis("provinces-fill", layers.provinces);
+    setVis("provinces-outline", layers.provinces);
+    setVis("dishes-clusters", layers.dishes);
+    setVis("dishes-cluster-count", layers.dishes);
+    setVis("dishes-points", layers.dishes);
+    setVis("dishes-labels", layers.dishes);
+    setVis("dishes-heatmap", layers.surplusHeatmap);
+  }, [layers, mapReady]);
+
+  // Highlight hovered dish from right panel
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !map.getLayer("dishes-points")) return;
+    map.setPaintProperty("dishes-points", "circle-radius", [
+      "case",
+      ["==", ["get", "id"], hoveredDishId ?? ""],
+      11,
+      7,
+    ]);
+    map.setPaintProperty("dishes-points", "circle-color", [
+      "case",
+      ["==", ["get", "id"], hoveredDishId ?? ""],
+      "#14532D",
+      "#2E8B57",
+    ]);
+  }, [hoveredDishId, mapReady]);
+
+  const handleGeolocate = () => {
+    if (!navigator.geolocation) {
+      showToast({
+        message: "Browser tidak mendukung geolokasi.",
+        tone: "warning",
+      });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        mapRef.current?.flyTo({
+          center: [pos.coords.longitude, pos.coords.latitude],
+          zoom: 11,
+          duration: prefersReducedMotion() ? 0 : 900,
+        });
+        showToast({ message: "Lokasi Anda ditemukan.", tone: "success" });
+      },
+      () => {
+        showToast({
+          message: "Izin lokasi ditolak. Menggunakan pusat Indonesia.",
+          tone: "warning",
+        });
+      }
+    );
+  };
+
+  const toggleFullscreen = async () => {
+    if (!wrapperRef.current) return;
+    if (!document.fullscreenElement) {
+      await wrapperRef.current.requestFullscreen?.();
+      setIsFullscreen(true);
+    } else {
+      await document.exitFullscreen?.();
+      setIsFullscreen(false);
+    }
+  };
+
+  return (
+    <div
+      ref={wrapperRef}
+      role="application"
+      aria-label="Peta interaktif kuliner nusantara Indonesia"
+      className="relative h-[360px] lg:h-[460px] w-full overflow-hidden rounded-[16px] border border-[var(--border)] bg-[var(--bg-soft)]"
+    >
+      {/* Loading skeleton shimmer */}
+      {!mapReady && !tileError ? (
+        <div className="admin-skeleton absolute inset-0 z-10 flex items-center justify-center text-xs font-medium text-muted">
+          Memuat peta interaktif Nusantara...
+        </div>
+      ) : null}
+
+      {/* Tile Error / Offline Interactive SVG Fallback */}
+      {tileError ? (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[var(--bg-soft)] p-4 text-center">
+          <p className="text-[13px] font-semibold text-ink">
+            Peta tile sedang offline — Mode SVG Interaktif aktif
+          </p>
+          <p className="mt-1 text-[11px] text-muted">
+            Klik provinsi pada diagram di bawah atau coba muat ulang tile.
+          </p>
+          <svg
+            viewBox="94 -12 48 18"
+            className="mt-3 h-44 w-full max-w-lg"
+            aria-label="Peta fallback provinsi Indonesia"
+          >
+            {provinces.map((p) => {
+              const isSel = p.slug === selectedProvinceSlug;
+              const [minLng, minLat, maxLng, maxLat] = p.bounds;
+              return (
+                <rect
+                  key={p.slug}
+                  x={minLng}
+                  y={-maxLat}
+                  width={Math.max(0.8, maxLng - minLng)}
+                  height={Math.max(0.6, maxLat - minLat)}
+                  rx={0.2}
+                  fill={
+                    isSel
+                      ? "#1E6B43"
+                      : p.status === "full"
+                      ? "#9BF5A8"
+                      : "#CBD5D0"
+                  }
+                  fillOpacity={0.75}
+                  stroke="#FFFFFF"
+                  strokeWidth={0.12}
+                  className="cursor-pointer"
+                  onClick={() => onSelectProvince(p.slug)}
+                />
+              );
+            })}
+          </svg>
+          <GlassButton
+            variant="outline"
+            onClick={() => setTileError(false)}
+            className="mt-2 h-[32px] px-3 text-[12px]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Coba Lagi
+          </GlassButton>
+        </div>
+      ) : null}
+
+      <div ref={mapContainerRef} className="h-full w-full" />
+
+      {/* Top-left Style Switcher */}
+      <div className="glass-surface-lg absolute top-3 left-3 z-20 inline-flex items-center rounded-full p-0.5">
+        {(
+          [
+            { id: "standard", label: "Standar" },
+            { id: "satellite", label: "Satelit" },
+            { id: "terrain", label: "Medan" },
+          ] as const
+        ).map((mode) => (
+          <button
+            key={mode.id}
+            type="button"
+            onClick={() => setStyleMode(mode.id)}
+            className={`h-[28px] rounded-full px-3 text-[11px] font-semibold cursor-pointer transition-colors ${
+              styleMode === mode.id
+                ? "bg-[#1E6B43] text-white"
+                : "text-ink hover:bg-black/5"
+            }`}
+          >
+            {mode.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Pick-coordinates banner */}
+      {pickMode ? (
+        <div className="glass-surface-lg absolute top-14 left-3 z-20 rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-[#1E6B43]">
+          Klik titik pada peta untuk mengambil koordinat kota/daerah
+        </div>
+      ) : null}
+
+      {/* Hover Tooltip */}
+      {hoverInfo ? (
+        <div className="glass-surface-lg pointer-events-none absolute bottom-12 left-3 z-20 rounded-[12px] px-3 py-2 text-[11px]">
+          <p className="font-bold text-ink">{hoverInfo.name}</p>
+          <p className="text-muted">
+            {hoverInfo.count} Olahan &bull;{" "}
+            {hoverInfo.status === "full"
+              ? "Terdata Penuh"
+              : hoverInfo.status === "partial"
+              ? "Sebagian"
+              : "Belum Terdata"}
+          </p>
+        </div>
+      ) : null}
+
+      {/* Ctrl + scroll hint */}
+      {ctrlHintVisible ? (
+        <div className="glass-surface-lg pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-fit z-20 rounded-full px-4 py-1.5 text-[12px] font-semibold text-ink">
+          Gunakan Ctrl + scroll untuk zoom
+        </div>
+      ) : null}
+
+      {/* Top-right Glass Map Controls */}
+      <div className="absolute top-3 right-3 z-20 flex flex-col gap-1.5">
+        <GlassButton
+          variant="icon"
+          onClick={() => mapRef.current?.zoomIn()}
+          aria-label="Perbesar peta"
+          className="h-10 w-10 md:h-8 md:w-8 glass-surface-lg"
+        >
+          <Plus className="h-4 w-4" />
+        </GlassButton>
+        <GlassButton
+          variant="icon"
+          onClick={() => mapRef.current?.zoomOut()}
+          aria-label="Perkecil peta"
+          className="h-10 w-10 md:h-8 md:w-8 glass-surface-lg"
+        >
+          <Minus className="h-4 w-4" />
+        </GlassButton>
+        <GlassButton
+          variant="icon"
+          onClick={() =>
+            mapRef.current?.flyTo({
+              center: [118, -2.5],
+              zoom: 4.2,
+              bearing: 0,
+              duration: prefersReducedMotion() ? 0 : 750,
+            })
+          }
+          aria-label="Reset peta ke Indonesia"
+          className="h-10 w-10 md:h-8 md:w-8 glass-surface-lg"
+        >
+          <Crosshair className="h-4 w-4" />
+        </GlassButton>
+        <GlassButton
+          variant="icon"
+          onClick={handleGeolocate}
+          aria-label="Lokasi Saya"
+          className="h-10 w-10 md:h-8 md:w-8 glass-surface-lg"
+        >
+          <LocateFixed className="h-4 w-4" />
+        </GlassButton>
+        <GlassButton
+          variant="icon"
+          onClick={() => mapRef.current?.resetNorth()}
+          aria-label="Reset kompas utara"
+          className="h-10 w-10 md:h-8 md:w-8 glass-surface-lg"
+        >
+          <Compass className="h-4 w-4" />
+        </GlassButton>
+        <GlassButton
+          variant="icon"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? "Keluar layar penuh" : "Layar penuh"}
+          className="h-10 w-10 md:h-8 md:w-8 glass-surface-lg"
+        >
+          {isFullscreen ? (
+            <Minimize2 className="h-4 w-4" />
+          ) : (
+            <Maximize2 className="h-4 w-4" />
+          )}
+        </GlassButton>
+        <GlassButton
+          variant="icon"
+          onClick={(e) => {
+            setLayersAnchor(e.currentTarget.getBoundingClientRect());
+            setLayersOpen((v) => !v);
+          }}
+          aria-label="Pengaturan lapisan peta"
+          className="h-10 w-10 md:h-8 md:w-8 glass-surface-lg"
+        >
+          <Layers className="h-4 w-4" />
+        </GlassButton>
+      </div>
+
+      <GlassPopover
+        isOpen={layersOpen}
+        onClose={() => setLayersOpen(false)}
+        anchorRect={layersAnchor}
+        align="right"
+        title="Lapisan Peta"
+        widthClass="w-56"
+      >
+        <div className="space-y-2 text-[12px]">
+          {[
+            { key: "provinces" as const, label: "Batas Provinsi" },
+            { key: "dishes" as const, label: "Olahan Khas & Klaster" },
+            { key: "surplusHeatmap" as const, label: "Heatmap Sumber Surplus" },
+          ].map((item) => (
+            <label
+              key={item.key}
+              className="flex items-center justify-between cursor-pointer py-1"
+            >
+              <span className="text-ink font-medium">{item.label}</span>
+              <input
+                type="checkbox"
+                checked={layers[item.key]}
+                onChange={() =>
+                  setLayers((prev) => ({
+                    ...prev,
+                    [item.key]: !prev[item.key],
+                  }))
+                }
+                className="accent-[#1E6B43] h-4 w-4"
+              />
+            </label>
+          ))}
+        </div>
+      </GlassPopover>
+    </div>
+  );
+}
