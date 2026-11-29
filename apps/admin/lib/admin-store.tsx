@@ -55,7 +55,7 @@ export function useAdminStore() {
   return ctx;
 }
 
-const THEME_STORAGE_KEY = "food-rescue-admin-theme";
+const THEME_STORAGE_KEY = "food-rescue-admin-theme-v2";
 
 export function AdminStoreProvider({
   children,
@@ -84,10 +84,7 @@ export function AdminStoreProvider({
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as
       | ThemeMode
       | null;
-    const prefersDark = window.matchMedia(
-      "(prefers-color-scheme: dark)"
-    ).matches;
-    const initial: ThemeMode = saved ?? (prefersDark ? "dark" : "light");
+    const initial: ThemeMode = saved === "dark" ? "dark" : "light";
     document.documentElement.classList.toggle("dark", initial === "dark");
     const raf = window.requestAnimationFrame(() => setTheme(initial));
     return () => window.cancelAnimationFrame(raf);

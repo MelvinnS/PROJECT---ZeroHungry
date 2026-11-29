@@ -20,6 +20,7 @@ export function useBodyScrollLock(locked: boolean) {
       if (scrollbarWidth > 0) {
         document.body.style.paddingRight = `${scrollbarWidth}px`;
       }
+      document.body.setAttribute("data-modal-open", "true");
     }
 
     activeLockCount += 1;
@@ -29,6 +30,7 @@ export function useBodyScrollLock(locked: boolean) {
       if (activeLockCount === 0) {
         document.body.style.overflow = previousOverflow;
         document.body.style.paddingRight = previousPaddingRight;
+        document.body.removeAttribute("data-modal-open");
       }
     };
   }, [locked]);
