@@ -39,7 +39,7 @@ export const ComingSoon: React.FC<ComingSoonProps> = ({ title, description }) =>
         className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#14532D] hover:bg-[#15803D] text-white text-sm font-semibold transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        Kembali ke Dashboard
+        Kembali ke Dasbor
       </Link>
     </div>
   );

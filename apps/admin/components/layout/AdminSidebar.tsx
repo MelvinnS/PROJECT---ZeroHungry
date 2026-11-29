@@ -75,7 +75,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               Food Rescue
             </p>
             <p className="text-[11px] font-medium text-[#64748B] dark:text-emerald-200/70">
-              Admin Panel
+              Panel Admin
             </p>
           </div>
         </Link>

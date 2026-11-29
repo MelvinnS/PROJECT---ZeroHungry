@@ -29,7 +29,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     title: "",
     items: [
-      { label: "Dashboard", href: "/admin", iconName: "layout" },
+      { label: "Dasbor", href: "/admin", iconName: "layout" },
       { label: "Manajemen Pengguna", href: "/admin/users", iconName: "users" },
       { label: "Database Bahan", href: "/admin/ingredients", iconName: "apple" },
       { label: "Resep & Olahan", href: "/admin/recipes", iconName: "utensils" },
@@ -43,7 +43,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
 ];
 
 export const QUICK_SEARCH_ROUTES = [
-  { label: "Dashboard Overview", href: "/admin", keywords: "dashboard ringkasan kpi" },
+  { label: "Ringkasan Dasbor", href: "/admin", keywords: "dasbor ringkasan kpi" },
   { label: "Manajemen Pengguna & Verifikasi", href: "/admin/users", keywords: "user umkm petani verifikasi" },
   { label: "Database Bahan Pangan", href: "/admin/ingredients", keywords: "bahan pisang tomat ayam umur simpan" },
   { label: "Katalog Resep & Olahan", href: "/admin/recipes", keywords: "resep olahan kuliner" },

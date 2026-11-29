@@ -192,7 +192,7 @@ export function RecipeCreatePage() {
       }
       setLastSavedAt(Date.now());
       setIsDirty(false);
-      showToast({ message: "Draft resep tersimpan.", tone: "success" });
+      showToast({ message: "Draf resep tersimpan.", tone: "success" });
       return;
     }
 
@@ -1022,7 +1022,7 @@ export function RecipeCreatePage() {
             onClick={() => handleSubmit("draft")}
             className="h-[40px] sm:h-[34px] px-4 text-[13px] whitespace-nowrap"
           >
-            Simpan Draft
+            Simpan Draf
           </GlassButton>
           <GlassButton
             variant="primary"

@@ -24,8 +24,8 @@ interface AdminNavbarProps {
 }
 
 const ROUTE_TITLES: Record<string, string> = {
-  "/admin": "Dashboard Overview",
-  "/admin/dashboard": "Dashboard Overview",
+  "/admin": "Ringkasan Dasbor",
+  "/admin/dashboard": "Ringkasan Dasbor",
   "/admin/users": "Manajemen Pengguna & Verifikasi",
   "/admin/roles": "Peran & Hak Akses Admin",
   "/admin/ingredients": "Database Bahan Pangan",

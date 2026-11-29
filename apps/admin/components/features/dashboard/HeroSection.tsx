@@ -25,7 +25,7 @@ export function HeroSection({
             className="h-1.5 w-1.5 rounded-full bg-[#1E6B43]"
             aria-hidden="true"
           />
-          SDG 12.3 Initiative Tracker &bull; Wilayah Indonesia
+          Pemantau Inisiatif SDG 12.3 &bull; Wilayah Indonesia
         </span>
 
         <h1

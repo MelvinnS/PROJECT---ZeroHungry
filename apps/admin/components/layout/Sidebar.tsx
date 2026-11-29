@@ -122,7 +122,7 @@ function SidebarContent({
                 Food Rescue
               </div>
               <p className="text-[10px] font-medium leading-none text-muted">
-                Admin Panel
+                Panel Admin
               </p>
             </div>
           </div>

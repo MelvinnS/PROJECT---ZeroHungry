@@ -238,7 +238,7 @@ export function EducationManagerPage() {
       message:
         targetStatus === "published"
           ? "Konten edukasi berhasil diterbitkan!"
-          : "Draft konten tersimpan.",
+          : "Draf konten tersimpan.",
       tone: "success",
     });
   };
@@ -277,7 +277,7 @@ export function EducationManagerPage() {
             />
             {saveBadgeState === "saving"
               ? "Menyimpan..."
-              : "Draft Otomatis Tersimpan"}
+              : "Draf Otomatis Tersimpan"}
           </span>
           <span className="text-[11px] text-muted">
             {activeId === "new"
@@ -549,7 +549,7 @@ export function EducationManagerPage() {
           onClick={() => handleSave("draft")}
           className="h-[34px] px-3 text-[12px] whitespace-nowrap"
         >
-          Simpan Draft
+          Simpan Draf
         </GlassButton>
         <GlassButton
           variant="primary"
@@ -651,7 +651,7 @@ export function EducationManagerPage() {
                   [
                     { id: "all", label: "Semua" },
                     { id: "published", label: `Terbit (${publishedCount})` },
-                    { id: "draft", label: `Draft (${draftCount})` },
+                    { id: "draft", label: `Draf (${draftCount})` },
                   ] as const
                 ).map((s) => (
                   <GlassButton
@@ -712,7 +712,7 @@ export function EducationManagerPage() {
                                 : "bg-muted/40"
                             }`}
                           />
-                          {item.status === "published" ? "Terbit" : "Draft"}{" "}
+                          {item.status === "published" ? "Terbit" : "Draf"}{" "}
                           &bull; {item.dateLabel}
                         </span>
                       </div>
@@ -890,11 +890,11 @@ export function EducationManagerPage() {
                   )
                 );
                 setMenuTarget(null);
-                showToast({ message: "Status diubah menjadi Draft." });
+                showToast({ message: "Status diubah menjadi Draf." });
               }}
               className="flex w-full h-[32px] items-center gap-2 rounded-lg px-2.5 text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
             >
-              Jadikan Draft
+              Jadikan Draf
             </button>
             <button
               type="button"

@@ -173,7 +173,7 @@ export const UsersManagementView: React.FC = () => {
 
   const handleExport = () => {
     const csv = [
-      "ID,Nama,PIC,Email,Role,Daerah,Tanggal Daftar,Status",
+      "ID,Nama,PIC,Email,Peran,Daerah,Tanggal Daftar,Status",
       ...filteredUsers.map(
         (u) =>
           `${u.id},"${u.nama}","${u.pic}",${u.email},${u.role},"${u.daerah}",${u.tanggalDaftar},${u.status}`
@@ -894,7 +894,7 @@ export const UsersManagementView: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1.5">Role Akun</label>
+              <label className="block text-xs font-semibold mb-1.5">Peran Akun</label>
               <select
                 value={newUser.role}
                 onChange={(e) => setNewUser({ ...newUser, role: e.target.value as RolePengguna })}

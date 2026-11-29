@@ -98,7 +98,18 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         />
 
         <main className="flex-1 w-full">
-          <div className="mx-auto w-full max-w-[1180px] px-4 py-5 sm:px-6">
+          <div className="mx-auto w-full max-w-[1180px] px-4 py-5 sm:px-6 space-y-4">
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[var(--mint-50)] border border-[var(--border)] px-3.5 py-2 text-[12px] text-[var(--text-2)]"
+            >
+              <span>
+                <strong className="font-semibold text-[#1E6B43]">
+                  Mode demo:
+                </strong>{" "}
+                data tersimpan di peramban ini (belum tersambung ke server).
+              </span>
+            </div>
             {children}
           </div>
         </main>

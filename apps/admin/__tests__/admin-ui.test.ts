@@ -278,3 +278,22 @@ test("chart-utils handles domain clamping, cursor-centered zoom, tooltip flip, a
   assert.equal(morphed[0].actual, 50);
   assert.equal(morphed[0].projected, 100);
 });
+
+import {
+  formatCurrencyID,
+  formatDateID,
+  formatNumberID as formatI18nNumberID,
+  formatRelativeTimeID,
+  getDictionary,
+} from "../lib/i18n";
+
+test("i18n dictionary provides matching id/en keys and id-ID Intl formatters", () => {
+  const id = getDictionary("id");
+  const en = getDictionary("en");
+  assert.deepEqual(Object.keys(id), Object.keys(en));
+  assert.equal(id.nav.dashboard, "Dasbor");
+  assert.equal(formatI18nNumberID(12480), "12.480");
+  assert.ok(formatCurrencyID(12500).includes("12.500"));
+  assert.ok(formatDateID("2026-11-29T00:00:00Z").includes("2026"));
+  assert.equal(formatRelativeTimeID(120), "2 jam lalu");
+});

@@ -8,7 +8,7 @@ import { AdminSidebar } from "@/components/layout/AdminSidebar";
 import { AdminNavbar } from "@/components/layout/AdminNavbar";
 
 const MOBILE_BOTTOM_LINKS = [
-  { label: "Dashboard", href: "/admin", icon: LayoutGrid },
+  { label: "Dasbor", href: "/admin", icon: LayoutGrid },
   { label: "Pengguna", href: "/admin/users", icon: Users },
   { label: "Bahan", href: "/admin/ingredients", icon: Apple },
   { label: "Resep", href: "/admin/recipes", icon: UtensilsCrossed },

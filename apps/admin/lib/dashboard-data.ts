@@ -110,7 +110,7 @@ export function formatNumberID(value: number): string {
 }
 
 export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
-  { id: "dashboard", label: "Dashboard" },
+  { id: "dashboard", label: "Dasbor" },
   { id: "pengguna", label: "Manajemen Pengguna" },
   { id: "bahan", label: "Database Bahan" },
   { id: "resep", label: "Resep & Olahan" },

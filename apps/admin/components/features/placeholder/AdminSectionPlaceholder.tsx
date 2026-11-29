@@ -28,14 +28,14 @@ export function AdminSectionPlaceholder({
           <h1 className="text-2xl font-bold text-ink">Masuk Panel Admin</h1>
           <p className="text-sm text-muted">
             Anda telah keluar dari sesi demo Food Rescue Admin. Klik tombol di
-            bawah untuk masuk kembali ke Dashboard.
+            bawah untuk masuk kembali ke Dasbor.
           </p>
           <GlassButton
             variant="primary"
             onClick={() => navigate("dashboard")}
             className="min-h-[44px] w-full text-sm"
           >
-            Masuk Kembali ke Dashboard
+            Masuk Kembali ke Dasbor
           </GlassButton>
         </div>
       </section>
@@ -67,7 +67,7 @@ export function AdminSectionPlaceholder({
             className="min-h-[44px] px-5 text-sm"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Kembali ke Dashboard
+            Kembali ke Dasbor
           </GlassButton>
           <GlassButton
             variant="outline"

@@ -12,7 +12,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Food Rescue Admin Panel | Dari Sisa Jadi Nilai",
+  title: "Panel Admin Food Rescue | Dari Sisa Jadi Nilai",
   description:
     "Panel administrasi Food Rescue untuk memantau ekosistem penyelamatan pangan nasional, pengguna, resep, dan mitra usaha.",
 };
