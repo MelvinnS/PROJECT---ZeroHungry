@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ADMIN_PROFILE,
   EXTENDED_HISTORY_ACTIVITIES,
@@ -169,13 +170,48 @@ const PERIOD_MULTIPLIERS: Record<GlobalPeriod, number> = {
   custom: 1.45,
 };
 
+const ROUTE_PATHS: Record<AdminRoute, string> = {
+  dashboard: "/",
+  pengguna: "/admin/pengguna",
+  bahan: "/admin/bahan",
+  resep: "/admin/resep/moderasi",
+  "resep-baru": "/admin/resep/baru",
+  edukasi: "/admin/konten-edukasi",
+  peta: "/admin/peta-kuliner",
+  tantangan: "/admin/gamification",
+  laporan: "/admin/analytics",
+  pengaturan: "/admin/settings",
+  login: "/",
+};
+
+function pathToAdminRoute(pathname: string | null): AdminRoute {
+  if (!pathname || pathname === "/" || pathname === "/admin") return "dashboard";
+  if (pathname.startsWith("/admin/pengguna") || pathname.startsWith("/admin/users"))
+    return "pengguna";
+  if (pathname.startsWith("/admin/bahan")) return "bahan";
+  if (pathname.startsWith("/admin/resep/baru") || pathname.startsWith("/admin/recipes/create"))
+    return "resep-baru";
+  if (pathname.startsWith("/admin/resep") || pathname.startsWith("/admin/moderation"))
+    return "resep";
+  if (pathname.startsWith("/admin/konten-edukasi") || pathname.startsWith("/admin/education"))
+    return "edukasi";
+  if (pathname.startsWith("/admin/peta-kuliner") || pathname.startsWith("/admin/culinary-map"))
+    return "peta";
+  if (pathname.startsWith("/admin/gamification")) return "tantangan";
+  if (pathname.startsWith("/admin/analytics")) return "laporan";
+  if (pathname.startsWith("/admin/settings")) return "pengaturan";
+  return "dashboard";
+}
+
 export function AdminStoreProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const { showToast } = useToast();
-  const [activeRoute, setActiveRoute] = useState<AdminRoute>("dashboard");
+  const router = useRouter();
+  const pathname = usePathname();
+  const activeRoute = useMemo(() => pathToAdminRoute(pathname), [pathname]);
   const [theme, setTheme] = useState<ThemeMode>("light");
   const [globalPeriod, setGlobalPeriod] = useState<GlobalPeriod>("30d");
   const [profile, setProfile] = useState(INITIAL_PROFILE_STATE);
@@ -346,12 +382,18 @@ export function AdminStoreProvider({
     );
   }, [baseStats, globalPeriod]);
 
-  const navigate = useCallback((route: AdminRoute) => {
-    setActiveRoute(route);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, []);
+  const navigate = useCallback(
+    (route: AdminRoute) => {
+      const targetPath = ROUTE_PATHS[route] ?? "/";
+      if (pathname !== targetPath) {
+        router.push(targetPath);
+      }
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [pathname, router]
+  );
 
   const approveActivity = useCallback(
     (id: string) => {

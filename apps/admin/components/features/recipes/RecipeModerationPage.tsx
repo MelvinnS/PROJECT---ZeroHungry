@@ -83,16 +83,27 @@ export function RecipeModerationPage() {
     return { pending, revision, rejected, totalAll: 142 };
   }, [recipes]);
 
-  const filteredList = useMemo(
-    () =>
-      filterAndSortRecipes(recipes, {
-        statusFilter,
-        searchQuery: debouncedSearch,
-        categoryFilter,
-        sortBy,
-      }),
-    [recipes, statusFilter, debouncedSearch, categoryFilter, sortBy]
-  );
+  const filteredList = useMemo(() => {
+    const base = filterAndSortRecipes(recipes, {
+      statusFilter,
+      searchQuery: debouncedSearch,
+      categoryFilter,
+      sortBy,
+    });
+    const list = [...base];
+    if (priorityMode === "Surplus Cepat Busuk") {
+      list.sort((a, b) => b.spoilagePriority - a.spoilagePriority);
+    } else if (priorityMode === "Volume Surplus Terbesar") {
+      list.sort((a, b) => b.surplusGrams - a.surplusGrams);
+    } else if (priorityMode === "Mitra Baru") {
+      list.sort(
+        (a, b) =>
+          Number(a.partnerVerified) - Number(b.partnerVerified) ||
+          Number(b.isNew) - Number(a.isNew)
+      );
+    }
+    return list;
+  }, [recipes, statusFilter, debouncedSearch, categoryFilter, sortBy, priorityMode]);
 
   const totalPages = Math.max(1, Math.ceil(filteredList.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
