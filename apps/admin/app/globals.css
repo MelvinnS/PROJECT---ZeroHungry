@@ -10,17 +10,21 @@
   --mint-200: #9BF5A8;
   --mint-100: #E6F4EA;
   --mint-50: #F1F8F3;
-  --bg-page: #FFFFFF;
-  --bg-card: #F6F6F5;
+  --bg-page: #FAFAF9;
+  --bg-card: #FFFFFF;
   --bg-inner: #FFFFFF;
-  --bg-input: #F4F2F2;
-  --text-primary: #111111;
-  --text-muted: #5F6368;
+  --bg-input: #F6F6F5;
+  --bg-soft: #F6F6F5;
+  --text-primary: #111827;
+  --text-2: #4B5563;
+  --text-muted: #6B7280;
   --amber-bg: #FFF1D6;
   --amber-text: #B45309;
   --blue-bg: #DCEBFF;
   --blue-text: #1D4ED8;
-  --border-subtle: #ECECEA;
+  --border-subtle: #EAEAE7;
+  --border: #EAEAE7;
+  --border-strong: #DCDCD8;
 
   /* Glassmorphism & Motion Design Tokens */
   --glass-blur-sm: 8px;
@@ -47,45 +51,76 @@
   --z-palette: 100;
 }
 
+/* ==========================================================
+   Admin scope: single source of truth for type, size, colour
+   ========================================================== */
 .admin-root {
-  font-size: 14px;
+  font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-size: 13px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--text);
+
+  --fs-title: clamp(22px, 1.8vw, 26px);
+  --fs-h2: 15px;
+  --fs-body: 13px;
+  --fs-small: 12px;
+  --fs-caption: 11px;
+  --fs-stat: 26px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --sidebar-w: 232px;
+  --topbar-h: 52px;
+  --content-max: 1180px;
+  --h-control: 34px;
+  --h-control-sm: 28px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+  --gap: 14px;
+  --pad-card: 16px;
+
   --green-900: #14532D;
   --green-700: #1E6B43;
   --green-500: #2E8B57;
   --mint-200: #9BF5A8;
-  --mint-100: #E6F4EA;
+  --mint-100: #DDF7E3;
   --mint-50: #F1F8F3;
-  --bg-card: #F6F6F5;
-  --border: #ECECEA;
-  --text: #111111;
-  --muted: #5F6368;
-  --fs-h1: clamp(26px, 2.2vw, 32px);
-  --fs-h2: 16px;
-  --fs-stat: 26px;
-  --h-control: 38px;
-  --radius-card: 16px;
-  --radius-panel: 20px;
-  --sidebar-w: 232px;
-  --topbar-h: 56px;
-  --content-max: 1180px;
-  --gap: 16px;
-  --pad-card: 18px;
+  --bg-page: #FAFAF9;
+  --bg-card: #FFFFFF;
+  --bg-soft: #F6F6F5;
+  --border: #EAEAE7;
+  --border-strong: #DCDCD8;
+  --text: #111827;
+  --text-2: #4B5563;
+  --muted: #6B7280;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
 }
 
 .dark,
 .dark .admin-root {
   --bg-page: #0B120E;
   --bg-card: #131D17;
+  --bg-soft: #1A2720;
   --bg-inner: #19261E;
   --bg-input: #1E2D24;
   --text-primary: #F2F7F4;
   --text: #F2F7F4;
+  --text-2: #C9D6CE;
   --text-muted: #9EB3A6;
   --muted: #9EB3A6;
   --border-subtle: #25362C;
   --border: #25362C;
+  --border-strong: #2F4337;
+  --mint-50: #142219;
   --green-100: #163524;
   --mint-100: #163524;
   --amber-bg: #362912;
@@ -116,6 +151,8 @@
   --color-blue-bg: var(--blue-bg);
   --color-blue-text: var(--blue-text);
   --color-border-subtle: var(--border-subtle);
+  --color-bg-soft: var(--bg-soft);
+  --color-ink-2: var(--text-2);
 
   --font-sans: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -131,7 +168,46 @@ body {
 }
 
 .theme-transition {
-  transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease;
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+/* ----------------------------------------------------------
+   Black-line fix. Tailwind v4 defaults border colour to
+   currentColor, so any bare `border` renders near-black.
+   Kept in @layer base so explicit border-* utilities still win.
+   This stylesheet is loaded only by apps/admin.
+   ---------------------------------------------------------- */
+@layer base {
+  .admin-root,
+  .admin-root *,
+  .admin-root *::before,
+  .admin-root *::after {
+    border-color: var(--border);
+  }
+
+  .admin-root :focus {
+    outline: none;
+  }
+
+  .admin-root :focus-visible {
+    outline: 2px solid var(--green-500);
+    outline-offset: 2px;
+  }
+
+  .admin-root svg:focus,
+  .admin-root svg *:focus {
+    outline: none;
+  }
+
+  .admin-root svg *:focus-visible {
+    outline: none;
+    stroke: var(--green-500);
+  }
+
+  .admin-root .tabular-nums,
+  .admin-root [data-stat-value] {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* Fallback background blur on content wrapper when modal is open */
@@ -148,7 +224,7 @@ body[data-modal-open="true"] .admin-blur-target {
 /* Thin 6px scrollbar for modal body */
 .admin-thin-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(95, 99, 104, 0.3) transparent;
+  scrollbar-color: #D4D4D0 transparent;
 }
 .admin-thin-scroll::-webkit-scrollbar {
   width: 6px;
@@ -157,7 +233,7 @@ body[data-modal-open="true"] .admin-blur-target {
   background: transparent;
 }
 .admin-thin-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(95, 99, 104, 0.3);
+  background-color: #D4D4D0;
   border-radius: 9999px;
 }
 
@@ -535,6 +611,156 @@ body[data-modal-open="true"] .admin-blur-target {
   }
 
   .glass-interactive--blurring .glass-interactive-content {
+    filter: none;
+  }
+}
+
+
+/* ==========================================================
+   Entrance, skeleton, nav indicator and pop animations
+   (transform / opacity / filter only)
+   ========================================================== */
+@keyframes admin-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-enter {
+  opacity: 0;
+  animation: admin-enter var(--dur-slow, 420ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  animation-delay: calc(var(--enter-index, 0) * 60ms);
+}
+
+@keyframes admin-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.admin-pop {
+  opacity: 0;
+  animation: admin-pop 360ms var(--ease-spring) 320ms forwards;
+}
+
+@keyframes admin-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.admin-fade-in {
+  animation: admin-fade 420ms ease forwards;
+}
+
+/* Skeleton shimmer */
+@keyframes admin-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.admin-skeleton {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--bg-soft) 0%,
+    var(--border) 50%,
+    var(--bg-soft) 100%
+  );
+  background-size: 200% 100%;
+  animation: admin-shimmer 1.4s linear infinite;
+}
+
+/* Sliding nav indicator */
+.admin-nav-indicator {
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) ease;
+}
+
+.admin-nav-item .admin-nav-icon {
+  transition: transform var(--dur-fast) var(--ease-out), color 160ms ease;
+}
+
+.admin-nav-item:hover .admin-nav-icon {
+  transform: translateX(2px);
+}
+
+/* Lift on hover for buttons */
+.admin-lift {
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow 200ms ease,
+    background-color 160ms ease, border-color 160ms ease;
+}
+
+.admin-lift:hover {
+  transform: translateY(-1px);
+}
+
+.admin-lift:active {
+  transform: scale(0.97);
+}
+
+/* Slow pulse for notification dot */
+@keyframes admin-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.admin-pulse {
+  animation: admin-pulse 2s ease-in-out infinite;
+}
+
+/* Area fade when chart data changes */
+.admin-area-fade {
+  animation: admin-fade 600ms ease forwards;
+}
+
+.admin-chart-line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: chart-draw 900ms var(--ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-enter,
+  .admin-pop,
+  .admin-area-fade {
+    animation: admin-fade 100ms ease forwards !important;
+    transform: none !important;
+  }
+
+  .admin-chart-line {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .admin-skeleton,
+  .admin-pulse {
+    animation: none !important;
+  }
+
+  .admin-lift:hover,
+  .admin-lift:active,
+  .admin-nav-item:hover .admin-nav-icon {
+    transform: none !important;
+  }
+
+  .admin-nav-indicator {
+    transition: none !important;
+  }
+
+  body[data-modal-open="true"] .admin-blur-target {
     filter: none;
   }
 }
