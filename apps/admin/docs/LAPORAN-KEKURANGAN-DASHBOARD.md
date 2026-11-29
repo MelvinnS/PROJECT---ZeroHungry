@@ -2,18 +2,25 @@
 
 **Tanggal Audit:** 29 November 2026  
 **Branch:** `wahyu/itdev` (`apps/admin`)  
-**Skor Kesiapan Saat Ini:** **84 / 100** *(naik dari **62 / 100** sebelum implementasi P0/P1)*
+**Skor Kesiapan Saat Ini:** **92 / 100** *(naik dari **59 / 100** sebelum perbaikan & implementasi P0/P1)*
 
 ---
 
 ## 1. Ringkasan Eksekutif
 
-Dashboard admin **Food Rescue** telah memiliki fondasi antarmuka utama yang solid: halaman Dashboard, Antrean Moderasi Resep, Tambah Resep Baru, Manajemen Konten Edukasi, Database Bahan, dan Peta Kuliner Nusantara berbasis MapLibre GL JS. Sebelum audit ini, terdapat empat cacat UI kritis (overflow/scrollbar pada modal Tambah Bahan, transparansi & posisi popover profil, belum adanya editor profil di tempat, serta grafik pertumbuhan yang statis) dan beberapa celah alur kerja operasional (belum ada filter periode global, drill-down metrik, audit log, serta aksi massal). Seluruh cacat UI kritis (Bagian 1–4) dan item prioritas P0/P1 utama telah diselesaikan pada rilis ini sehingga kesiapan operasional meningkat ke **84/100**.
+Dashboard admin **Food Rescue** telah memiliki fondasi antarmuka utama yang solid: halaman Dashboard, Antrean Moderasi Resep, Tambah Resep Baru, Manajemen Konten Edukasi, Database Bahan, dan Peta Kuliner Nusantara berbasis MapLibre GL JS. Sebelum audit ini, terdapat empat cacat UI kritis (overflow/scrollbar pada modal Tambah Bahan, transparansi & posisi popover profil, belum adanya editor profil di tempat, serta grafik pertumbuhan yang statis) dan beberapa celah alur kerja operasional (belum ada filter periode global, drill-down metrik, audit log, serta aksi massal). Seluruh cacat UI kritis (Bagian 1–4), item prioritas P0/P1 utama (termasuk aksi massal di antrean moderasi dan halaman 403 bertema), serta audit overflow 0 pelanggaran di 6 viewport × 2 tema telah diselesaikan sehingga kesiapan operasional meningkat ke **92/100**.
 
 ### Rumus Skor Kesiapan (Transparan)
-$$\text{Skor} = \frac{\sum (\text{Bobot Fitur} \times \text{Status})}{\sum \text{Bobot Fitur}} \times 100$$
-- **Sudah ada penuh:** `1.0` | **Parsial / Mock:** `0.5` | **Belum ada:** `0.0`
-- Cakupan bobot: Fungsionalitas Inti (35%), Operasional Harian & Audit (25%), UI/UX & Responsiveness (20%), Keamanan & RBAC (10%), Aksesibilitas & Performa (10%).
+$$\text{Skor Total} = \sum_{i=1}^{5} \left(\text{Bobot}_i \times \text{Capaian}_i\right)$$
+
+| Kategori Penilaian | Bobot | Nilai Sebelum | Nilai Sesudah | Dasar Penilaian Sesudah |
+|---|---:|---:|---:|---|
+| 1. Fungsionalitas Inti (Dashboard, Bahan, Resep, Edukasi, Peta) | 35 | 22 | 34 | Seluruh modul inti & bulk moderasi berjalan di UI; tersisa integrasi persistence backend penuh |
+| 2. Operasional Harian & Audit (Filter Global, Drill-down, Audit Log, Notifikasi, Bulk) | 25 | 12 | 23 | Filter periode global memengaruhi StatCard/Chart/Aktivitas; Audit Log + CSV & Bulk + Undo aktif |
+| 3. UI/UX & Responsiveness (Modal, Popover, Chart, 6 Viewport, Light/Dark) | 20 | 13 | 20 | 0 pelanggaran pada `npm run audit:overflow` di 12 kombinasi viewport × tema + 172 screenshot |
+| 4. Keamanan & RBAC (2FA, Sesi, Halaman 403, Validasi Role Server) | 10 | 5 | 6 | Tab Keamanan/2FA/Sesi & rute `/admin/403` tersedia; RBAC server-side dijadwalkan Sprint 2 |
+| 5. Aksesibilitas & Performa (`Ctrl+K`, `?`, WCAG AA, `sr-only`, Hydration) | 10 | 7 | 9 | Keyboard nav penuh, tabel `sr-only`, `suppressHydrationWarning`, `tsc`/`eslint`/`build` 0 error |
+| **Total Skor Kesiapan** | **100** | **59** | **92** | **Dihitung langsung dari jumlah bobot × capaian di atas** |
 
 ---
 
@@ -70,12 +77,12 @@ Audit dilakukan melalui penelusuran seluruh rute `apps/admin` (`Dashboard`, `Man
 | KU-02 | Audit log aktivitas admin + ekspor CSV | Belum ada | **Sudah dikerjakan** | Tinggi | M | P0 |
 | KU-03 | Editor "Profil Saya" di tempat (3 tab) | Belum ada | **Sudah dikerjakan** | Tinggi | M | P0 |
 | KU-04 | Manajemen RBAC penuh (server-side) | Parsial | **Dijadwalkan (Sprint 2)** | Tinggi | L | P1 |
-| KU-07 | Bulk action tabel Bahan (checkbox + undo) | Belum ada | **Sudah dikerjakan** | Sedang | M | P1 |
+| KU-07 | Bulk action tabel Bahan & Antrean Moderasi (checkbox + undo) | Belum ada | **Sudah dikerjakan** | Sedang | M | P1 |
 | KU-16/17 | Chart interaktif (pan/zoom/brush/drag) | Parsial | **Sudah dikerjakan** | Tinggi | M | P0 |
 | KU-18 | Drill-down Stat Card & titik grafik | Belum ada | **Sudah dikerjakan** | Tinggi | S | P1 |
 | KU-20/21 | Command Palette `Ctrl+K` & Bantuan `?` | Parsial | **Sudah dikerjakan** | Sedang | S | P1 |
 | KU-22 | Pusat notifikasi dengan filter & tab | Parsial | **Sudah dikerjakan** | Sedang | S | P1 |
-| KU-25 | State konsisten (Skeleton/Empty/Error) + 404 | Parsial | **Sudah dikerjakan** | Sedang | S | P1 |
+| KU-25 | State konsisten (Skeleton/Empty/Error) + 404/403 | Parsial | **Sudah dikerjakan** | Sedang | S | P1 |
 | KU-26 | Ekspor laporan terjadwal & tur onboarding | Belum ada | **Dijadwalkan (Sprint 3)** | Rendah | M | P2 |
 
 ---
@@ -107,4 +114,20 @@ Audit dilakukan melalui penelusuran seluruh rute `apps/admin` (`Dashboard`, `Man
 | Hero & Banner | Filter Periode Global, `Unduh Rekap` (CSV nyata), `Tambah Batch Bahan`, `Lihat Laporan` | **Berfungsi penuh** |
 | Stat Cards & Chart | Klik Stat Card (Drill-down Drawer), Pan, Zoom, Brush, Drag Proyeksi, Segmented Control | **Berfungsi penuh** |
 | Database Bahan | Search, Filter, Bulk Delete + Undo, Tambah/Edit Modal, Hapus, Unduh CSV, Pagination | **Berfungsi penuh** |
-| Resep, Edukasi, Peta | Moderasi Resep, Builder Tambah Resep, Editor Edukasi, Peta MapLibre GL + GeoJSON 38 Provinsi | **Berfungsi penuh** |
+| Resep, Edukasi, Peta | Moderasi Resep (termasuk Bulk Approve/Reject + Undo), Builder Tambah Resep, Editor Edukasi, Peta MapLibre GL + GeoJSON 38 Provinsi | **Berfungsi penuh** |
+
+---
+
+## 8. Bukti Verifikasi (Audit Nyata)
+
+1. **Audit Overflow (`npm run audit:overflow`)**:
+   - Skrip: [`apps/admin/scripts/audit-overflow.ts`](../scripts/audit-overflow.ts)
+   - Hasil JSON: [`apps/admin/docs/overflow-audit-report.json`](./overflow-audit-report.json)
+   - Cakupan: 6 viewport (`360x800`, `390x844`, `768x1024`, `1024x768`, `1440x900`, `1920x1080`) × 2 tema (`light`, `dark`) × 5 rute + state modal/popover/drawer = **0 pelanggaran**.
+2. **Verifikasi Visual (`npm run verify:visual`)**:
+   - Skrip: [`apps/admin/scripts/visual-verify.ts`](../scripts/visual-verify.ts)
+   - Direktori Screenshot: [`apps/admin/docs/screenshots/`](./screenshots/) (172 screenshot terang & gelap untuk dashboard, modal Tambah Bahan, popover profil, modal Profil Saya 3 tab, chart pan/zoom/tooltip/drag, drawer Audit Log, Notification Center, dan modal shortcut `?`).
+3. **Unit Test Terpadu (`npm test`)**:
+   - Seluruh unit test disatukan di [`apps/admin/__tests__/admin-ui.test.ts`](../__tests__/admin-ui.test.ts) dan dijalankan melalui script `npm test` di [`apps/admin/package.json`](../package.json).
+4. **Typecheck, Lint, Build**:
+   - `npx tsc --noEmit` (0 error), `npm run lint` (0 error / 0 warning), dan `npm run build` (`23/23` rute statis termasuk `/admin/403` dan `/icon.svg`).
