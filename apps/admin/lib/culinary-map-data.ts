@@ -1,3 +1,5 @@
+import { createLocalStorageAdapter } from "@/lib/data/local-adapter";
+
 export type RegionGroup =
   | "Semua"
   | "Sumatra"
@@ -8,6 +10,14 @@ export type RegionGroup =
   | "Maluku & Papua";
 
 export type ProvinceDataStatus = "full" | "partial" | "empty";
+
+export type DishCategory =
+  | "Sayur & Buah"
+  | "Umbi & Serealia"
+  | "Protein & Laut"
+  | "Roti & Kue";
+
+export const VERIFIED_PROVINCE_MIN_DISHES = 3;
 
 export interface ProvinceRecord {
   slug: string;
@@ -32,9 +42,21 @@ export interface CulinaryDishItem {
   city: string;
   coordinates: [number, number]; // [lng, lat]
   durationMinutes: number;
+  category?: DishCategory;
   description: string;
   surplusIngredients: string[];
   photoUrl: string;
+}
+
+export function getDishCategory(dish: CulinaryDishItem): DishCategory {
+  if (dish.category) return dish.category;
+  const joined = `${dish.name} ${dish.surplusIngredients.join(" ")}`.toLowerCase();
+  if (/ikan|udang|bandeng|cakalang|tulang/.test(joined)) return "Protein & Laut";
+  if (/roti|bolu|pisang|kue|puding/.test(joined)) return "Roti & Kue";
+  if (/singkong|nasi|ketan|jagung|sagu|tepung|talas/.test(joined)) {
+    return "Umbi & Serealia";
+  }
+  return "Sayur & Buah";
 }
 
 export const REGION_GROUPS: RegionGroup[] = [
@@ -204,6 +226,7 @@ export function buildDishesGeoJson(
         city: d.city,
         provinceSlug: d.provinceSlug,
         durationMinutes: d.durationMinutes,
+        category: getDishCategory(d),
         photoUrl: d.photoUrl,
       },
       geometry: {
@@ -255,3 +278,96 @@ export function getRegionBounds(
 
   return [minLng, minLat, maxLng, maxLat];
 }
+
+const GEOJSON_NAME_ALIASES: Record<string, string> = {
+  "DI ACEH": "aceh",
+  "NANGGROE ACEH DARUSSALAM": "aceh",
+  "DKI JAKARTA": "dki-jakarta",
+  "DAERAH ISTIMEWA YOGYAKARTA": "di-yogyakarta",
+  "D.I. YOGYAKARTA": "di-yogyakarta",
+  "BANGKA BELITUNG": "bangka-belitung",
+  "KEPULAUAN BANGKA BELITUNG": "bangka-belitung",
+  "NUSATENGGARA BARAT": "nusa-tenggara-barat",
+  "NUSA TENGGARA BARAT": "nusa-tenggara-barat",
+  "NUSATENGGARA TIMUR": "nusa-tenggara-timur",
+  "NUSA TENGGARA TIMUR": "nusa-tenggara-timur",
+  "IRIAN JAYA BARAT": "papua-barat",
+  "IRIAN JAYA TIMUR": "papua",
+  "IRIAN JAYA TENGAH": "papua-tengah",
+  "PAPUA BARAT": "papua-barat",
+  "PROPINSI PAPUA": "papua",
+};
+
+/**
+ * Menggabungkan GeoJSON batas provinsi sumber terbuka dengan daftar 38 provinsi,
+ * serta menambahkan poligon fallback untuk provinsi pemekaran yang belum ada di file statis.
+ */
+export function mergeProvincesWithGeoJson(
+  provinces: ProvinceRecord[],
+  rawGeoJson: GeoJSON.FeatureCollection | null
+): GeoJSON.FeatureCollection {
+  const fallback = buildProvincesGeoJson(provinces);
+  if (!rawGeoJson || !Array.isArray(rawGeoJson.features)) {
+    return fallback;
+  }
+
+  const byCode = new Map(provinces.map((p) => [p.code, p]));
+  const byName = new Map(
+    provinces.map((p) => [p.name.toUpperCase().trim(), p])
+  );
+  const bySlug = new Map(provinces.map((p) => [p.slug, p]));
+  const matchedSlugs = new Set<string>();
+  const features: GeoJSON.Feature[] = [];
+
+  for (const feat of rawGeoJson.features) {
+    const props = (feat.properties ?? {}) as Record<string, unknown>;
+    const rawCode = String(props.kode ?? "").trim();
+    const rawName = String(props.Propinsi ?? props.name ?? "")
+      .toUpperCase()
+      .trim();
+    const aliasSlug = GEOJSON_NAME_ALIASES[rawName];
+    const prov =
+      (aliasSlug ? bySlug.get(aliasSlug) : undefined) ??
+      byCode.get(rawCode) ??
+      byName.get(rawName);
+
+    if (!prov) continue;
+    matchedSlugs.add(prov.slug);
+    features.push({
+      type: "Feature",
+      id: prov.slug,
+      properties: {
+        slug: prov.slug,
+        name: prov.name,
+        code: prov.code,
+        capital: prov.capital,
+        status: prov.status,
+        surplusTons: prov.surplusTonsPerMonth,
+      },
+      geometry: feat.geometry,
+    });
+  }
+
+  // Tambahkan poligon fallback untuk provinsi yang belum tercakup (mis. Papua pemekaran)
+  for (const fb of fallback.features) {
+    const slug = String(fb.properties?.slug ?? "");
+    if (slug && !matchedSlugs.has(slug)) {
+      features.push(fb);
+    }
+  }
+
+  return {
+    type: "FeatureCollection",
+    features,
+  };
+}
+
+export const provincesAdapter = createLocalStorageAdapter<ProvinceRecord>(
+  "zerohungry_admin_provinces_v1",
+  INITIAL_PROVINCES
+);
+
+export const dishesAdapter = createLocalStorageAdapter<CulinaryDishItem>(
+  "zerohungry_admin_dishes_v1",
+  INITIAL_CULINARY_DISHES
+);

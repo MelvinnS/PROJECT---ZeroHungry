@@ -16,7 +16,8 @@ import {
 } from "lucide-react";
 import {
   buildDishesGeoJson,
-  buildProvincesGeoJson,
+  getDishCategory,
+  mergeProvincesWithGeoJson,
   type CulinaryDishItem,
   type ProvinceRecord,
 } from "@/lib/culinary-map-data";
@@ -42,29 +43,35 @@ interface CulinaryMapCanvasProps {
   flyToBounds: [number, number, number, number] | null;
   onSelectProvince: (slug: string) => void;
   onSelectDish: (dish: CulinaryDishItem) => void;
+  onEditDish?: (dish: CulinaryDishItem) => void;
   onHoverDish: (dishId: string | null) => void;
   onPickCoordinates: (coords: [number, number]) => void;
 }
 
-function buildRasterStyle(
+function getMapStyle(
   mode: MapStyleMode,
-  isDark: boolean
-): maplibregl.StyleSpecification {
+  isDark: boolean,
+  useOsmFallback: boolean
+): string | maplibregl.StyleSpecification {
+  if (mode === "standard" && !useOsmFallback) {
+    return isDark
+      ? "https://tiles.openfreemap.org/styles/dark"
+      : "https://tiles.openfreemap.org/styles/liberty";
+  }
+
   const tileUrl =
     mode === "satellite"
       ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
       : mode === "terrain"
       ? "https://tile.opentopomap.org/{z}/{x}/{y}.png"
-      : isDark
-      ? "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png"
-      : "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
+      : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
   const attribution =
     mode === "satellite"
       ? "Tiles © Esri"
       : mode === "terrain"
-      ? "© OpenTopoMap (CC-BY-SA)"
-      : "© OpenStreetMap © CARTO";
+      ? "© OpenTopoMap (CC-BY-SA) © OpenStreetMap contributors"
+      : "© OpenStreetMap contributors";
 
   return {
     version: 8,
@@ -97,6 +104,7 @@ export function CulinaryMapCanvas({
   flyToBounds,
   onSelectProvince,
   onSelectDish,
+  onEditDish,
   onHoverDish,
   onPickCoordinates,
 }: CulinaryMapCanvasProps) {
@@ -109,9 +117,12 @@ export function CulinaryMapCanvas({
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const hoveredProvRef = useRef<string | null>(null);
   const prevSelectedRef = useRef<string | null>(null);
+  const rawGeoJsonRef = useRef<GeoJSON.FeatureCollection | null>(null);
+  const osmFallbackRef = useRef(false);
 
   const [mapReady, setMapReady] = useState(false);
   const [tileError, setTileError] = useState(false);
+  const [usingOsmFallback, setUsingOsmFallback] = useState(false);
   const [styleMode, setStyleMode] = useState<MapStyleMode>("standard");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [ctrlHintVisible, setCtrlHintVisible] = useState(false);
@@ -133,6 +144,7 @@ export function CulinaryMapCanvas({
   const pickModeRef = useRef(pickMode);
   const onSelectProvinceRef = useRef(onSelectProvince);
   const onSelectDishRef = useRef(onSelectDish);
+  const onEditDishRef = useRef(onEditDish);
   const onHoverDishRef = useRef(onHoverDish);
   const onPickCoordinatesRef = useRef(onPickCoordinates);
 
@@ -142,6 +154,7 @@ export function CulinaryMapCanvas({
     pickModeRef.current = pickMode;
     onSelectProvinceRef.current = onSelectProvince;
     onSelectDishRef.current = onSelectDish;
+    onEditDishRef.current = onEditDish;
     onHoverDishRef.current = onHoverDish;
     onPickCoordinatesRef.current = onPickCoordinates;
   }, [
@@ -150,6 +163,7 @@ export function CulinaryMapCanvas({
     pickMode,
     onSelectProvince,
     onSelectDish,
+    onEditDish,
     onHoverDish,
     onPickCoordinates,
   ]);
@@ -159,7 +173,10 @@ export function CulinaryMapCanvas({
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const attachCustomSourcesAndLayers = (map: maplibregl.Map) => {
-    const provGeo = buildProvincesGeoJson(provincesRef.current);
+    const provGeo = mergeProvincesWithGeoJson(
+      provincesRef.current,
+      rawGeoJsonRef.current
+    );
     const dishGeo = buildDishesGeoJson(dishesRef.current);
 
     if (!map.getSource("provinces-src")) {
@@ -294,8 +311,18 @@ export function CulinaryMapCanvas({
         source: "dishes-src",
         filter: ["!", ["has", "point_count"]],
         paint: {
-          "circle-radius": 7,
-          "circle-color": "#2E8B57",
+          "circle-radius": 7.5,
+          "circle-color": [
+            "match",
+            ["get", "category"],
+            "Protein & Laut",
+            "#0284C7",
+            "Umbi & Serealia",
+            "#D97706",
+            "Roti & Kue",
+            "#9333EA",
+            "#2E8B57",
+          ],
           "circle-stroke-width": 2.5,
           "circle-stroke-color": "#FFFFFF",
         },
@@ -334,7 +361,7 @@ export function CulinaryMapCanvas({
 
       const map = new ml.Map({
         container: mapContainerRef.current,
-        style: buildRasterStyle(styleMode, theme === "dark"),
+        style: getMapStyle(styleMode, theme === "dark", osmFallbackRef.current),
         center: [118, -2.5],
         zoom: 4.2,
         minZoom: 3.5,
@@ -348,7 +375,36 @@ export function CulinaryMapCanvas({
 
       mapRef.current = map;
 
+      // Muat GeoJSON batas 38 provinsi statis
+      fetch("/data/indonesia-provinces.geojson")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((geo) => {
+          if (!isMounted || !geo) return;
+          rawGeoJsonRef.current = geo as GeoJSON.FeatureCollection;
+          const src = map.getSource("provinces-src") as
+            | maplibregl.GeoJSONSource
+            | undefined;
+          if (src) {
+            src.setData(
+              mergeProvincesWithGeoJson(
+                provincesRef.current,
+                rawGeoJsonRef.current
+              )
+            );
+          }
+        })
+        .catch(() => undefined);
+
       map.on("error", () => {
+        if (styleMode === "standard" && !osmFallbackRef.current) {
+          osmFallbackRef.current = true;
+          setUsingOsmFallback(true);
+          map.setStyle(getMapStyle("standard", theme === "dark", true));
+          map.once("style.load", () => {
+            attachCustomSourcesAndLayers(map);
+          });
+          return;
+        }
         setTileError(true);
       });
 
@@ -440,14 +496,60 @@ export function CulinaryMapCanvas({
           if (dish) {
             onSelectDishRef.current(dish);
             popupRef.current?.remove();
+
+            const card = document.createElement("div");
+            card.style.cssText = "width:220px;overflow:hidden;border-radius:10px;font-family:inherit;";
+
+            const img = document.createElement("img");
+            img.src = dish.photoUrl;
+            img.alt = dish.name;
+            img.style.cssText = "width:100%;height:84px;object-fit:cover;display:block;";
+            card.appendChild(img);
+
+            const body = document.createElement("div");
+            body.style.cssText = "padding:8px 10px;";
+
+            const cat = document.createElement("div");
+            cat.textContent = getDishCategory(dish);
+            cat.style.cssText = "font-size:10px;font-weight:700;color:#1E6B43;margin-bottom:2px;";
+            body.appendChild(cat);
+
+            const titleEl = document.createElement("div");
+            titleEl.textContent = dish.name;
+            titleEl.style.cssText = "font-weight:700;font-size:12px;color:#111827;line-height:1.3;";
+            body.appendChild(titleEl);
+
+            const metaEl = document.createElement("div");
+            metaEl.textContent = `${dish.city} • ${dish.durationMinutes} mnt`;
+            metaEl.style.cssText = "font-size:11px;color:#6B7280;margin-top:3px;";
+            body.appendChild(metaEl);
+
+            const actions = document.createElement("div");
+            actions.style.cssText = "display:flex;gap:6px;margin-top:8px;";
+
+            const btnView = document.createElement("button");
+            btnView.type = "button";
+            btnView.textContent = "Lihat";
+            btnView.style.cssText = "flex:1;height:26px;border-radius:6px;border:1px solid #D1D5DB;background:#FFFFFF;font-size:11px;font-weight:600;color:#111827;cursor:pointer;";
+            btnView.addEventListener("click", () => onSelectDishRef.current(dish));
+            actions.appendChild(btnView);
+
+            const btnEdit = document.createElement("button");
+            btnEdit.type = "button";
+            btnEdit.textContent = "Ubah";
+            btnEdit.style.cssText = "flex:1;height:26px;border-radius:6px;border:none;background:#1E6B43;font-size:11px;font-weight:600;color:#FFFFFF;cursor:pointer;";
+            btnEdit.addEventListener("click", () => {
+              popupRef.current?.remove();
+              onEditDishRef.current?.(dish);
+            });
+            actions.appendChild(btnEdit);
+
+            body.appendChild(actions);
+            card.appendChild(body);
+
             popupRef.current = new ml.Popup({ offset: 14, closeButton: true })
               .setLngLat(dish.coordinates)
-              .setHTML(
-                `<div style="padding:10px 12px;max-width:220px;">
-                  <div style="font-weight:700;font-size:12px;color:#14532D;">${dish.name}</div>
-                  <div style="font-size:11px;color:#6B7280;margin-top:2px;">${dish.city} • ${dish.durationMinutes} mnt</div>
-                </div>`
-              )
+              .setDOMContent(card)
               .addTo(map);
           }
           return;
@@ -507,7 +609,7 @@ export function CulinaryMapCanvas({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    map.setStyle(buildRasterStyle(styleMode, theme === "dark"));
+    map.setStyle(getMapStyle(styleMode, theme === "dark", osmFallbackRef.current));
     map.once("style.load", () => {
       attachCustomSourcesAndLayers(map);
       if (selectedProvinceSlug) {
@@ -866,6 +968,14 @@ export function CulinaryMapCanvas({
           ))}
         </div>
       </GlassPopover>
+      {/* Atribusi Peta (Wajib sesuai lisensi OpenStreetMap & OpenFreeMap) */}
+      <div className="pointer-events-none absolute bottom-2 right-2 z-10 rounded-full bg-[var(--bg-card)]/90 px-2.5 py-0.5 text-[10px] text-muted border border-[var(--border)]">
+        {styleMode === "satellite"
+          ? "Tiles © Esri • © OpenStreetMap contributors"
+          : usingOsmFallback
+          ? "© OpenStreetMap contributors"
+          : "© OpenStreetMap contributors • OpenFreeMap"}
+      </div>
     </div>
   );
 }

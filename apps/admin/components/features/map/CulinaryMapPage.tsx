@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Edit3,
+  Info,
   ListFilter,
   MapPin,
   MoreVertical,
@@ -23,7 +24,10 @@ import {
   INITIAL_CULINARY_DISHES,
   INITIAL_PROVINCES,
   REGION_GROUPS,
+  VERIFIED_PROVINCE_MIN_DISHES,
+  dishesAdapter,
   getRegionBounds,
+  provincesAdapter,
   searchProvincesAndIslands,
   type CulinaryDishItem,
   type ProvinceRecord,
@@ -94,7 +98,20 @@ export function CulinaryMapPage() {
   const [newDishSurplus, setNewDishSurplus] = useState("Sayur Pasar");
   const [newDishDesc, setNewDishDesc] = useState("");
 
-  // Sync URL query ?provinsi=
+  // Sync URL query ?provinsi= & adapter lokal
+  useEffect(() => {
+    let active = true;
+    provincesAdapter.list().then((pList) => {
+      if (active && pList.length > 0) setProvinces(pList);
+    });
+    dishesAdapter.list().then((dList) => {
+      if (active && dList.length > 0) setDishes(dList);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -190,14 +207,16 @@ export function CulinaryMapPage() {
       photoUrl: "/images/katalog/nasi-bakar-aroma-daun.jpg",
     };
 
-    setDishes((prev) => [created, ...prev]);
-    setProvinces((prev) =>
-      prev.map((p) =>
-        p.slug === selectedSlug && p.status === "empty"
-          ? { ...p, status: "partial", surplusTonsPerMonth: 1.4 }
-          : p
-      )
+    const nextDishes = [created, ...dishes];
+    const nextProvinces = provinces.map((p) =>
+      p.slug === selectedSlug && p.status === "empty"
+        ? { ...p, status: "partial" as const, surplusTonsPerMonth: 1.4 }
+        : p
     );
+    setDishes(nextDishes);
+    setProvinces(nextProvinces);
+    void dishesAdapter.save(nextDishes);
+    void provincesAdapter.save(nextProvinces);
     setAddDishOpen(false);
     setNewDishName("");
     setNewDishDesc("");
@@ -349,6 +368,17 @@ export function CulinaryMapPage() {
             flyToBounds={flyToBounds}
             onSelectProvince={selectProvince}
             onSelectDish={(d) => selectProvince(d.provinceSlug)}
+            onEditDish={(d) => {
+              selectProvince(d.provinceSlug);
+              setNewDishName(d.name);
+              setNewDishCity(d.city);
+              setNewDishLng(String(d.coordinates[0]));
+              setNewDishLat(String(d.coordinates[1]));
+              setNewDishDuration(String(d.durationMinutes));
+              setNewDishSurplus(d.surplusIngredients.join(", "));
+              setNewDishDesc(d.description);
+              setAddDishOpen(true);
+            }}
             onHoverDish={setHoveredDishId}
             onPickCoordinates={([lng, lat]) => {
               setNewDishLng(String(lng));
@@ -369,9 +399,16 @@ export function CulinaryMapPage() {
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#1E6B43]" />
                 Provinsi Terpilih
               </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+              <span
+                className="inline-flex items-center gap-1.5 font-medium text-ink"
+                title={`Provinsi Terisi / Terdata Penuh = memiliki minimal ${VERIFIED_PROVINCE_MIN_DISHES} olahan khas terverifikasi`}
+              >
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#9BF5A8]" />
                 Terdata Penuh
+                <Info
+                  className="h-3 w-3 text-muted"
+                  aria-label={`Provinsi Terisi memiliki minimal ${VERIFIED_PROVINCE_MIN_DISHES} olahan khas terverifikasi`}
+                />
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium text-muted">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#CBD5D0]" />

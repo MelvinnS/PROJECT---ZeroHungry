@@ -381,3 +381,19 @@ test("detectRealVideoMime and validateVideoFile verify magic bytes and 50 MB siz
   const overRes = await validateVideoFile(oversized);
   assert.equal(overRes.ok, false);
 });
+
+import {
+  getDishCategory,
+  mergeProvincesWithGeoJson,
+} from "../lib/culinary-map-data";
+
+test("culinary map covers 38 provinces, >=30 dishes in >=10 provinces, and merges GeoJSON", () => {
+  assert.equal(INITIAL_PROVINCES.length, 38);
+  assert.ok(INITIAL_CULINARY_DISHES.length >= 30);
+  const provsWithDishes = new Set(INITIAL_CULINARY_DISHES.map((d) => d.provinceSlug));
+  assert.ok(provsWithDishes.size >= 10);
+  assert.equal(getDishCategory(INITIAL_CULINARY_DISHES[0]), "Sayur & Buah");
+
+  const merged = mergeProvincesWithGeoJson(INITIAL_PROVINCES, null);
+  assert.equal(merged.features.length, 38);
+});
