@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { StepUpModal } from "@/components/features/auth/StepUpModal";
+import { demoAuthAdapter, isStepUpValid } from "@/lib/auth/demo-adapter";
 import {
   Users,
   Clock,
@@ -171,7 +173,9 @@ export const UsersManagementView: React.FC = () => {
     notify(`Akun ${created.nama} berhasil ditambahkan.`);
   };
 
-  const handleExport = () => {
+  const [stepUpOpen, setStepUpOpen] = useState(false);
+
+  const performExport = () => {
     const csv = [
       "ID,Nama,PIC,Email,Peran,Daerah,Tanggal Daftar,Status",
       ...filteredUsers.map(
@@ -187,6 +191,15 @@ export const UsersManagementView: React.FC = () => {
     a.click();
     URL.revokeObjectURL(url);
     notify("Data pengguna berhasil diekspor (CSV).");
+  };
+
+  const handleExport = async () => {
+    const snap = await demoAuthAdapter.sesi();
+    if (isStepUpValid(snap)) {
+      performExport();
+      return;
+    }
+    setStepUpOpen(true);
   };
 
   return (
@@ -929,6 +942,16 @@ export const UsersManagementView: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      <StepUpModal
+        isOpen={stepUpOpen}
+        actionLabel="Ekspor Data Pengguna"
+        onCancel={() => setStepUpOpen(false)}
+        onVerified={() => {
+          setStepUpOpen(false);
+          performExport();
+        }}
+      />
     </div>
   );
 };

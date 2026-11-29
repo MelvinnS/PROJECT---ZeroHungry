@@ -5,6 +5,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandPalette } from "@/components/features/dashboard/CommandPalette";
 import { ProfileModal } from "@/components/features/profile/ProfileModal";
+import { IdleSessionWatcher } from "@/components/features/auth/IdleSessionWatcher";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { GlassDrawer } from "@/components/ui/GlassDrawer";
 import { GlassModal } from "@/components/ui/GlassModal";
@@ -113,6 +114,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             </div>
             {children}
           </div>
+          <IdleSessionWatcher />
         </main>
       </div>
 

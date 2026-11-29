@@ -397,3 +397,68 @@ test("culinary map covers 38 provinces, >=30 dishes in >=10 provinces, and merge
   const merged = mergeProvincesWithGeoJson(INITIAL_PROVINCES, null);
   assert.equal(merged.features.length, 38);
 });
+
+import {
+  buildOtpAuthUri,
+  generateBase32Secret,
+  generateRecoveryCodes,
+  generateTotpCode,
+  verifyTotpCode,
+} from "../lib/auth/totp";
+import { renderQrSvgDataUrl } from "../lib/auth/qr-svg";
+
+test("RFC 6238 Web Crypto TOTP matches test vector, verifies window, and builds QR SVG", async () => {
+  // RFC 6238 SHA-1 test vector: secret = "12345678901234567890" -> Base32 GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
+  // At t = 59s (59000ms), 8-digit = 94287082 -> 6-digit = 287082
+  const rfcSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  const codeAt59 = await generateTotpCode(rfcSecret, 59_000);
+  assert.equal(codeAt59, "287082");
+  assert.equal(await verifyTotpCode(rfcSecret, "287082", 1, 59_000), true);
+  assert.equal(await verifyTotpCode(rfcSecret, "000000", 1, 59_000), false);
+
+  const secret = generateBase32Secret(20);
+  assert.ok(secret.length >= 32);
+  const uri = buildOtpAuthUri({
+    issuer: "ZeroHungry Admin",
+    accountName: "admin@zerohungry.id",
+    secret,
+  });
+  assert.ok(uri.startsWith("otpauth://totp/"));
+
+  const qr = renderQrSvgDataUrl(uri);
+  assert.ok(qr.startsWith("data:image/svg+xml"));
+
+  const recovery = generateRecoveryCodes(10);
+  assert.equal(recovery.length, 10);
+  assert.ok(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(recovery[0]));
+});
+
+test("NIST 800-63B password policy accepts passphrase without forced symbols and blocks common/identity passwords", () => {
+  // Valid 12+ char lowercase passphrase (no uppercase/number/symbol)
+  const ok = validatePasswordChange({
+    currentPassword: "old-password-1",
+    newPassword: "kopi tubruk pagi hari",
+    confirmPassword: "kopi tubruk pagi hari",
+    fullName: "Siti Rahmawati",
+    email: "siti.rahmawati@zerohungry.id",
+  });
+  assert.equal(ok.newPassword, undefined);
+
+  // Common weak password blocked
+  const common = validatePasswordChange({
+    currentPassword: "old-password-1",
+    newPassword: "password123",
+    confirmPassword: "password123",
+  });
+  assert.ok(common.newPassword);
+
+  // Identity substring blocked
+  const identityErr = validatePasswordChange({
+    currentPassword: "old-password-1",
+    newPassword: "rahasia siti rahmawati",
+    confirmPassword: "rahasia siti rahmawati",
+    fullName: "Siti Rahmawati",
+    email: "siti.rahmawati@zerohungry.id",
+  });
+  assert.ok(identityErr.newPassword);
+});

@@ -3,12 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Check,
-  Laptop,
   Loader2,
   Lock,
   Palette,
-  ShieldCheck,
-  Smartphone,
   Trash2,
   Upload,
   User,
@@ -17,14 +14,12 @@ import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useAdminStore, type ThemePreference } from "@/lib/admin-store";
-import { useToast } from "@/components/ui/ToastProvider";
 import {
-  evaluatePasswordStrength,
-  validatePasswordChange,
   validateProfileForm,
   type ProfileFieldErrors,
   type ProfileFormValues,
 } from "@/lib/profile-validation";
+import { SecurityTabPanel } from "@/components/features/profile/SecurityTabPanel";
 
 type ProfileTab = "profil" | "keamanan" | "preferensi";
 
@@ -36,7 +31,6 @@ interface ProfileModalProps {
 export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
   const { profile, updateProfile, preferences, updatePreferences } =
     useAdminStore();
-  const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>("profil");
   const [values, setValues] = useState<ProfileFormValues>({
@@ -58,33 +52,6 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
   const [emailConfirmText, setEmailConfirmText] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
-
-  // Security tab state
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [pwErrors, setPwErrors] = useState<{
-    currentPassword?: string;
-    newPassword?: string;
-    confirmPassword?: string;
-  }>({});
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
-  const [sessions, setSessions] = useState([
-    {
-      id: "sess-1",
-      device: "Chrome 131 • Windows 11 (Perangkat ini)",
-      location: "Jakarta Selatan",
-      time: "Aktif sekarang",
-      isCurrent: true,
-    },
-    {
-      id: "sess-2",
-      device: "Safari • iPhone 15 Pro",
-      location: "Jakarta Pusat",
-      time: "2 jam lalu",
-      isCurrent: false,
-    },
-  ]);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const fullNameRef = useRef<HTMLInputElement>(null);
@@ -117,7 +84,6 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
   const isDirty = initialSnap !== "" && JSON.stringify(values) !== initialSnap;
   const emailChanged = values.email.trim() !== profile.email;
-  const pwStrength = evaluatePasswordStrength(newPassword);
 
   const handleRequestClose = () => {
     if (isSaving) return;
@@ -171,21 +137,6 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     await updateProfile(values);
     setIsSaving(false);
     onClose();
-  };
-
-  const handleSavePassword = () => {
-    const errs = validatePasswordChange({
-      currentPassword,
-      newPassword,
-      confirmPassword,
-    });
-    setPwErrors(errs);
-    if (Object.keys(errs).length > 0) return;
-
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    showToast({ message: "Kata sandi berhasil diperbarui.", tone: "success" });
   };
 
   return (
@@ -555,140 +506,10 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
               </div>
             </form>
           ) : activeTab === "keamanan" ? (
-            <div className="space-y-4">
-              <div className="rounded-[12px] bg-[var(--bg-soft)] border border-[var(--border)] p-3.5 space-y-3">
-                <h3 className="text-[13px] font-semibold text-ink">
-                  Ubah Kata Sandi
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <input
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="Sandi lama"
-                    aria-label="Kata sandi lama"
-                    className="h-[36px] rounded-[10px] bg-bg-inner border border-[var(--border)] px-3 text-[12px] text-ink"
-                  />
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Sandi baru"
-                    aria-label="Kata sandi baru"
-                    className="h-[36px] rounded-[10px] bg-bg-inner border border-[var(--border)] px-3 text-[12px] text-ink"
-                  />
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Konfirmasi sandi"
-                    aria-label="Konfirmasi kata sandi"
-                    className="h-[36px] rounded-[10px] bg-bg-inner border border-[var(--border)] px-3 text-[12px] text-ink"
-                  />
-                </div>
-                {newPassword ? (
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-muted">
-                      Kekuatan:{" "}
-                      <strong className="text-[#1E6B43]">
-                        {pwStrength.label}
-                      </strong>
-                    </span>
-                    <span className="text-muted">
-                      Min 8 karakter, huruf besar, angka
-                    </span>
-                  </div>
-                ) : null}
-                {pwErrors.currentPassword ||
-                pwErrors.newPassword ||
-                pwErrors.confirmPassword ? (
-                  <p role="alert" className="text-xs text-[#D92D20]">
-                    {pwErrors.currentPassword ??
-                      pwErrors.newPassword ??
-                      pwErrors.confirmPassword}
-                  </p>
-                ) : null}
-                <div className="flex justify-end">
-                  <GlassButton
-                    variant="outline"
-                    onClick={handleSavePassword}
-                    className="h-[32px] px-3.5 text-[12px]"
-                  >
-                    Perbarui Kata Sandi
-                  </GlassButton>
-                </div>
-              </div>
-
-              <div className="rounded-[12px] bg-[var(--bg-soft)] border border-[var(--border)] p-3.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="h-5 w-5 text-[#1E6B43]" />
-                  <div>
-                    <p className="text-[13px] font-semibold text-ink">
-                      Autentikasi Dua Langkah (2FA)
-                    </p>
-                    <p className="text-[11px] text-muted">
-                      Kode OTP dikirim ke aplikasi authenticator
-                    </p>
-                  </div>
-                </div>
-                <GlassButton
-                  variant={twoFactorEnabled ? "primary" : "outline"}
-                  onClick={() => {
-                    setTwoFactorEnabled((v) => !v);
-                    showToast({
-                      message: !twoFactorEnabled
-                        ? "2FA diaktifkan."
-                        : "2FA dinonaktifkan.",
-                      tone: "info",
-                    });
-                  }}
-                  className="h-[30px] px-3 text-[11px]"
-                >
-                  {twoFactorEnabled ? "Aktif" : "Nonaktif"}
-                </GlassButton>
-              </div>
-
-              <div className="rounded-[12px] bg-[var(--bg-soft)] border border-[var(--border)] p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-[13px] font-semibold text-ink">
-                    Sesi &amp; Perangkat Aktif
-                  </h3>
-                  {sessions.length > 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSessions((s) => s.filter((x) => x.isCurrent));
-                        showToast({
-                          message: "Semua sesi perangkat lain dikeluarkan.",
-                          tone: "info",
-                        });
-                      }}
-                      className="text-[11px] font-semibold text-[#D92D20] hover:underline cursor-pointer"
-                    >
-                      Keluar dari perangkat lain
-                    </button>
-                  ) : null}
-                </div>
-                <ul className="space-y-1.5 text-[12px]">
-                  {sessions.map((s) => (
-                    <li
-                      key={s.id}
-                      className="flex items-center justify-between rounded-lg bg-bg-inner px-3 py-2 border border-[var(--border)]"
-                    >
-                      <span className="flex items-center gap-2">
-                        {s.isCurrent ? (
-                          <Laptop className="h-3.5 w-3.5 text-[#1E6B43]" />
-                        ) : (
-                          <Smartphone className="h-3.5 w-3.5 text-muted" />
-                        )}
-                        <span className="font-medium text-ink">{s.device}</span>
-                      </span>
-                      <span className="text-[11px] text-muted">{s.time}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            <SecurityTabPanel
+              fullName={values.fullName || profile.fullName}
+              email={values.email || profile.email}
+            />
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
