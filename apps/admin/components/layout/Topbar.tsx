@@ -33,6 +33,7 @@ export function Topbar({
   onRequestLogout,
 }: TopbarProps) {
   const {
+    activeRoute,
     theme,
     toggleTheme,
     notifications,
@@ -41,6 +42,17 @@ export function Topbar({
     markNotificationRead,
     navigate,
   } = useAdminStore();
+
+  const searchPlaceholder =
+    activeRoute === "resep" || activeRoute === "resep-baru"
+      ? "Cari judul resep, bahan surplus, atau kontributor..."
+      : activeRoute === "edukasi"
+      ? "Cari judul, topik, atau penulis edukasi..."
+      : activeRoute === "peta"
+      ? "Cari provinsi, kota, atau olahan khas..."
+      : activeRoute === "bahan"
+      ? "Cari komoditas, SKU, atau kategori..."
+      : "Cari bahan, resep, pengguna, atau laporan...";
 
   const [rescuePopoverOpen, setRescuePopoverOpen] = useState(false);
   const [rescueAnchor, setRescueAnchor] = useState<DOMRect | null>(null);
@@ -93,9 +105,7 @@ export function Topbar({
           >
             <span className="flex items-center gap-2 min-w-0">
               <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                Cari bahan, resep, pengguna, atau laporan...
-              </span>
+              <span className="truncate">{searchPlaceholder}</span>
             </span>
             <kbd className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-bg-inner px-2 py-0.5 text-[10px] font-semibold leading-none text-muted border border-[var(--border)]">
               Ctrl K

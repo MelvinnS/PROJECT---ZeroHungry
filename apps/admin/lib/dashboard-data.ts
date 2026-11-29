@@ -9,7 +9,7 @@ export type SidebarMenuId =
   | "laporan"
   | "pengaturan";
 
-export type AdminRoute = SidebarMenuId | "login";
+export type AdminRoute = SidebarMenuId | "resep-baru" | "login";
 
 export interface SidebarMenuItem {
   id: SidebarMenuId;

@@ -103,8 +103,10 @@ function SidebarContent({
   const { ripples, isBlurring, removeRipple, onPointerDown, onKeyDown } =
     useGlassRipple({ tone: "light" });
 
+  const normalizedActiveMenu =
+    activeMenu === "resep-baru" ? "resep" : activeMenu;
   const activeIndex = SIDEBAR_MENU_ITEMS.findIndex(
-    (item) => item.id === activeMenu
+    (item) => item.id === normalizedActiveMenu
   );
 
   return (
@@ -154,7 +156,7 @@ function SidebarContent({
             <SidebarNavItem
               key={item.id}
               item={item}
-              isActive={activeMenu === item.id}
+              isActive={normalizedActiveMenu === item.id}
               onSelect={onSelectMenu}
             />
           ))}

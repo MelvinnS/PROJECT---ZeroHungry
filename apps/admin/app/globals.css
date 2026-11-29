@@ -764,3 +764,38 @@ body[data-modal-open="true"] .admin-blur-target {
     filter: none;
   }
 }
+
+
+/* ==========================================================
+   Anti-clipping & MapLibre glass overrides
+   ========================================================== */
+.no-clip-pill {
+  white-space: nowrap;
+  min-width: max-content;
+}
+
+.maplibregl-popup-content {
+  background: var(--glass-modal-solid) !important;
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--glass-shadow) !important;
+  padding: 0 !important;
+  color: var(--text) !important;
+  font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: var(--glass-modal-solid) !important;
+}
+
+.maplibregl-ctrl-attrib {
+  background: var(--glass-surface) !important;
+  backdrop-filter: blur(8px);
+  border-radius: 9999px !important;
+  padding: 2px 8px !important;
+  font-size: 10px !important;
+  color: var(--muted) !important;
+  margin: 0 8px 8px 0 !important;
+}
