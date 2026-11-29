@@ -7,6 +7,7 @@ import {
   BookOpen,
   Database,
   LayoutDashboard,
+  Leaf,
   MapPin,
   Settings,
   Users,
@@ -26,7 +27,11 @@ import { GlassPopover } from "@/components/ui/GlassPopover";
 
 const MENU_ICONS: Record<
   SidebarMenuId,
-  React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>
+  React.ComponentType<{
+    className?: string;
+    strokeWidth?: number;
+    "aria-hidden"?: boolean;
+  }>
 > = {
   dashboard: LayoutDashboard,
   pengguna: Users,
@@ -59,19 +64,20 @@ function SidebarNavItem({ item, isActive, onSelect }: SidebarNavItemProps) {
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
       aria-current={isActive ? "page" : undefined}
-      className={`glass-interactive ${
+      className={`admin-nav-item glass-interactive ${
         isBlurring ? "glass-interactive--blurring" : ""
-      } w-full h-[38px] flex items-center gap-[10px] px-3 rounded-[10px] text-left text-[14px] leading-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] transition-colors duration-150 ${
+      } relative z-10 w-full h-[36px] flex items-center gap-2.5 px-2.5 rounded-[10px] text-left text-[13px] leading-none cursor-pointer transition-colors duration-150 ${
         isActive
-          ? "bg-[#DDF7E3] text-[#14532D] font-semibold"
-          : "text-[#5F6368] dark:text-[#9EB3A6] font-medium hover:bg-[#F3F7F4] dark:hover:bg-white/5 hover:text-[#14532D] dark:hover:text-[#9BF5A8]"
+          ? "text-[#14532D] font-semibold"
+          : "text-[var(--text-2)] font-medium hover:bg-[var(--mint-50)] hover:text-[#14532D]"
       }`}
     >
       <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
-      <span className="glass-interactive-content relative z-10 flex items-center gap-[10px] w-full">
+      <span className="glass-interactive-content relative z-10 flex items-center gap-2.5 w-full">
         <Icon
-          className={`h-[18px] w-[18px] shrink-0 ${
-            isActive ? "text-[#14532D]" : "text-[#5F6368] dark:text-[#9EB3A6]"
+          strokeWidth={1.75}
+          className={`admin-nav-icon h-4 w-4 shrink-0 ${
+            isActive ? "text-[#14532D]" : "text-[var(--text-2)]"
           }`}
           aria-hidden={true}
         />
@@ -97,31 +103,53 @@ function SidebarContent({
   const { ripples, isBlurring, removeRipple, onPointerDown, onKeyDown } =
     useGlassRipple({ tone: "light" });
 
+  const activeIndex = SIDEBAR_MENU_ITEMS.findIndex(
+    (item) => item.id === activeMenu
+  );
+
   return (
     <div className="theme-transition flex h-full flex-col justify-between bg-bg-inner p-3">
-      <div>
-        <div className="flex h-[56px] items-center justify-between px-2">
-          <div>
-            <div className="text-[18px] font-bold leading-tight tracking-[-0.02em] text-[#1E6B43] dark:text-[#9BF5A8] whitespace-nowrap">
-              Food Rescue
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex h-[56px] shrink-0 items-center justify-between px-1.5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DDF7E3] text-[#14532D]">
+              <Leaf className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            </span>
+            <div className="leading-tight">
+              <div className="text-[14px] font-bold text-[#14532D] dark:text-[#9BF5A8] whitespace-nowrap">
+                Food Rescue
+              </div>
+              <p className="text-[10px] font-medium leading-none text-muted">
+                Admin Panel
+              </p>
             </div>
-            <p className="mt-0.5 text-[12px] font-medium leading-none text-[#5F6368] dark:text-[#9EB3A6]">
-              Admin Panel
-            </p>
           </div>
           {onCloseMobile ? (
             <GlassButton
               variant="icon"
               onClick={onCloseMobile}
               aria-label="Tutup menu navigasi"
-              className="h-11 w-11 lg:hidden"
+              className="h-10 w-10 lg:hidden"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </GlassButton>
           ) : null}
         </div>
 
-        <nav aria-label="Navigasi utama admin" className="mt-2 space-y-0.5">
+        <nav
+          aria-label="Navigasi utama admin"
+          className="relative mt-2 flex-1 overflow-y-auto space-y-[2px] admin-thin-scroll"
+        >
+          {activeIndex >= 0 ? (
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translateY(${activeIndex * 38}px)`,
+              }}
+              className="admin-nav-indicator pointer-events-none absolute top-0 left-0 right-0 h-[36px] rounded-[10px] bg-[var(--mint-100)]"
+            />
+          ) : null}
+
           {SIDEBAR_MENU_ITEMS.map((item) => (
             <SidebarNavItem
               key={item.id}
@@ -133,7 +161,7 @@ function SidebarContent({
         </nav>
       </div>
 
-      <div className="border-t border-[var(--border)] pt-3">
+      <div className="sticky bottom-0 shrink-0 border-t border-[var(--border)] bg-bg-inner pt-3">
         <button
           type="button"
           onClick={(e) => {
@@ -145,13 +173,13 @@ function SidebarContent({
           aria-expanded={sdgOpen}
           className={`glass-interactive ${
             isBlurring ? "glass-interactive--blurring" : ""
-          } flex w-full h-[34px] items-center justify-between gap-2 rounded-full bg-[#F1F8F3] dark:bg-bg-card px-3 text-[12px] cursor-pointer hover:bg-[#E6F4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43]`}
+          } flex w-full h-[32px] items-center justify-between gap-2 rounded-full bg-[var(--mint-50)] px-3 text-[11px] cursor-pointer hover:bg-[var(--mint-100)]`}
         >
           <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
           <span className="glass-interactive-content relative z-10 flex w-full items-center justify-between gap-1.5">
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#111111] dark:text-ink whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 font-medium text-ink whitespace-nowrap">
               <span
-                className="h-2 w-2 shrink-0 rounded-full bg-[#1E6B43]"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1E6B43]"
                 aria-hidden="true"
               />
               SDG 12.3 Aktif

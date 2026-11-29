@@ -207,7 +207,7 @@ export function IngredientFormModal({
       <GlassModal
         isOpen={isOpen}
         onClose={handleRequestClose}
-        maxWidthClass="max-w-[520px]"
+        maxWidthClass="max-w-[500px]"
         showTitleDot
         title={
           isEditMode ? "Edit Bahan Pangan" : "+ Tambah Bahan Pangan Baru"
@@ -219,7 +219,7 @@ export function IngredientFormModal({
               variant="outline"
               onClick={handleRequestClose}
               disabled={isSubmitting}
-              className="h-[44px] sm:h-[38px] w-full sm:w-auto px-5 text-[13px]"
+              className="h-[40px] sm:h-[36px] w-full sm:w-auto px-4 text-[13px]"
             >
               Batal
             </GlassButton>
@@ -228,7 +228,7 @@ export function IngredientFormModal({
               form="ingredient-form"
               variant="primary"
               disabled={isSubmitting}
-              className="h-[44px] sm:h-[38px] w-full sm:w-auto px-5 text-[13px]"
+              className="h-[40px] sm:h-[36px] w-full sm:w-auto px-4 text-[13px]"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -321,7 +321,7 @@ export function IngredientFormModal({
             >
               <label
                 htmlFor="ing-name"
-                className="block text-[13px] font-medium text-ink mb-1"
+                className="block text-[12px] font-medium text-ink mb-1"
               >
                 Nama Bahan Pangan
               </label>
@@ -342,7 +342,7 @@ export function IngredientFormModal({
                 }
                 placeholder="Contoh: Pisang Cavendish"
                 aria-invalid={Boolean(errors.name)}
-                className={`h-[39px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                className={`h-[36px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                   errors.name
                     ? "ring-2 ring-[#D92D20]"
                     : "focus:ring-[#1E6B43]"
@@ -358,7 +358,7 @@ export function IngredientFormModal({
             <div>
               <label
                 htmlFor="ing-category"
-                className="block text-[13px] font-medium text-ink mb-1"
+                className="block text-[12px] font-medium text-ink mb-1"
               >
                 Kategori Komoditas
               </label>
@@ -371,7 +371,7 @@ export function IngredientFormModal({
                     category: e.target.value as IngredientFormValues["category"],
                   }))
                 }
-                className="h-[39px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
+                className="h-[36px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
               >
                 {INGREDIENT_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -390,7 +390,7 @@ export function IngredientFormModal({
             >
               <label
                 htmlFor="ing-shelf-life"
-                className="block text-[13px] font-medium text-ink mb-1"
+                className="block text-[12px] font-medium text-ink mb-1"
               >
                 Umur Simpan Higienis (SOP)
               </label>
@@ -406,7 +406,7 @@ export function IngredientFormModal({
                 }}
                 placeholder="Contoh: 4 Hari"
                 aria-invalid={Boolean(errors.shelfLife)}
-                className={`h-[39px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                className={`h-[36px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                   errors.shelfLife
                     ? "ring-2 ring-[#D92D20]"
                     : "focus:ring-[#1E6B43]"
@@ -420,7 +420,7 @@ export function IngredientFormModal({
             </div>
 
             <div>
-              <span className="block text-[13px] font-medium text-ink mb-1">
+              <span className="block text-[12px] font-medium text-ink mb-1">
                 Rekomendasi Kondisi Suhu
               </span>
               <div
@@ -439,7 +439,7 @@ export function IngredientFormModal({
                       onClick={() =>
                         setValues((v) => ({ ...v, temperature: id }))
                       }
-                      className={`glass-interactive flex h-[52px] flex-col items-center justify-center gap-1 rounded-[10px] px-1.5 text-[11px] font-semibold cursor-pointer transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] ${
+                      className={`glass-interactive flex h-[48px] flex-col items-center justify-center gap-1 rounded-[10px] px-1.5 text-[11px] font-semibold cursor-pointer transition-all duration-150 ${
                         active
                           ? "border-2 border-[#1E6B43] bg-[#E6F4EA] text-[#1E6B43]"
                           : "border border-transparent bg-bg-input text-muted hover:text-ink"
@@ -467,7 +467,7 @@ export function IngredientFormModal({
             >
               <label
                 htmlFor="ing-portion"
-                className="block text-[13px] font-medium text-ink mb-1"
+                className="block text-[12px] font-medium text-ink mb-1"
               >
                 Faktor Konversi Porsi
               </label>
@@ -486,7 +486,7 @@ export function IngredientFormModal({
                   }}
                   placeholder="Contoh: 3.5"
                   aria-invalid={Boolean(errors.portionFactor)}
-                  className={`h-[39px] w-full rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                  className={`h-[36px] w-full rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                     errors.portionFactor
                       ? "ring-2 ring-[#D92D20]"
                       : "focus:ring-[#1E6B43]"
@@ -510,7 +510,7 @@ export function IngredientFormModal({
             >
               <label
                 htmlFor="ing-carbon"
-                className="block text-[13px] font-medium text-ink mb-1"
+                className="block text-[12px] font-medium text-ink mb-1"
               >
                 Faktor Jejak Karbon (CO2e)
               </label>
@@ -529,7 +529,7 @@ export function IngredientFormModal({
                   }}
                   placeholder="Contoh: 0.86"
                   aria-invalid={Boolean(errors.carbonFactor)}
-                  className={`h-[39px] w-full rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                  className={`h-[36px] w-full rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                     errors.carbonFactor
                       ? "ring-2 ring-[#D92D20]"
                       : "focus:ring-[#1E6B43]"
@@ -553,7 +553,7 @@ export function IngredientFormModal({
             <div className="flex items-center justify-between mb-1">
               <label
                 htmlFor="ing-notes"
-                className="block text-[13px] font-medium text-ink"
+                className="block text-[12px] font-medium text-ink"
               >
                 Catatan SOP Penanganan &amp; Uji Kelayakan Sensorik
               </label>

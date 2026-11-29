@@ -66,7 +66,7 @@ export function GlassPopover({
   return createPortal(
     <>
       {/* Mobile bottom sheet backdrop */}
-      <div className="fixed inset-0 z-[60] flex items-end md:hidden">
+      <div className="admin-root fixed inset-0 z-[60] flex items-end md:hidden">
         <GlassOverlay onClick={onClose} />
         <div
           ref={popoverRef}
@@ -96,7 +96,7 @@ export function GlassPopover({
           left,
           transformOrigin: align === "right" ? "top right" : "top left",
         }}
-        className={`glass-surface-lg animate-popover-in fixed z-[60] hidden md:block ${widthClass} rounded-[20px] p-4`}
+        className={`admin-root glass-surface-lg animate-popover-in fixed z-[60] hidden md:block ${widthClass} rounded-[18px] p-3.5`}
       >
         {title ? (
           <h3 className="mb-2.5 text-sm font-semibold text-ink">{title}</h3>

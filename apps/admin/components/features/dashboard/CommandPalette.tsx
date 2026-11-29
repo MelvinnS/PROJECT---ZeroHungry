@@ -137,7 +137,7 @@ export function CommandPalette({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center md:pt-20 md:p-4"
+      className="admin-root fixed inset-0 z-[100] flex items-start justify-center md:pt-20 md:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Pencarian cepat Command Palette"

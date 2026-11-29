@@ -27,7 +27,7 @@ export function GlassModal({
   description,
   children,
   footer,
-  maxWidthClass = "max-w-[520px]",
+  maxWidthClass = "max-w-[500px]",
   zIndexClass = "z-[80]",
   showTitleDot = false,
   mobileAsSheet = true,
@@ -156,8 +156,8 @@ export function GlassModal({
         ref={panelRef}
         className={`glass-modal-surface ${panelAnimClass} relative z-10 flex w-full flex-col overflow-hidden ${maxWidthClass} ${
           mobileAsSheet
-            ? "max-h-[90dvh] md:max-h-[min(620px,calc(100dvh-48px))] rounded-t-[24px] md:rounded-[20px] pb-[env(safe-area-inset-bottom)]"
-            : "max-h-[min(620px,calc(100dvh-48px))] rounded-[20px]"
+            ? "max-h-[90dvh] md:max-h-[min(600px,calc(100dvh-48px))] rounded-t-[24px] md:rounded-[18px] pb-[env(safe-area-inset-bottom)]"
+            : "max-h-[min(600px,calc(100dvh-48px))] rounded-[18px]"
         }`}
       >
         {mobileAsSheet ? (

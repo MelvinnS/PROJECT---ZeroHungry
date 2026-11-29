@@ -54,17 +54,17 @@ export function ActivityFeed() {
     <>
       <section
         aria-labelledby="activity-panel-title"
-        className="theme-transition rounded-[20px] bg-[var(--bg-card)] p-[18px] sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col"
+        className="theme-transition rounded-[18px] bg-[var(--bg-card)] border border-[var(--border)] p-4 sm:p-[18px] shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-col"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2
               id="activity-panel-title"
-              className="text-[16px] font-semibold leading-tight text-ink"
+              className="text-[15px] font-semibold leading-tight text-ink"
             >
               Aktivitas Terbaru
             </h2>
-            <p className="mt-0.5 text-[13px] text-muted">
+            <p className="mt-0.5 text-[12px] text-muted">
               Pembaruan komunitas waktu nyata
             </p>
           </div>
@@ -73,13 +73,13 @@ export function ActivityFeed() {
             variant="icon"
             onClick={() => setHistoryOpen(true)}
             aria-label="Lihat semua riwayat aktivitas"
-            className="h-11 w-11 md:h-[34px] md:w-[34px] shrink-0"
+            className="h-10 w-10 md:h-8 md:w-8 shrink-0"
           >
             <History className="h-4 w-4 text-ink" aria-hidden="true" />
           </GlassButton>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2.5">
+        <div className="mt-3.5 flex flex-col gap-2">
           {activities.map((item, idx) => (
             <ActivityItem
               key={item.id}

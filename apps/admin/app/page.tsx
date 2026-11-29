@@ -34,14 +34,18 @@ export default function AdminHomePage() {
   return (
     <AdminLayout>
       {activeRoute === "dashboard" ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-[14px]">
           <HeroSection
             onDownloadRecap={() => setExportOpen(true)}
             onAddBatch={openAddIngredient}
           />
 
-          <section aria-label="Ringkasan statistik utama">
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4">
+          <section
+            aria-label="Ringkasan statistik utama"
+            className="admin-enter"
+            style={{ "--enter-index": 1 } as React.CSSProperties}
+          >
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-[14px]">
               {stats.map((stat) => (
                 <StatCard
                   key={stat.id}
@@ -54,7 +58,10 @@ export default function AdminHomePage() {
 
           <ImpactBanner onViewReport={() => navigate("laporan")} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] gap-4 items-start">
+          <div
+            className="admin-enter grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)] gap-[14px] items-start"
+            style={{ "--enter-index": 3 } as React.CSSProperties}
+          >
             <UserGrowthChart />
             <ActivityFeed />
           </div>
