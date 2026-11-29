@@ -36,15 +36,15 @@ const CONTOH_OLAHAN: OlahanItem[] = [
 
 export const ContohOlahan: React.FC = () => {
   return (
-    <section className="py-12 md:py-20 border-b border-black/[0.06]">
+    <section className="py-12 md:py-[72px] border-b border-black/[0.06]">
       {/* Header Baris Judul & Link */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 md:mb-8 text-left">
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-8 md:mb-10 text-left">
+        <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-[-0.02em] lg:tracking-[-0.95px] text-ink">
           Contoh Olahan
         </h2>
         <Link
           href="/katalog"
-          className="inline-flex items-center text-sm sm:text-base font-semibold text-primary hover:text-[#15542d] transition-colors group min-h-[44px] py-1"
+          className="inline-flex items-center text-[15px] sm:text-[16px] font-semibold text-primary hover:text-[#15542d] transition-colors group min-h-[44px] py-1"
         >
           <span>Lihat semua olahan</span>
           <span className="ml-1.5 transition-transform duration-200 group-hover:translate-x-1">
@@ -54,29 +54,29 @@ export const ContohOlahan: React.FC = () => {
       </div>
 
       {/* Grid 3 Kartu Olahan */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
         {CONTOH_OLAHAN.map((item) => (
           <Link
             key={item.slug}
             href={`/katalog/${item.slug}`}
-            className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[24px]"
+            className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[24px] transition-transform duration-200 motion-safe:hover:-translate-y-1"
           >
-            {/* Foto Rasio 3:2 dengan Rounded 24px */}
-            <div className="relative w-full aspect-[3/2] rounded-[24px] overflow-hidden bg-surface shadow-xs border border-black/[0.04]">
+            {/* Foto Tinggi 256px dengan Rounded 24px */}
+            <div className="relative w-full h-[220px] sm:h-[240px] lg:h-[256px] rounded-[24px] overflow-hidden bg-surface">
               <Image
                 src={item.gambar}
                 alt={item.alt}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 376px"
+                className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
               />
             </div>
 
             {/* Nama & Durasi */}
-            <h3 className="font-bold text-base sm:text-lg text-ink mt-3.5 mb-1 group-hover:text-primary transition-colors">
+            <h3 className="font-bold text-[20px] text-ink mt-4 mb-1 group-hover:text-primary transition-colors leading-snug">
               {item.nama}
             </h3>
-            <p className="text-muted text-sm font-medium">
+            <p className="text-muted text-[15px] font-medium">
               Durasi: {item.durasi}
             </p>
           </Link>
