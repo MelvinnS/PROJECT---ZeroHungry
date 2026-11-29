@@ -80,8 +80,6 @@ export function UserGrowthChart({
   useEffect(() => {
     const target = USER_GROWTH_SERIES[period].points;
     const startPts = points;
-    setCustomProjections({});
-    setDomain({ start: 0, end: target.length - 1 });
 
     const reduced =
       typeof window !== "undefined" &&
@@ -321,6 +319,11 @@ export function UserGrowthChart({
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => {
                   setPeriod(item);
+                  setCustomProjections({});
+                  setDomain({
+                    start: 0,
+                    end: USER_GROWTH_SERIES[item].points.length - 1,
+                  });
                   setHoveredIndex(null);
                 }}
                 onPointerDown={onPointerDown}

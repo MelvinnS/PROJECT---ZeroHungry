@@ -60,8 +60,12 @@ export function IngredientsPage({
   onOpenAddModal,
   onOpenEditModal,
 }: IngredientsPageProps) {
-  const { ingredients, totalIngredientsCount, deleteIngredient } =
-    useAdminStore();
+  const {
+    ingredients,
+    totalIngredientsCount,
+    deleteIngredient,
+    bulkDeleteIngredients,
+  } = useAdminStore();
   const { showToast } = useToast();
 
   const [search, setSearch] = useState("");
@@ -70,6 +74,8 @@ export function IngredientsPage({
     "all"
   );
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<IngredientItem | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
 
@@ -238,11 +244,53 @@ export function IngredientsPage({
           </select>
         </div>
 
+        {/* Bulk Action Bar */}
+        {selectedIds.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[var(--mint-100)] px-3.5 py-2 text-[12px]">
+            <span className="font-semibold text-[#14532D]">
+              {selectedIds.length} komoditas dipilih
+            </span>
+            <div className="flex items-center gap-2">
+              <GlassButton
+                variant="outline"
+                onClick={() => setSelectedIds([])}
+                className="h-[30px] px-3 text-[11px]"
+              >
+                Batal Pilih
+              </GlassButton>
+              <GlassButton
+                variant="danger"
+                onClick={() => setBulkDeleteOpen(true)}
+                className="h-[30px] px-3 text-[11px]"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Hapus Terpilih
+              </GlassButton>
+            </div>
+          </div>
+        ) : null}
+
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto rounded-[20px] bg-bg-inner border border-border-subtle">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-border-subtle text-[11px] font-bold uppercase tracking-wider text-muted">
+                <th className="py-3.5 pl-4 pr-2 w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Pilih semua komoditas"
+                    checked={
+                      filtered.length > 0 &&
+                      selectedIds.length === filtered.length
+                    }
+                    onChange={(e) =>
+                      setSelectedIds(
+                        e.target.checked ? filtered.map((i) => i.id) : []
+                      )
+                    }
+                    className="h-4 w-4 accent-[#1E6B43] cursor-pointer"
+                  />
+                </th>
                 <th className="py-3.5 px-4">Komoditas</th>
                 <th className="py-3.5 px-4">Kategori</th>
                 <th className="py-3.5 px-4">Umur Simpan</th>
@@ -256,7 +304,7 @@ export function IngredientsPage({
               {filtered.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="py-10 text-center text-sm text-muted"
                   >
                     Tidak ada komoditas yang cocok dengan filter.
@@ -273,6 +321,21 @@ export function IngredientsPage({
                         item.isNew ? "animate-row-highlight" : ""
                       } hover:bg-bg-card/60 transition-colors`}
                     >
+                      <td className="py-3.5 pl-4 pr-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Pilih ${item.name}`}
+                          checked={selectedIds.includes(item.id)}
+                          onChange={(e) =>
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? [...prev, item.id]
+                                : prev.filter((id) => id !== item.id)
+                            )
+                          }
+                          className="h-4 w-4 accent-[#1E6B43] cursor-pointer"
+                        />
+                      </td>
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -287,6 +350,21 @@ export function IngredientsPage({
                           </div>
                         </div>
                       </td>
+                      <td className="py-3.5 pl-4 pr-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Pilih ${item.name}`}
+                          checked={selectedIds.includes(item.id)}
+                          onChange={(e) =>
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? [...prev, item.id]
+                                : prev.filter((id) => id !== item.id)
+                            )
+                          }
+                          className="h-4 w-4 accent-[#1E6B43] cursor-pointer"
+                        />
+                      </td>
                       <td className="py-3.5 px-4">
                         <span className="inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-[#1E6B43] dark:text-[#9BF5A8] whitespace-nowrap">
                           {item.category}
@@ -294,6 +372,21 @@ export function IngredientsPage({
                       </td>
                       <td className="py-3.5 px-4 font-medium text-ink whitespace-nowrap">
                         {item.shelfLife}
+                      </td>
+                      <td className="py-3.5 pl-4 pr-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Pilih ${item.name}`}
+                          checked={selectedIds.includes(item.id)}
+                          onChange={(e) =>
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? [...prev, item.id]
+                                : prev.filter((id) => id !== item.id)
+                            )
+                          }
+                          className="h-4 w-4 accent-[#1E6B43] cursor-pointer"
+                        />
                       </td>
                       <td className="py-3.5 px-4">
                         <span
@@ -305,6 +398,21 @@ export function IngredientsPage({
                       </td>
                       <td className="py-3.5 px-4 font-medium text-ink tabular-nums">
                         {item.portionFactor} porsi
+                      </td>
+                      <td className="py-3.5 pl-4 pr-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Pilih ${item.name}`}
+                          checked={selectedIds.includes(item.id)}
+                          onChange={(e) =>
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? [...prev, item.id]
+                                : prev.filter((id) => id !== item.id)
+                            )
+                          }
+                          className="h-4 w-4 accent-[#1E6B43] cursor-pointer"
+                        />
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center gap-1 font-medium text-[#1E6B43] dark:text-[#9BF5A8] tabular-nums">
@@ -455,6 +563,20 @@ export function IngredientsPage({
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={bulkDeleteOpen}
+        onCancel={() => setBulkDeleteOpen(false)}
+        onConfirm={() => {
+          bulkDeleteIngredients(selectedIds);
+          setSelectedIds([]);
+          setBulkDeleteOpen(false);
+        }}
+        title={`Hapus ${selectedIds.length} Komoditas Terpilih?`}
+        description="Komoditas yang dipilih akan dihapus dari daftar aktif. Anda dapat membatalkannya lewat notifikasi."
+        confirmLabel="Hapus Semua"
+        variant="danger"
+      />
 
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}

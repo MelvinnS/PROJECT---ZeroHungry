@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   BadgeCheck,
   Bell,
@@ -60,14 +60,14 @@ export function Topbar({
       : "Cari bahan, resep, pengguna, atau laporan...";
 
   const [rescuePopoverOpen, setRescuePopoverOpen] = useState(false);
-  const rescueBtnRef = useRef<HTMLButtonElement>(null);
+  const [rescueAnchor, setRescueAnchor] = useState<DOMRect | null>(null);
 
   const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
   const [notifTab, setNotifTab] = useState<"all" | "unread">("all");
-  const notifBtnRef = useRef<HTMLButtonElement>(null);
+  const [notifAnchor, setNotifAnchor] = useState<DOMRect | null>(null);
 
   const [profilePopoverOpen, setProfilePopoverOpen] = useState(false);
-  const profileBtnRef = useRef<HTMLButtonElement>(null);
+  const [profileAnchor, setProfileAnchor] = useState<DOMRect | null>(null);
 
   const {
     ripples: profileRipples,
@@ -137,9 +137,11 @@ export function Topbar({
 
           {/* Chip Penyelamatan */}
           <button
-            ref={rescueBtnRef}
             type="button"
-            onClick={() => setRescuePopoverOpen((v) => !v)}
+            onClick={(e) => {
+              setRescueAnchor(e.currentTarget.getBoundingClientRect());
+              setRescuePopoverOpen((v) => !v);
+            }}
             onPointerDown={onChipPointerDown}
             onKeyDown={onChipKeyDown}
             aria-expanded={rescuePopoverOpen}
@@ -212,9 +214,11 @@ export function Topbar({
 
           {/* Notification Button */}
           <GlassButton
-            ref={notifBtnRef}
             variant="icon"
-            onClick={() => setNotifPopoverOpen((v) => !v)}
+            onClick={(e) => {
+              setNotifAnchor(e.currentTarget.getBoundingClientRect());
+              setNotifPopoverOpen((v) => !v);
+            }}
             aria-expanded={notifPopoverOpen}
             aria-label={`Notifikasi (${unreadNotificationsCount} belum dibaca)`}
             className="h-10 w-10 md:h-8 md:w-8 relative"
@@ -235,9 +239,11 @@ export function Topbar({
 
           {/* Profile Pill */}
           <button
-            ref={profileBtnRef}
             type="button"
-            onClick={() => setProfilePopoverOpen((v) => !v)}
+            onClick={(e) => {
+              setProfileAnchor(e.currentTarget.getBoundingClientRect());
+              setProfilePopoverOpen((v) => !v);
+            }}
             onPointerDown={onProfilePointerDown}
             onKeyDown={onProfileKeyDown}
             aria-haspopup="menu"
@@ -285,7 +291,7 @@ export function Topbar({
       <GlassPopover
         isOpen={rescuePopoverOpen}
         onClose={() => setRescuePopoverOpen(false)}
-        anchorEl={rescueBtnRef.current}
+        anchorRect={rescueAnchor}
         align="right"
         title="Ringkasan Penyelamatan Hari Ini"
       >
@@ -321,7 +327,7 @@ export function Topbar({
       <GlassPopover
         isOpen={notifPopoverOpen}
         onClose={() => setNotifPopoverOpen(false)}
-        anchorEl={notifBtnRef.current}
+        anchorRect={notifAnchor}
         align="right"
         widthClass="w-[320px]"
         title="Pusat Notifikasi"
@@ -400,7 +406,7 @@ export function Topbar({
       <GlassPopover
         isOpen={profilePopoverOpen}
         onClose={() => setProfilePopoverOpen(false)}
-        anchorEl={profileBtnRef.current}
+        anchorRect={profileAnchor}
         align="right"
         widthClass="w-[280px]"
         roleType="menu"
