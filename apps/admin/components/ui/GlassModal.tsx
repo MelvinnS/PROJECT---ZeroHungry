@@ -34,13 +34,24 @@ export function GlassModal({
 }: GlassModalProps) {
   const [mounted, setMounted] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [canScrollTop, setCanScrollTop] = useState(false);
+  const [canScrollBottom, setCanScrollBottom] = useState(false);
+
   const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const dragStartYRef = useRef<number | null>(null);
   const titleId = useId();
   const descId = useId();
 
   useBodyScrollLock(isOpen || mounted);
+
+  const updateScrollFades = useCallback(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    setCanScrollTop(el.scrollTop > 4);
+    setCanScrollBottom(el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -63,6 +74,16 @@ export function GlassModal({
       };
     }
   }, [isOpen, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const raf = window.requestAnimationFrame(updateScrollFades);
+    window.addEventListener("resize", updateScrollFades);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updateScrollFades);
+    };
+  }, [mounted, children, updateScrollFades]);
 
   const requestClose = useCallback(() => {
     onClose();
@@ -154,17 +175,17 @@ export function GlassModal({
 
       <div
         ref={panelRef}
-        className={`glass-modal-surface ${panelAnimClass} relative z-10 flex w-full flex-col overflow-hidden ${maxWidthClass} ${
+        className={`relative z-10 flex w-full flex-col overflow-hidden bg-bg-inner border border-[var(--border)] shadow-[var(--glass-shadow)] ${panelAnimClass} ${maxWidthClass} ${
           mobileAsSheet
-            ? "max-h-[90dvh] md:max-h-[min(600px,calc(100dvh-48px))] rounded-t-[24px] md:rounded-[18px] pb-[env(safe-area-inset-bottom)]"
-            : "max-h-[min(600px,calc(100dvh-48px))] rounded-[18px]"
+            ? "max-h-[90dvh] md:max-h-[min(600px,calc(100dvh-48px))] rounded-t-[24px] md:rounded-[20px] pb-[env(safe-area-inset-bottom)]"
+            : "max-h-[min(600px,calc(100dvh-48px))] rounded-[20px]"
         }`}
       >
         {mobileAsSheet ? (
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="flex justify-center pt-2.5 pb-1 md:hidden cursor-grab"
+            className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden cursor-grab"
             aria-hidden="true"
           >
             <span className="h-1.5 w-10 rounded-full bg-muted/30" />
@@ -172,8 +193,8 @@ export function GlassModal({
         ) : null}
 
         {/* Sticky Modal Header */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border)] px-5 pt-4 pb-3.5 sm:px-6 sm:pt-5 sm:pb-4">
-          <div className="min-w-0">
+        <div className="flex shrink-0 items-start justify-between gap-2 border-b border-[var(--border)] bg-bg-inner px-6 pt-5 pb-4">
+          <div className="min-w-0 pr-2">
             <h2
               id={titleId}
               className="flex items-center gap-2 text-[17px] font-semibold leading-snug text-ink"
@@ -184,7 +205,7 @@ export function GlassModal({
                   aria-hidden="true"
                 />
               ) : null}
-              <span>{title}</span>
+              <span className="truncate">{title}</span>
             </h2>
             {description ? (
               <p
@@ -200,24 +221,40 @@ export function GlassModal({
             variant="icon"
             onClick={requestClose}
             aria-label="Tutup dialog"
-            className="h-11 w-11 md:h-9 md:w-9 shrink-0"
+            className="h-8 w-8 shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </GlassButton>
         </div>
 
-        {/* Scrollable Modal Body with thin 6px scrollbar */}
-        <div className="admin-thin-scroll flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
-          {children}
-        </div>
-
-        {/* Sticky Footer with subtle top fade */}
-        {footer ? (
-          <div className="relative shrink-0 border-t border-[var(--border)] bg-bg-inner/95 px-5 py-3.5 sm:px-6">
+        {/* Scrollable Body with dynamic top/bottom 16px fade */}
+        <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+          {canScrollTop ? (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-4 inset-x-0 h-4 bg-gradient-to-t from-bg-inner/90 to-transparent"
+              className="pointer-events-none absolute top-0 inset-x-0 z-10 h-4 bg-gradient-to-b from-bg-inner to-transparent"
             />
+          ) : null}
+
+          <div
+            ref={bodyRef}
+            onScroll={updateScrollFades}
+            className="admin-thin-scroll flex-1 min-h-0 overflow-y-auto px-6 py-5"
+          >
+            {children}
+          </div>
+
+          {canScrollBottom ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 inset-x-0 z-10 h-4 bg-gradient-to-t from-bg-inner to-transparent"
+            />
+          ) : null}
+        </div>
+
+        {/* Sticky Solid Footer */}
+        {footer ? (
+          <div className="shrink-0 border-t border-[var(--border)] bg-bg-inner px-6 py-3.5">
             {footer}
           </div>
         ) : null}

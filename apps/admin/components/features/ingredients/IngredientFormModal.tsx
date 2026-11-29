@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Check,
+  ChevronDown,
   Leaf,
   Loader2,
   Snowflake,
@@ -264,25 +265,25 @@ export function IngredientFormModal({
               setIsDragging(false);
               handleFile(e.dataTransfer.files[0]);
             }}
-            className={`rounded-[12px] bg-bg-input p-3.5 transition-all ${
+            className={`rounded-[12px] bg-bg-input border p-3 transition-all ${
               isDragging
-                ? "ring-2 ring-[#1E6B43] bg-[#E6F4EA]/50"
-                : "border border-transparent"
+                ? "ring-2 ring-[#1E6B43] border-[#1E6B43] bg-[#E6F4EA]/50"
+                : "border-[var(--border)]"
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={values.photoUrl}
                   alt="Preview foto komoditas"
                   className="h-14 w-14 shrink-0 rounded-xl object-cover bg-bg-inner border border-[var(--border)]"
                 />
-                <div>
+                <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-ink">
                     Foto Komoditas Standar
                   </p>
-                  <p className="mt-0.5 text-[12px] text-muted leading-snug">
+                  <p className="mt-0.5 text-[11px] text-muted leading-snug line-clamp-2">
                     Format JPG/PNG maks. 2MB. Resolusi minimal 400&times;400 px.
                   </p>
                 </div>
@@ -299,7 +300,7 @@ export function IngredientFormModal({
               <GlassButton
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
-                className="h-[36px] shrink-0 px-3.5 text-[12px] text-[#1E6B43]"
+                className="h-[34px] shrink-0 px-3 text-[12px] text-[#1E6B43] whitespace-nowrap"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Ganti Foto</span>
@@ -355,30 +356,36 @@ export function IngredientFormModal({
               ) : null}
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="ing-category"
                 className="block text-[12px] font-medium text-ink mb-1"
               >
                 Kategori Komoditas
               </label>
-              <select
-                id="ing-category"
-                value={values.category}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    category: e.target.value as IngredientFormValues["category"],
-                  }))
-                }
-                className="h-[36px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
-              >
-                {INGREDIENT_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="ing-category"
+                  value={values.category}
+                  onChange={(e) =>
+                    setValues((v) => ({
+                      ...v,
+                      category: e.target.value as IngredientFormValues["category"],
+                    }))
+                  }
+                  className="h-[36px] w-full min-w-0 appearance-none rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
+                >
+                  {INGREDIENT_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           </div>
 
@@ -419,7 +426,7 @@ export function IngredientFormModal({
               ) : null}
             </div>
 
-            <div>
+            <div className="min-w-0">
               <span className="block text-[12px] font-medium text-ink mb-1">
                 Rekomendasi Kondisi Suhu
               </span>
@@ -439,19 +446,21 @@ export function IngredientFormModal({
                       onClick={() =>
                         setValues((v) => ({ ...v, temperature: id }))
                       }
-                      className={`glass-interactive flex h-[48px] flex-col items-center justify-center gap-1 rounded-[10px] px-1.5 text-[11px] font-semibold cursor-pointer transition-all duration-150 ${
+                      className={`glass-interactive flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[10px] px-1.5 text-[11px] font-semibold cursor-pointer transition-all duration-150 focus-visible:outline-offset-[-2px] ${
                         active
                           ? "border-2 border-[#1E6B43] bg-[#E6F4EA] text-[#1E6B43]"
-                          : "border border-transparent bg-bg-input text-muted hover:text-ink"
+                          : "border border-[var(--border)] bg-bg-input text-muted hover:text-ink"
                       }`}
                     >
                       <Icon
-                        className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                        className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
                           active ? "scale-110 text-[#1E6B43]" : ""
                         }`}
                         aria-hidden={true}
                       />
-                      <span className="text-center leading-tight">{label}</span>
+                      <span className="whitespace-nowrap leading-none">
+                        {label}
+                      </span>
                     </button>
                   );
                 })}
@@ -486,7 +495,7 @@ export function IngredientFormModal({
                   }}
                   placeholder="Contoh: 3.5"
                   aria-invalid={Boolean(errors.portionFactor)}
-                  className={`h-[36px] w-full rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                  className={`h-[36px] w-full min-w-0 rounded-[10px] bg-bg-input pl-3 pr-10 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                     errors.portionFactor
                       ? "ring-2 ring-[#D92D20]"
                       : "focus:ring-[#1E6B43]"
@@ -529,7 +538,7 @@ export function IngredientFormModal({
                   }}
                   placeholder="Contoh: 0.86"
                   aria-invalid={Boolean(errors.carbonFactor)}
-                  className={`h-[36px] w-full rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                  className={`h-[36px] w-full min-w-0 rounded-[10px] bg-bg-input pl-3 pr-10 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                     errors.carbonFactor
                       ? "ring-2 ring-[#D92D20]"
                       : "focus:ring-[#1E6B43]"
@@ -571,7 +580,7 @@ export function IngredientFormModal({
                 setValues((v) => ({ ...v, notes: e.target.value }))
               }
               placeholder="Tuliskan panduan inspeksi aroma, tekstur, warna, dan tata cara penyimpanan..."
-              className="w-full rounded-[10px] bg-bg-input p-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
+              className="min-h-[96px] max-h-[240px] w-full resize-y rounded-[10px] bg-bg-input p-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
             />
           </div>
         </form>
