@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/ui/ComingSoon";
+import { AnalyticsView } from "@/components/features/analytics/AnalyticsView";
 
 export default function AnalyticsPage() {
-  return <ComingSoon title="Laporan & Analitik Nasional" description="Visualisasi dampak nasional, tren penyelamatan pangan, valuasi ekonomi, dan ekspor laporan SDG 12.3." />;
+  return <AnalyticsView />;
 }
