@@ -7,62 +7,76 @@ import { StatCard } from "@/components/features/dashboard/StatCard";
 import { ImpactBanner } from "@/components/features/dashboard/ImpactBanner";
 import { UserGrowthChart } from "@/components/features/dashboard/UserGrowthChart";
 import { ActivityFeed } from "@/components/features/dashboard/ActivityFeed";
-import {
-  DashboardModals,
-  type ActiveModalType,
-} from "@/components/features/dashboard/DashboardModals";
-import { STAT_CARDS } from "@/lib/dashboard-data";
+import { ExportRecapModal } from "@/components/features/dashboard/ExportRecapModal";
+import { IngredientsPage } from "@/components/features/ingredients/IngredientsPage";
+import { IngredientFormModal } from "@/components/features/ingredients/IngredientFormModal";
+import { AdminSectionPlaceholder } from "@/components/features/placeholder/AdminSectionPlaceholder";
+import { useAdminStore } from "@/lib/admin-store";
+import type { IngredientItem } from "@/lib/dashboard-data";
 
-export default function AdminDashboardPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
+export default function AdminHomePage() {
+  const { activeRoute, navigate, stats } = useAdminStore();
+  const [exportOpen, setExportOpen] = useState(false);
+  const [ingredientModalOpen, setIngredientModalOpen] = useState(false);
+  const [editingIngredient, setEditingIngredient] =
+    useState<IngredientItem | null>(null);
+
+  const openAddIngredient = () => {
+    setEditingIngredient(null);
+    setIngredientModalOpen(true);
+  };
+
+  const openEditIngredient = (item: IngredientItem) => {
+    setEditingIngredient(item);
+    setIngredientModalOpen(true);
+  };
 
   return (
-    <AdminLayout
-      searchQuery={searchQuery}
-      onSearchChange={setSearchQuery}
-      onOpenMobileSearch={() => setActiveModal("mobile-search")}
-      onOpenNotifications={() => setActiveModal("notifications")}
-      onToggleThemeNotice={() => setActiveModal("theme-notice")}
-    >
-      <div className="flex flex-col gap-6">
-        {/* Hero Section */}
-        <HeroSection
-          onDownloadRecap={() => setActiveModal("download-recap")}
-          onAddBatch={() => setActiveModal("add-batch")}
-        />
-
-        {/* Stat Cards Grid (4 cols desktop, 2 cols tablet/mobile, 1 col <400px) */}
-        <section aria-label="Ringkasan statistik utama">
-          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {STAT_CARDS.map((stat) => (
-              <StatCard
-                key={stat.id}
-                stat={stat}
-                onClick={() => setActiveModal("view-report")}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Full-Width Impact Banner */}
-        <ImpactBanner onViewReport={() => setActiveModal("view-report")} />
-
-        {/* Bottom 2-Column Grid (~65% / ~35%) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)] gap-6 items-start">
-          <UserGrowthChart />
-          <ActivityFeed
-            onOpenHistory={() => setActiveModal("notifications")}
-            onSelectActivity={() => setActiveModal("notifications")}
+    <AdminLayout>
+      {activeRoute === "dashboard" ? (
+        <div className="flex flex-col gap-6">
+          <HeroSection
+            onDownloadRecap={() => setExportOpen(true)}
+            onAddBatch={openAddIngredient}
           />
-        </div>
-      </div>
 
-      <DashboardModals
-        activeModal={activeModal}
-        onClose={() => setActiveModal(null)}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+          <section aria-label="Ringkasan statistik utama">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {stats.map((stat) => (
+                <StatCard
+                  key={stat.id}
+                  stat={stat}
+                  onClick={(s) => navigate(s.targetRoute)}
+                />
+              ))}
+            </div>
+          </section>
+
+          <ImpactBanner onViewReport={() => navigate("laporan")} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)] gap-6 items-start">
+            <UserGrowthChart />
+            <ActivityFeed />
+          </div>
+        </div>
+      ) : activeRoute === "bahan" ? (
+        <IngredientsPage
+          onOpenAddModal={openAddIngredient}
+          onOpenEditModal={openEditIngredient}
+        />
+      ) : (
+        <AdminSectionPlaceholder route={activeRoute} />
+      )}
+
+      <ExportRecapModal
+        isOpen={exportOpen}
+        onClose={() => setExportOpen(false)}
+      />
+
+      <IngredientFormModal
+        isOpen={ingredientModalOpen}
+        onClose={() => setIngredientModalOpen(false)}
+        editingItem={editingIngredient}
       />
     </AdminLayout>
   );
