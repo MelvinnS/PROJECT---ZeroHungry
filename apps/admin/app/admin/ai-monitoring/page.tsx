@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/ui/ComingSoon";
+import { AiMonitoringView } from "@/components/features/ai-monitoring/AiMonitoringView";
 
 export default function AiMonitoringPage() {
-  return <ComingSoon title="Monitoring AI & Guardrails" description="Pantau performa model AI, guardrail keamanan pangan otomatis, dan log analisis bahan harian." />;
+  return <AiMonitoringView />;
 }
