@@ -61,17 +61,17 @@ function SidebarNavItem({ item, isActive, onSelect }: SidebarNavItemProps) {
       aria-current={isActive ? "page" : undefined}
       className={`glass-interactive ${
         isBlurring ? "glass-interactive--blurring" : ""
-      } w-full min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-[16px] text-left text-[14px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] transition-all duration-200 ${
+      } w-full h-[38px] flex items-center gap-[10px] px-3 rounded-[10px] text-left text-[14px] leading-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] transition-colors duration-150 ${
         isActive
-          ? "bg-[#9BF5A8] text-[#1E6B43] font-semibold shadow-[0_1px_2px_rgba(30,107,67,0.12)]"
-          : "text-muted hover:bg-green-100/70 hover:text-[#1E6B43] dark:hover:text-[#9BF5A8]"
+          ? "bg-[#DDF7E3] text-[#14532D] font-semibold"
+          : "text-[#5F6368] dark:text-[#9EB3A6] font-medium hover:bg-[#F3F7F4] dark:hover:bg-white/5 hover:text-[#14532D] dark:hover:text-[#9BF5A8]"
       }`}
     >
       <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
-      <span className="glass-interactive-content relative z-10 flex items-center gap-3 w-full">
+      <span className="glass-interactive-content relative z-10 flex items-center gap-[10px] w-full">
         <Icon
-          className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 ${
-            isActive ? "text-[#1E6B43] scale-105" : "text-muted"
+          className={`h-[18px] w-[18px] shrink-0 ${
+            isActive ? "text-[#14532D]" : "text-[#5F6368] dark:text-[#9EB3A6]"
           }`}
           aria-hidden={true}
         />
@@ -98,16 +98,16 @@ function SidebarContent({
     useGlassRipple({ tone: "light" });
 
   return (
-    <div className="theme-transition flex h-full flex-col justify-between bg-bg-inner">
+    <div className="theme-transition flex h-full flex-col justify-between bg-bg-inner p-3">
       <div>
-        <div className="flex items-start justify-between px-6 pt-6 pb-5">
+        <div className="flex h-[56px] items-center justify-between px-2">
           <div>
-            <div className="text-[22px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#1E6B43] dark:text-[#9BF5A8]">
-              Food
-              <br />
-              Rescue
+            <div className="text-[18px] font-bold leading-tight tracking-[-0.02em] text-[#1E6B43] dark:text-[#9BF5A8] whitespace-nowrap">
+              Food Rescue
             </div>
-            <p className="mt-1 text-xs font-medium text-muted">Admin Panel</p>
+            <p className="mt-0.5 text-[12px] font-medium leading-none text-[#5F6368] dark:text-[#9EB3A6]">
+              Admin Panel
+            </p>
           </div>
           {onCloseMobile ? (
             <GlassButton
@@ -121,7 +121,7 @@ function SidebarContent({
           ) : null}
         </div>
 
-        <nav aria-label="Navigasi utama admin" className="px-4 space-y-1">
+        <nav aria-label="Navigasi utama admin" className="mt-2 space-y-0.5">
           {SIDEBAR_MENU_ITEMS.map((item) => (
             <SidebarNavItem
               key={item.id}
@@ -133,7 +133,7 @@ function SidebarContent({
         </nav>
       </div>
 
-      <div className="border-t border-border-subtle px-4 py-4">
+      <div className="border-t border-[var(--border)] pt-3">
         <button
           type="button"
           onClick={(e) => {
@@ -145,18 +145,18 @@ function SidebarContent({
           aria-expanded={sdgOpen}
           className={`glass-interactive ${
             isBlurring ? "glass-interactive--blurring" : ""
-          } flex w-full min-h-[40px] items-center justify-between gap-2 rounded-full bg-bg-card px-3.5 py-2 text-xs cursor-pointer hover:bg-green-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43]`}
+          } flex w-full h-[34px] items-center justify-between gap-2 rounded-full bg-[#F1F8F3] dark:bg-bg-card px-3 text-[12px] cursor-pointer hover:bg-[#E6F4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43]`}
         >
           <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
-          <span className="glass-interactive-content relative z-10 flex w-full items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 font-medium text-ink">
+          <span className="glass-interactive-content relative z-10 flex w-full items-center justify-between gap-1.5">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#111111] dark:text-ink whitespace-nowrap">
               <span
-                className="h-2 w-2 rounded-full bg-[#2E8B57]"
+                className="h-2 w-2 shrink-0 rounded-full bg-[#1E6B43]"
                 aria-hidden="true"
               />
               SDG 12.3 Aktif
             </span>
-            <span className="font-bold text-[#1E6B43] dark:text-[#9BF5A8]">
+            <span className="font-bold text-[#1E6B43] dark:text-[#9BF5A8] whitespace-nowrap">
               -48% Limbah
             </span>
           </span>
@@ -208,7 +208,7 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="hidden lg:block lg:w-[260px] lg:shrink-0 border-r border-border-subtle bg-bg-inner z-[40]">
+      <aside className="hidden lg:block lg:w-[232px] lg:shrink-0 border-r border-[var(--border)] bg-bg-inner z-[40]">
         <div className="sticky top-0 h-screen overflow-y-auto">
           <SidebarContent
             activeMenu={activeMenu}
@@ -221,7 +221,7 @@ export function Sidebar({
         isOpen={isDrawerOpen}
         onClose={onCloseDrawer}
         side="left"
-        widthClass="w-[260px] max-w-[85vw]"
+        widthClass="w-[232px] max-w-[85vw]"
         hideHeader
       >
         <SidebarContent

@@ -72,39 +72,39 @@ export function Topbar({
   );
 
   return (
-    <header className="theme-transition sticky top-0 z-[50] h-[72px] w-full border-b border-border-subtle bg-bg-inner/90 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="theme-transition sticky top-0 z-[50] h-[56px] w-full border-b border-[var(--border)] bg-bg-inner/95 backdrop-blur-md">
+      <div className="mx-auto flex h-full max-w-[1180px] items-center justify-between gap-3 px-4 sm:px-6">
         {/* Left: Hamburger (<1024px) + Search Input (>=768px) */}
-        <div className="flex flex-1 items-center gap-3 min-w-0">
+        <div className="flex flex-1 items-center gap-2.5 min-w-0">
           <GlassButton
             variant="icon"
             onClick={onOpenMobileMenu}
             aria-label="Buka menu navigasi"
             className="h-11 w-11 shrink-0 lg:hidden"
           >
-            <Menu className="h-5 w-5" aria-hidden="true" />
+            <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
           </GlassButton>
 
           <button
             type="button"
             onClick={onOpenCommandPalette}
             aria-label="Buka pencarian cepat (Ctrl+K)"
-            className="hidden md:flex relative h-11 w-full max-w-[380px] items-center justify-between rounded-full bg-bg-input pl-4 pr-3 text-sm text-muted border border-transparent hover:border-[#1E6B43]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] cursor-pointer transition-colors"
+            className="hidden md:flex relative h-[38px] w-full max-w-[340px] items-center justify-between gap-2 rounded-full bg-bg-input pl-3.5 pr-2.5 text-[13px] text-muted border border-transparent hover:border-[#1E6B43]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] cursor-pointer transition-colors"
           >
-            <span className="flex items-center gap-2.5 truncate">
+            <span className="flex items-center gap-2 min-w-0">
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 Cari bahan, resep, pengguna, atau laporan...
               </span>
             </span>
-            <kbd className="hidden xl:inline-flex rounded-full bg-bg-inner px-2 py-0.5 text-[11px] font-semibold text-muted border border-border-subtle">
+            <kbd className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-bg-inner px-2 py-0.5 text-[11px] font-semibold leading-none text-muted border border-[var(--border)]">
               Ctrl K
             </kbd>
           </button>
         </div>
 
         {/* Right: Actions + Profile */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Mobile Search Button (<768px) */}
           <GlassButton
             variant="icon"
@@ -112,7 +112,7 @@ export function Topbar({
             aria-label="Cari data"
             className="h-11 w-11 md:hidden"
           >
-            <Search className="h-4 w-4" aria-hidden="true" />
+            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
           </GlassButton>
 
           {/* Chip Penyelamatan */}
@@ -130,15 +130,15 @@ export function Topbar({
             )} kg`}
             className={`glass-interactive ${
               isChipBlurring ? "glass-interactive--blurring" : ""
-            } hidden md:inline-flex min-h-[40px] items-center gap-2 rounded-full bg-bg-input px-3.5 xl:px-4 py-2 text-xs font-medium text-ink cursor-pointer hover:bg-green-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43]`}
+            } hidden md:inline-flex h-[34px] items-center gap-1.5 rounded-full bg-bg-input px-3 text-[13px] font-medium text-ink cursor-pointer hover:bg-[#E6F4EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43]`}
           >
             <GlassRippleLayer
               ripples={chipRipples}
               onRemoveRipple={removeChipRipple}
             />
-            <span className="glass-interactive-content relative z-10 inline-flex items-center gap-2">
+            <span className="glass-interactive-content relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
               <Leaf
-                className="h-3.5 w-3.5 text-[#2E8B57] dark:text-[#9BF5A8]"
+                className="h-3.5 w-3.5 text-[#1E6B43] dark:text-[#9BF5A8]"
                 aria-hidden="true"
               />
               <span className="hidden xl:inline">
@@ -162,11 +162,11 @@ export function Topbar({
                 ? "Aktifkan mode terang"
                 : "Aktifkan mode gelap"
             }
-            className="h-11 w-11"
+            className="h-11 w-11 md:h-[34px] md:w-[34px]"
           >
-            <span className="relative flex h-4 w-4 items-center justify-center">
+            <span className="relative flex h-[18px] w-[18px] items-center justify-center">
               <Sun
-                className={`h-4 w-4 transition-all duration-300 ${
+                className={`h-[18px] w-[18px] transition-all duration-300 ${
                   theme === "dark"
                     ? "rotate-90 scale-0 opacity-0 absolute"
                     : "rotate-0 scale-100 opacity-100"
@@ -174,7 +174,7 @@ export function Topbar({
                 aria-hidden="true"
               />
               <Moon
-                className={`h-4 w-4 transition-all duration-300 ${
+                className={`h-[18px] w-[18px] transition-all duration-300 ${
                   theme === "dark"
                     ? "rotate-0 scale-100 opacity-100"
                     : "-rotate-90 scale-0 opacity-0 absolute"
@@ -193,19 +193,19 @@ export function Topbar({
             }}
             aria-expanded={notifPopoverOpen}
             aria-label={`Notifikasi (${unreadNotificationsCount} belum dibaca)`}
-            className="h-11 w-11 relative"
+            className="h-11 w-11 md:h-[34px] md:w-[34px] relative"
           >
-            <Bell className="h-4 w-4 text-ink" aria-hidden="true" />
+            <Bell className="h-[18px] w-[18px] text-ink" aria-hidden="true" />
             {unreadNotificationsCount > 0 ? (
               <span
-                className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#2E8B57] animate-pulse ring-2 ring-bg-inner"
+                className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#1E6B43] animate-pulse ring-2 ring-bg-inner"
                 aria-hidden="true"
               />
             ) : null}
           </GlassButton>
 
           <div
-            className="hidden sm:block h-6 w-px bg-border-subtle mx-0.5"
+            className="hidden sm:block h-5 w-px bg-[var(--border)] mx-0.5"
             aria-hidden="true"
           />
 
@@ -222,26 +222,26 @@ export function Topbar({
             aria-label={`Menu profil ${ADMIN_PROFILE.name}, ${ADMIN_PROFILE.role}`}
             className={`glass-interactive ${
               isProfileBlurring ? "glass-interactive--blurring" : ""
-            } inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-bg-input p-1.5 md:pr-3.5 cursor-pointer hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43]`}
+            } inline-flex h-[44px] md:h-[38px] items-center gap-2 rounded-full bg-bg-input pl-1.5 pr-1.5 md:pr-3 cursor-pointer hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43]`}
           >
             <GlassRippleLayer
               ripples={profileRipples}
               onRemoveRipple={removeProfileRipple}
             />
-            <span className="glass-interactive-content relative z-10 inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-[#1E6B43] dark:text-[#9BF5A8]">
+            <span className="glass-interactive-content relative z-10 inline-flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E6F4EA] text-[11px] font-bold text-[#1E6B43]">
                 {ADMIN_PROFILE.initials}
               </span>
-              <span className="hidden md:flex flex-col items-start text-left leading-tight">
-                <span className="text-xs font-semibold text-ink">
+              <span className="hidden md:flex flex-col items-start text-left leading-none">
+                <span className="text-[13px] font-semibold text-ink">
                   {ADMIN_PROFILE.name}
                 </span>
-                <span className="text-[11px] text-muted">
+                <span className="mt-0.5 text-[12px] text-muted">
                   {ADMIN_PROFILE.role}
                 </span>
               </span>
               <BadgeCheck
-                className="hidden md:block h-4 w-4 text-[#2E8B57] dark:text-[#9BF5A8]"
+                className="hidden md:block h-4 w-4 text-[#1E6B43] dark:text-[#9BF5A8]"
                 aria-hidden="true"
               />
             </span>
@@ -278,7 +278,7 @@ export function Topbar({
               setRescuePopoverOpen(false);
               navigate("laporan");
             }}
-            className="min-h-[40px] w-full text-xs"
+            className="h-[38px] w-full text-xs"
           >
             Lihat detail laporan
           </GlassButton>
@@ -291,7 +291,7 @@ export function Topbar({
         onClose={() => setNotifPopoverOpen(false)}
         anchorRect={notifAnchor}
         align="right"
-        widthClass="w-88"
+        widthClass="w-80"
         title="Notifikasi"
       >
         <div className="space-y-2.5">
@@ -326,10 +326,10 @@ export function Topbar({
                       setNotifPopoverOpen(false);
                       navigate(n.targetRoute);
                     }}
-                    className={`w-full rounded-2xl p-3 text-left transition-colors cursor-pointer ${
+                    className={`w-full rounded-xl p-2.5 text-left transition-colors cursor-pointer ${
                       n.read
                         ? "hover:bg-bg-card"
-                        : "bg-green-100/50 hover:bg-green-100/80"
+                        : "bg-[#E6F4EA]/60 hover:bg-[#E6F4EA]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -357,11 +357,11 @@ export function Topbar({
         onClose={() => setProfilePopoverOpen(false)}
         anchorRect={profileAnchor}
         align="right"
-        widthClass="w-60"
+        widthClass="w-56"
       >
         <div className="space-y-1">
-          <div className="border-b border-border-subtle pb-2.5 mb-1.5 px-2">
-            <p className="text-sm font-semibold text-ink">
+          <div className="border-b border-[var(--border)] pb-2 mb-1 px-2">
+            <p className="text-[13px] font-semibold text-ink">
               {ADMIN_PROFILE.name}
             </p>
             <p className="text-xs text-muted">{ADMIN_PROFILE.email}</p>
@@ -372,7 +372,7 @@ export function Topbar({
               setProfilePopoverOpen(false);
               navigate("pengaturan");
             }}
-            className="flex w-full min-h-[40px] items-center gap-2.5 rounded-xl px-2.5 text-xs font-medium text-ink hover:bg-bg-card cursor-pointer"
+            className="flex w-full h-[36px] items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-ink hover:bg-bg-card cursor-pointer"
           >
             <User className="h-4 w-4 text-muted" aria-hidden="true" />
             Profil Saya
@@ -383,7 +383,7 @@ export function Topbar({
               setProfilePopoverOpen(false);
               navigate("pengaturan");
             }}
-            className="flex w-full min-h-[40px] items-center gap-2.5 rounded-xl px-2.5 text-xs font-medium text-ink hover:bg-bg-card cursor-pointer"
+            className="flex w-full h-[36px] items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-ink hover:bg-bg-card cursor-pointer"
           >
             <Settings className="h-4 w-4 text-muted" aria-hidden="true" />
             Pengaturan
@@ -394,7 +394,7 @@ export function Topbar({
               setProfilePopoverOpen(false);
               onRequestLogout();
             }}
-            className="flex w-full min-h-[40px] items-center gap-2.5 rounded-xl px-2.5 text-xs font-semibold text-[#D92D20] hover:bg-[#FEE4E2]/60 cursor-pointer"
+            className="flex w-full h-[36px] items-center gap-2 rounded-lg px-2.5 text-xs font-semibold text-[#D92D20] hover:bg-[#FEE4E2]/60 cursor-pointer"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             Keluar

@@ -31,7 +31,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   }, []);
 
   return (
-    <div className="theme-transition flex min-h-screen w-full bg-bg-page text-ink">
+    <div
+      data-admin="true"
+      className="admin-root admin-blur-target theme-transition flex min-h-screen w-full bg-bg-page text-ink"
+    >
       <Sidebar
         activeMenu={activeRoute}
         onSelectMenu={navigate}
@@ -47,7 +50,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         />
 
         <main className="flex-1 w-full">
-          <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-[1180px] px-4 py-5 sm:px-6">
             {children}
           </div>
         </main>
