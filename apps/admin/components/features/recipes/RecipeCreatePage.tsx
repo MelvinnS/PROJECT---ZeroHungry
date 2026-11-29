@@ -883,7 +883,7 @@ export function RecipeCreatePage() {
                         }))
                       }
                       placeholder={`Judul langkah ${idx + 1}...`}
-                      className="h-[34px] flex-1 rounded-[8px] bg-bg-inner border border-[var(--border)] px-2.5 text-[13px] font-medium text-ink"
+                      className="h-[34px] min-w-0 flex-1 rounded-[8px] bg-bg-inner border border-[var(--border)] px-2.5 text-[13px] font-medium text-ink"
                     />
                     <button
                       type="button"

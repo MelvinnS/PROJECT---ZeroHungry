@@ -23,7 +23,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={`${plusJakartaSans.variable} h-full antialiased`}>
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`${plusJakartaSans.variable} h-full antialiased`}
+    >
       <body className="min-h-screen bg-bg-page text-ink font-sans">
         <ToastProvider>
           <AdminStoreProvider>{children}</AdminStoreProvider>

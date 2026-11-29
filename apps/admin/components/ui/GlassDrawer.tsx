@@ -115,7 +115,7 @@ export function GlassDrawer({
 
   return createPortal(
     <div
-      className={`admin-root fixed inset-0 ${zIndexClass} flex ${
+      className={`admin-root fixed inset-0 overflow-hidden ${zIndexClass} flex ${
         side === "left" ? "justify-start" : "justify-end"
       }`}
       role="dialog"
