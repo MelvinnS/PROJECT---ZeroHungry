@@ -22,9 +22,9 @@ export function UserGrowthChart() {
   const activeTabIndex = PERIODS.indexOf(period);
   const series = USER_GROWTH_SERIES[period];
   const width = 600;
-  const height = 210;
-  const topPad = 24;
-  const bottomPad = 14;
+  const height = 195;
+  const topPad = 20;
+  const bottomPad = 12;
   const plotHeight = height - topPad - bottomPad;
 
   const { actualCoords, projectedCoords, actualPath, projectedPath, areaPath } =
@@ -96,18 +96,18 @@ export function UserGrowthChart() {
   return (
     <section
       aria-labelledby="chart-panel-title"
-      className="theme-transition rounded-[28px] bg-bg-card p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+      className="theme-transition rounded-[20px] bg-[var(--bg-card)] p-[18px] sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
     >
-      {/* Header + Segmented Control with sliding pill */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      {/* Header + Segmented Control */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <h2
             id="chart-panel-title"
-            className="text-[20px] font-semibold leading-tight text-ink"
+            className="text-[16px] font-semibold leading-tight text-ink"
           >
             Pertumbuhan Pengguna
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-muted">
+          <p className="mt-0.5 text-[13px] text-muted">
             Akumulasi pertumbuhan akun relawan &amp; mitra terdaftar
           </p>
         </div>
@@ -115,15 +115,14 @@ export function UserGrowthChart() {
         <div
           role="tablist"
           aria-label="Pilih rentang waktu grafik pertumbuhan pengguna"
-          className="relative grid w-full md:w-[270px] grid-cols-3 rounded-full bg-bg-inner p-1 border border-border-subtle"
+          className="relative grid h-[34px] w-full md:w-[246px] grid-cols-3 rounded-full bg-bg-inner p-0.5 border border-[var(--border)]"
         >
-          {/* Sliding active green pill */}
           <span
             aria-hidden="true"
             style={{
               transform: `translateX(${activeTabIndex * 100}%)`,
             }}
-            className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-[#1E6B43] shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-full bg-[#1E6B43] shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
           />
 
           {PERIODS.map((item, idx) => {
@@ -146,7 +145,7 @@ export function UserGrowthChart() {
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 className={`glass-interactive ${
                   isBlurring ? "glass-interactive--blurring" : ""
-                } relative z-10 min-h-[38px] rounded-full px-3 py-1.5 text-xs sm:text-[13px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] transition-colors ${
+                } relative z-10 h-full rounded-full px-2.5 text-[13px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] transition-colors ${
                   isActive ? "text-white" : "text-muted hover:text-ink"
                 }`}
               >
@@ -163,22 +162,22 @@ export function UserGrowthChart() {
         </div>
       </div>
 
-      {/* Inner Card */}
-      <div className="theme-transition mt-5 rounded-[22px] bg-bg-inner p-4 sm:p-6 border border-border-subtle">
+      {/* Inner White Card */}
+      <div className="theme-transition mt-4 rounded-[16px] bg-bg-inner p-4 border border-[var(--border)]">
         {/* Legend */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-[12px]">
           <span className="font-semibold text-ink">{series.targetLabel}</span>
-          <div className="flex flex-wrap items-center gap-4 text-muted">
+          <div className="flex flex-wrap items-center gap-3.5 text-muted">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span
-                className="h-2.5 w-2.5 rounded-full bg-[#1E6B43] dark:bg-[#2E8B57]"
+                className="h-2 w-2 rounded-full bg-[#1E6B43]"
                 aria-hidden="true"
               />
               {series.actualLegend}
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span
-                className="h-2.5 w-2.5 rounded-full bg-[#9BF5A8]"
+                className="h-2 w-2 rounded-full bg-[#9BF5A8]"
                 aria-hidden="true"
               />
               {series.projectedLegend}
@@ -187,17 +186,17 @@ export function UserGrowthChart() {
         </div>
 
         {/* SVG Chart */}
-        <div className="relative mt-5">
+        <div className="relative mt-3">
           {activePoint ? (
             <div
               role="status"
-              className="glass-surface-lg pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-xl px-3 py-2 text-[11px] text-ink whitespace-nowrap"
+              className="glass-surface-lg pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-xl px-2.5 py-1.5 text-[11px] text-ink whitespace-nowrap"
               style={{
                 left: `${(activePoint.x / width) * 100}%`,
                 top: `${Math.max((activePoint.y / height) * 100 - 4, 8)}%`,
               }}
             >
-              <div className="font-bold text-[#1E6B43] dark:text-[#9BF5A8]">
+              <div className="font-bold text-[#1E6B43]">
                 {activePoint.point.label}
               </div>
               <div>
@@ -217,7 +216,7 @@ export function UserGrowthChart() {
             aria-label={`Grafik pertumbuhan pengguna periode ${period}: ${series.points
               .map((p) => `${p.label} ${p.shortValue}`)
               .join(", ")}`}
-            className="h-[190px] sm:h-[220px] w-full overflow-visible"
+            className="h-[195px] sm:h-[210px] w-full overflow-visible"
           >
             <defs>
               <linearGradient
@@ -227,7 +226,7 @@ export function UserGrowthChart() {
                 x2="0"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#2E8B57" stopOpacity="0.24" />
+                <stop offset="0%" stopColor="#2E8B57" stopOpacity="0.22" />
                 <stop offset="100%" stopColor="#2E8B57" stopOpacity="0.0" />
               </linearGradient>
             </defs>
@@ -241,7 +240,7 @@ export function UserGrowthChart() {
                   y1={y}
                   x2={width}
                   y2={y}
-                  stroke="var(--border-subtle)"
+                  stroke="var(--border)"
                   strokeWidth="1"
                 />
               );
@@ -253,7 +252,7 @@ export function UserGrowthChart() {
               d={projectedPath}
               fill="none"
               stroke="#9BF5A8"
-              strokeWidth="2.5"
+              strokeWidth="2.2"
               strokeDasharray="6 6"
               strokeLinecap="round"
             />
@@ -262,7 +261,7 @@ export function UserGrowthChart() {
               d={actualPath}
               fill="none"
               stroke="#1E6B43"
-              strokeWidth="3"
+              strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeDasharray="1000"
@@ -275,7 +274,7 @@ export function UserGrowthChart() {
                 key={`proj-${c.point.label}`}
                 cx={c.x}
                 cy={c.y}
-                r="3"
+                r="2.8"
                 fill="#9BF5A8"
               />
             ))}
@@ -295,7 +294,7 @@ export function UserGrowthChart() {
                   <circle
                     cx={c.x}
                     cy={c.y}
-                    r="18"
+                    r="16"
                     fill="transparent"
                     tabIndex={0}
                     role="button"
@@ -308,10 +307,10 @@ export function UserGrowthChart() {
                   <circle
                     cx={c.x}
                     cy={c.y}
-                    r={isHovered ? 7 : 5.5}
+                    r={isHovered ? 6.5 : 5}
                     fill="var(--bg-inner)"
                     stroke="#1E6B43"
-                    strokeWidth={isHovered ? 3.5 : 3}
+                    strokeWidth={isHovered ? 3.2 : 2.8}
                     className="transition-all duration-150"
                   />
                 </g>
@@ -319,23 +318,19 @@ export function UserGrowthChart() {
             })}
           </svg>
 
-          <div className="mt-2 grid grid-cols-6 text-center">
+          <div className="mt-1.5 grid grid-cols-6 text-center">
             {series.points.map((pt) => (
               <div key={pt.label} className="flex flex-col items-center">
                 <span
-                  className={`text-[11px] sm:text-xs font-semibold tabular-nums ${
-                    pt.highlight
-                      ? "text-[#1E6B43] dark:text-[#9BF5A8]"
-                      : "text-ink"
+                  className={`text-[12px] font-semibold tabular-nums ${
+                    pt.highlight ? "text-[#1E6B43]" : "text-ink"
                   }`}
                 >
                   {pt.shortValue}
                 </span>
                 <span
-                  className={`mt-0.5 text-[11px] sm:text-xs font-medium ${
-                    pt.highlight
-                      ? "font-bold text-[#1E6B43] dark:text-[#9BF5A8]"
-                      : "text-muted"
+                  className={`text-[12px] font-medium ${
+                    pt.highlight ? "font-bold text-[#1E6B43]" : "text-muted"
                   }`}
                 >
                   {pt.label}

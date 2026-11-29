@@ -54,17 +54,17 @@ export function ActivityFeed() {
     <>
       <section
         aria-labelledby="activity-panel-title"
-        className="theme-transition rounded-[28px] bg-bg-card p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col"
+        className="theme-transition rounded-[20px] bg-[var(--bg-card)] p-[18px] sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2
               id="activity-panel-title"
-              className="text-[20px] font-semibold leading-tight text-ink"
+              className="text-[16px] font-semibold leading-tight text-ink"
             >
               Aktivitas Terbaru
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted">
+            <p className="mt-0.5 text-[13px] text-muted">
               Pembaruan komunitas waktu nyata
             </p>
           </div>
@@ -73,13 +73,13 @@ export function ActivityFeed() {
             variant="icon"
             onClick={() => setHistoryOpen(true)}
             aria-label="Lihat semua riwayat aktivitas"
-            className="h-11 w-11 shrink-0"
+            className="h-11 w-11 md:h-[34px] md:w-[34px] shrink-0"
           >
             <History className="h-4 w-4 text-ink" aria-hidden="true" />
           </GlassButton>
         </div>
 
-        <div className="mt-5 flex flex-col gap-3">
+        <div className="mt-4 flex flex-col gap-2.5">
           {activities.map((item, idx) => (
             <ActivityItem
               key={item.id}
@@ -98,10 +98,10 @@ export function ActivityFeed() {
         side="right"
         title="Riwayat Aktivitas"
         subtitle="Pantau seluruh pembaruan relawan, resep, dan mitra"
-        widthClass="w-[400px] max-w-[92vw]"
+        widthClass="w-[380px] max-w-[92vw]"
       >
         <div className="p-4 space-y-4">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {(
               [
                 { id: "all", label: "Semua" },
@@ -117,14 +117,14 @@ export function ActivityFeed() {
                   setFilter(tab.id);
                   setVisibleCount(4);
                 }}
-                className="min-h-[36px] px-3.5 py-1 text-xs"
+                className="h-[34px] px-3 text-xs"
               >
                 {tab.label}
               </GlassButton>
             ))}
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {visibleHistory.map((item, idx) => (
               <ActivityItem
                 key={item.id}
@@ -142,7 +142,7 @@ export function ActivityFeed() {
             <GlassButton
               variant="outline"
               onClick={() => setVisibleCount((c) => c + 4)}
-              className="min-h-[44px] w-full text-xs"
+              className="h-[38px] w-full text-xs"
             >
               Muat lebih banyak
             </GlassButton>
@@ -150,16 +150,16 @@ export function ActivityFeed() {
         </div>
       </GlassDrawer>
 
-      {/* Detail & Action Modal for Selected Activity */}
+      {/* Detail & Action Modal */}
       <GlassModal
         isOpen={Boolean(selectedActivity)}
         onClose={() => setSelectedActivityId(null)}
-        maxWidthClass="max-w-lg"
+        maxWidthClass="max-w-md"
         title={selectedActivity?.title ?? ""}
         description={selectedActivity?.subtitle}
         footer={
           selectedActivity ? (
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               {selectedActivity.status === "pending" &&
               (selectedActivity.category === "recipe" ||
                 selectedActivity.category === "partner") ? (
@@ -168,7 +168,7 @@ export function ActivityFeed() {
                     <GlassButton
                       variant="outline"
                       onClick={() => setRejectMode(false)}
-                      className="min-h-[44px] px-5 text-sm"
+                      className="h-[38px] px-4 text-[13px]"
                     >
                       Batal
                     </GlassButton>
@@ -182,7 +182,7 @@ export function ActivityFeed() {
                         );
                         setSelectedActivityId(null);
                       }}
-                      className="min-h-[44px] px-5 text-sm"
+                      className="h-[38px] px-4 text-[13px]"
                     >
                       Konfirmasi Tolak
                     </GlassButton>
@@ -192,7 +192,7 @@ export function ActivityFeed() {
                     <GlassButton
                       variant="outline"
                       onClick={() => setRejectMode(true)}
-                      className="min-h-[44px] px-5 text-sm text-[#D92D20]"
+                      className="h-[38px] px-4 text-[13px] text-[#D92D20]"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                       Tolak
@@ -203,7 +203,7 @@ export function ActivityFeed() {
                         approveActivity(selectedActivity.id);
                         setSelectedActivityId(null);
                       }}
-                      className="min-h-[44px] px-5 text-sm"
+                      className="h-[38px] px-4 text-[13px]"
                     >
                       <Check className="h-4 w-4" aria-hidden="true" />
                       {selectedActivity.category === "partner"
@@ -220,7 +220,7 @@ export function ActivityFeed() {
                       setSelectedActivityId(null);
                       navigate("pengguna");
                     }}
-                    className="min-h-[44px] px-5 text-sm"
+                    className="h-[38px] px-4 text-[13px]"
                   >
                     Lihat Profil
                   </GlassButton>
@@ -230,7 +230,7 @@ export function ActivityFeed() {
                       welcomeVolunteer(selectedActivity.id);
                       setSelectedActivityId(null);
                     }}
-                    className="min-h-[44px] px-5 text-sm"
+                    className="h-[38px] px-4 text-[13px]"
                   >
                     Sambut Relawan
                   </GlassButton>
@@ -239,7 +239,7 @@ export function ActivityFeed() {
                 <GlassButton
                   variant="primary"
                   onClick={() => setSelectedActivityId(null)}
-                  className="min-h-[44px] px-5 text-sm"
+                  className="h-[38px] px-4 text-[13px]"
                 >
                   Tutup
                 </GlassButton>
@@ -249,12 +249,12 @@ export function ActivityFeed() {
         }
       >
         {selectedActivity ? (
-          <div className="space-y-4">
-            <div className="rounded-2xl bg-bg-card p-4 text-sm text-ink">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <div className="space-y-3">
+            <div className="rounded-xl bg-bg-card p-3.5 text-[13px] text-ink">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                 Detail Aktivitas &bull; {selectedActivity.timeAgo}
               </p>
-              <p className="mt-1.5 leading-relaxed">
+              <p className="mt-1 leading-relaxed">
                 {selectedActivity.detailNote ?? selectedActivity.subtitle}
               </p>
             </div>
@@ -263,7 +263,7 @@ export function ActivityFeed() {
               <div>
                 <label
                   htmlFor="reject-reason-input"
-                  className="block text-xs font-semibold text-ink mb-1.5"
+                  className="block text-[13px] font-semibold text-ink mb-1"
                 >
                   Alasan Penolakan (wajib)
                 </label>
@@ -273,7 +273,7 @@ export function ActivityFeed() {
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="Tuliskan alasan agar mitra/kreator dapat memperbaiki..."
-                  className="w-full rounded-xl bg-bg-input p-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
+                  className="w-full rounded-xl bg-bg-input p-2.5 text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
                 />
               </div>
             ) : null}

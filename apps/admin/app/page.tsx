@@ -34,14 +34,14 @@ export default function AdminHomePage() {
   return (
     <AdminLayout>
       {activeRoute === "dashboard" ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           <HeroSection
             onDownloadRecap={() => setExportOpen(true)}
             onAddBatch={openAddIngredient}
           />
 
           <section aria-label="Ringkasan statistik utama">
-            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4">
               {stats.map((stat) => (
                 <StatCard
                   key={stat.id}
@@ -54,7 +54,7 @@ export default function AdminHomePage() {
 
           <ImpactBanner onViewReport={() => navigate("laporan")} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)] gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] gap-4 items-start">
             <UserGrowthChart />
             <ActivityFeed />
           </div>
