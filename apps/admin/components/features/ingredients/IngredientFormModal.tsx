@@ -207,19 +207,19 @@ export function IngredientFormModal({
       <GlassModal
         isOpen={isOpen}
         onClose={handleRequestClose}
-        maxWidthClass="max-w-[672px]"
+        maxWidthClass="max-w-[520px]"
         showTitleDot
         title={
           isEditMode ? "Edit Bahan Pangan" : "+ Tambah Bahan Pangan Baru"
         }
         description="Masukkan data komoditas pangan untuk standardisasi takaran resep dan audit emisi karbon dapur komunitas."
         footer={
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <GlassButton
               variant="outline"
               onClick={handleRequestClose}
               disabled={isSubmitting}
-              className="min-h-[44px] w-full sm:w-auto px-6 py-2.5 text-sm"
+              className="h-[44px] sm:h-[38px] w-full sm:w-auto px-5 text-[13px]"
             >
               Batal
             </GlassButton>
@@ -228,7 +228,7 @@ export function IngredientFormModal({
               form="ingredient-form"
               variant="primary"
               disabled={isSubmitting}
-              className="min-h-[44px] w-full sm:w-auto px-6 py-2.5 text-sm"
+              className="h-[44px] sm:h-[38px] w-full sm:w-auto px-5 text-[13px]"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -250,7 +250,7 @@ export function IngredientFormModal({
           id="ingredient-form"
           onSubmit={handleSubmit}
           noValidate
-          className="space-y-5"
+          className="space-y-4"
         >
           {/* Photo Upload Box */}
           <div
@@ -264,25 +264,25 @@ export function IngredientFormModal({
               setIsDragging(false);
               handleFile(e.dataTransfer.files[0]);
             }}
-            className={`rounded-[12px] bg-bg-input p-4 transition-all ${
+            className={`rounded-[12px] bg-bg-input p-3.5 transition-all ${
               isDragging
-                ? "ring-2 ring-[#1E6B43] bg-green-100/50"
+                ? "ring-2 ring-[#1E6B43] bg-[#E6F4EA]/50"
                 : "border border-transparent"
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={values.photoUrl}
                   alt="Preview foto komoditas"
-                  className="h-16 w-16 shrink-0 rounded-xl object-cover bg-bg-inner border border-border-subtle"
+                  className="h-14 w-14 shrink-0 rounded-xl object-cover bg-bg-inner border border-[var(--border)]"
                 />
                 <div>
-                  <p className="text-sm font-semibold text-ink">
+                  <p className="text-[13px] font-semibold text-ink">
                     Foto Komoditas Standar
                   </p>
-                  <p className="mt-0.5 text-xs text-muted leading-relaxed">
+                  <p className="mt-0.5 text-[12px] text-muted leading-snug">
                     Format JPG/PNG maks. 2MB. Resolusi minimal 400&times;400 px.
                   </p>
                 </div>
@@ -299,7 +299,7 @@ export function IngredientFormModal({
               <GlassButton
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
-                className="min-h-[40px] shrink-0 px-4 py-2 text-xs text-[#1E6B43] dark:text-[#9BF5A8]"
+                className="h-[36px] shrink-0 px-3.5 text-[12px] text-[#1E6B43]"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Ganti Foto</span>
@@ -314,14 +314,14 @@ export function IngredientFormModal({
           </div>
 
           {/* Grid 2 Kolom: Nama Bahan + Kategori */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div
               key={`name-${errors.name ? shakeKey : 0}`}
               className={errors.name ? "animate-field-shake" : ""}
             >
               <label
                 htmlFor="ing-name"
-                className="block text-[14px] font-medium text-ink mb-1.5"
+                className="block text-[13px] font-medium text-ink mb-1"
               >
                 Nama Bahan Pangan
               </label>
@@ -342,7 +342,7 @@ export function IngredientFormModal({
                 }
                 placeholder="Contoh: Pisang Cavendish"
                 aria-invalid={Boolean(errors.name)}
-                className={`h-12 w-full rounded-[10px] bg-bg-input px-3.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                className={`h-[39px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                   errors.name
                     ? "ring-2 ring-[#D92D20]"
                     : "focus:ring-[#1E6B43]"
@@ -358,7 +358,7 @@ export function IngredientFormModal({
             <div>
               <label
                 htmlFor="ing-category"
-                className="block text-[14px] font-medium text-ink mb-1.5"
+                className="block text-[13px] font-medium text-ink mb-1"
               >
                 Kategori Komoditas
               </label>
@@ -371,7 +371,7 @@ export function IngredientFormModal({
                     category: e.target.value as IngredientFormValues["category"],
                   }))
                 }
-                className="h-12 w-full rounded-[10px] bg-bg-input px-3.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
+                className="h-[39px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
               >
                 {INGREDIENT_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -383,14 +383,14 @@ export function IngredientFormModal({
           </div>
 
           {/* Grid 2 Kolom: Umur Simpan + Rekomendasi Kondisi Suhu */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div
               key={`shelf-${errors.shelfLife ? shakeKey : 0}`}
               className={errors.shelfLife ? "animate-field-shake" : ""}
             >
               <label
                 htmlFor="ing-shelf-life"
-                className="block text-[14px] font-medium text-ink mb-1.5"
+                className="block text-[13px] font-medium text-ink mb-1"
               >
                 Umur Simpan Higienis (SOP)
               </label>
@@ -406,7 +406,7 @@ export function IngredientFormModal({
                 }}
                 placeholder="Contoh: 4 Hari"
                 aria-invalid={Boolean(errors.shelfLife)}
-                className={`h-12 w-full rounded-[10px] bg-bg-input px-3.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                className={`h-[39px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                   errors.shelfLife
                     ? "ring-2 ring-[#D92D20]"
                     : "focus:ring-[#1E6B43]"
@@ -420,13 +420,13 @@ export function IngredientFormModal({
             </div>
 
             <div>
-              <span className="block text-[14px] font-medium text-ink mb-1.5">
+              <span className="block text-[13px] font-medium text-ink mb-1">
                 Rekomendasi Kondisi Suhu
               </span>
               <div
                 role="radiogroup"
                 aria-label="Rekomendasi kondisi suhu"
-                className="grid grid-cols-3 gap-2"
+                className="grid grid-cols-3 gap-1.5"
               >
                 {TEMP_OPTIONS.map(({ id, label, Icon }) => {
                   const active = values.temperature === id;
@@ -439,15 +439,15 @@ export function IngredientFormModal({
                       onClick={() =>
                         setValues((v) => ({ ...v, temperature: id }))
                       }
-                      className={`glass-interactive flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[10px] px-2 py-1.5 text-[11px] font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] ${
+                      className={`glass-interactive flex h-[52px] flex-col items-center justify-center gap-1 rounded-[10px] px-1.5 text-[11px] font-semibold cursor-pointer transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B43] ${
                         active
-                          ? "border-2 border-[#1E6B43] bg-green-100 text-[#1E6B43] dark:text-[#9BF5A8]"
+                          ? "border-2 border-[#1E6B43] bg-[#E6F4EA] text-[#1E6B43]"
                           : "border border-transparent bg-bg-input text-muted hover:text-ink"
                       }`}
                     >
                       <Icon
-                        className={`h-4 w-4 transition-transform duration-200 ${
-                          active ? "scale-110" : ""
+                        className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                          active ? "scale-110 text-[#1E6B43]" : ""
                         }`}
                         aria-hidden={true}
                       />
@@ -460,14 +460,14 @@ export function IngredientFormModal({
           </div>
 
           {/* Grid 2 Kolom: Faktor Konversi Porsi + Faktor Jejak Karbon */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div
               key={`portion-${errors.portionFactor ? shakeKey : 0}`}
               className={errors.portionFactor ? "animate-field-shake" : ""}
             >
               <label
                 htmlFor="ing-portion"
-                className="block text-[14px] font-medium text-ink mb-1.5"
+                className="block text-[13px] font-medium text-ink mb-1"
               >
                 Faktor Konversi Porsi
               </label>
@@ -486,14 +486,14 @@ export function IngredientFormModal({
                   }}
                   placeholder="Contoh: 3.5"
                   aria-invalid={Boolean(errors.portionFactor)}
-                  className={`h-12 w-full rounded-[10px] bg-bg-input pl-3.5 pr-10 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                  className={`h-[39px] w-full rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                     errors.portionFactor
                       ? "ring-2 ring-[#D92D20]"
                       : "focus:ring-[#1E6B43]"
                   }`}
                 />
                 <Utensils
-                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
                   aria-hidden="true"
                 />
               </div>
@@ -510,7 +510,7 @@ export function IngredientFormModal({
             >
               <label
                 htmlFor="ing-carbon"
-                className="block text-[14px] font-medium text-ink mb-1.5"
+                className="block text-[13px] font-medium text-ink mb-1"
               >
                 Faktor Jejak Karbon (CO2e)
               </label>
@@ -529,14 +529,14 @@ export function IngredientFormModal({
                   }}
                   placeholder="Contoh: 0.86"
                   aria-invalid={Boolean(errors.carbonFactor)}
-                  className={`h-12 w-full rounded-[10px] bg-bg-input pl-3.5 pr-10 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
+                  className={`h-[39px] w-full rounded-[10px] bg-bg-input pl-3 pr-9 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
                     errors.carbonFactor
                       ? "ring-2 ring-[#D92D20]"
                       : "focus:ring-[#1E6B43]"
                   }`}
                 />
                 <Leaf
-                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#2E8B57]"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#1E6B43]"
                   aria-hidden="true"
                 />
               </div>
@@ -550,10 +550,10 @@ export function IngredientFormModal({
 
           {/* Textarea Catatan SOP */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center justify-between mb-1">
               <label
                 htmlFor="ing-notes"
-                className="block text-[14px] font-medium text-ink"
+                className="block text-[13px] font-medium text-ink"
               >
                 Catatan SOP Penanganan &amp; Uji Kelayakan Sensorik
               </label>
@@ -571,7 +571,7 @@ export function IngredientFormModal({
                 setValues((v) => ({ ...v, notes: e.target.value }))
               }
               placeholder="Tuliskan panduan inspeksi aroma, tekstur, warna, dan tata cara penyimpanan..."
-              className="w-full rounded-[12px] bg-bg-input p-3.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
+              className="w-full rounded-[10px] bg-bg-input p-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#1E6B43]"
             />
           </div>
         </form>

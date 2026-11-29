@@ -27,7 +27,7 @@ export function GlassModal({
   description,
   children,
   footer,
-  maxWidthClass = "max-w-[672px]",
+  maxWidthClass = "max-w-[520px]",
   zIndexClass = "z-[80]",
   showTitleDot = false,
   mobileAsSheet = true,
@@ -140,7 +140,7 @@ export function GlassModal({
 
   return createPortal(
     <div
-      className={`fixed inset-0 ${zIndexClass} flex ${
+      className={`admin-root fixed inset-0 ${zIndexClass} flex ${
         mobileAsSheet
           ? "items-end md:items-center justify-center md:p-6"
           : "items-center justify-center p-4 md:p-6"
@@ -156,31 +156,31 @@ export function GlassModal({
         ref={panelRef}
         className={`glass-modal-surface ${panelAnimClass} relative z-10 flex w-full flex-col overflow-hidden ${maxWidthClass} ${
           mobileAsSheet
-            ? "max-h-[92dvh] md:max-h-[calc(100dvh-64px)] rounded-t-[28px] md:rounded-[32px] pb-[env(safe-area-inset-bottom)]"
-            : "max-h-[calc(100dvh-64px)] rounded-[28px]"
+            ? "max-h-[90dvh] md:max-h-[min(620px,calc(100dvh-48px))] rounded-t-[24px] md:rounded-[20px] pb-[env(safe-area-inset-bottom)]"
+            : "max-h-[min(620px,calc(100dvh-48px))] rounded-[20px]"
         }`}
       >
         {mobileAsSheet ? (
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="flex justify-center pt-3 pb-1 md:hidden cursor-grab"
+            className="flex justify-center pt-2.5 pb-1 md:hidden cursor-grab"
             aria-hidden="true"
           >
-            <span className="h-1.5 w-11 rounded-full bg-muted/30" />
+            <span className="h-1.5 w-10 rounded-full bg-muted/30" />
           </div>
         ) : null}
 
-        {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-border-subtle/70 px-6 pt-5 pb-4 sm:px-8 sm:pt-7 sm:pb-5">
+        {/* Sticky Modal Header */}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border)] px-5 pt-4 pb-3.5 sm:px-6 sm:pt-5 sm:pb-4">
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="flex items-center gap-2.5 text-[18px] sm:text-[20px] font-semibold leading-snug text-ink"
+              className="flex items-center gap-2 text-[17px] font-semibold leading-snug text-ink"
             >
               {showTitleDot ? (
                 <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1E6B43]"
+                  className="h-2 w-2 shrink-0 rounded-full bg-[#1E6B43]"
                   aria-hidden="true"
                 />
               ) : null}
@@ -189,7 +189,7 @@ export function GlassModal({
             {description ? (
               <p
                 id={descId}
-                className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted"
+                className="mt-1 text-[13px] leading-relaxed text-muted"
               >
                 {description}
               </p>
@@ -200,23 +200,23 @@ export function GlassModal({
             variant="icon"
             onClick={requestClose}
             aria-label="Tutup dialog"
-            className="h-10 w-10 min-h-[44px] min-w-[44px] shrink-0"
+            className="h-11 w-11 md:h-9 md:w-9 shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </GlassButton>
         </div>
 
-        {/* Scrollable Modal Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 sm:px-8 sm:py-6">
+        {/* Scrollable Modal Body with thin 6px scrollbar */}
+        <div className="admin-thin-scroll flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
           {children}
         </div>
 
         {/* Sticky Footer with subtle top fade */}
         {footer ? (
-          <div className="relative border-t border-border-subtle/70 bg-bg-inner/95 px-6 py-4 sm:px-8">
+          <div className="relative shrink-0 border-t border-[var(--border)] bg-bg-inner/95 px-5 py-3.5 sm:px-6">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-5 inset-x-0 h-5 bg-gradient-to-t from-bg-inner/90 to-transparent"
+              className="pointer-events-none absolute -top-4 inset-x-0 h-4 bg-gradient-to-t from-bg-inner/90 to-transparent"
             />
             {footer}
           </div>
