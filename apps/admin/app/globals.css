@@ -87,6 +87,23 @@
   --gap: 14px;
   --pad-card: 13px;
 
+  /* Token Spasi, Bayangan 2 Tingkat & Warna Semantik */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 10px 28px rgba(16, 24, 40, 0.12);
+  --sem-success-bg: #DDF7E3;
+  --sem-success-fg: #14532D;
+  --sem-warn-bg: #FEF3C7;
+  --sem-warn-fg: #92400E;
+  --sem-danger-bg: #FEE4E2;
+  --sem-danger-fg: #B42318;
+  --sem-info-bg: #DCEBFF;
+  --sem-info-fg: #1D4ED8;
+
   --green-900: #14532D;
   --green-700: #1E6B43;
   --green-500: #2E8B57;
@@ -137,6 +154,14 @@
   --mint-100: #163524;
   --amber-bg: #362912;
   --blue-bg: #172844;
+  --sem-success-bg: #163524;
+  --sem-success-fg: #9BF5A8;
+  --sem-warn-bg: #362912;
+  --sem-warn-fg: #FCD34D;
+  --sem-danger-bg: #451A1A;
+  --sem-danger-fg: #FCA5A5;
+  --sem-info-bg: #172844;
+  --sem-info-fg: #93C5FD;
   --glass-overlay: rgba(4, 10, 7, 0.58);
   --glass-surface: rgba(20, 32, 25, 0.86);
   --glass-modal-solid: rgba(19, 29, 23, 0.97);
