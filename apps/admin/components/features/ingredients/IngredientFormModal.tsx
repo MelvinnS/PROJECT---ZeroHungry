@@ -13,10 +13,19 @@ import {
 } from "lucide-react";
 import {
   DEFAULT_BANANA_THUMBNAIL,
-  INGREDIENT_CATEGORIES,
   type IngredientItem,
   type StorageTemperature,
 } from "@/lib/dashboard-data";
+import {
+  DEFAULT_INGREDIENT_CATEGORIES,
+  formatShelfLifeId,
+  ingredientCategoriesAdapter,
+  normalizeLegacyCategory,
+  parseShelfLife,
+  type IngredientCategoryItem,
+  type ShelfLifeUnit,
+} from "@/lib/data/ingredient-categories";
+import { CategoryCombobox } from "@/components/features/ingredients/CategoryCombobox";
 import {
   MAX_SOP_NOTES_LENGTH,
   MIN_PHOTO_DIMENSION,
@@ -28,7 +37,6 @@ import {
 import { useAdminStore } from "@/lib/admin-store";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
-import { GlassSelect } from "@/components/ui/GlassSelect";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 interface IngredientFormModalProps {
@@ -51,7 +59,7 @@ function buildInitialValues(item?: IngredientItem | null): IngredientFormValues 
   if (item) {
     return {
       name: item.name,
-      category: item.category,
+      category: normalizeLegacyCategory(item.category),
       shelfLife: item.shelfLife,
       temperature: item.temperature,
       portionFactor: String(item.portionFactor),
@@ -62,8 +70,8 @@ function buildInitialValues(item?: IngredientItem | null): IngredientFormValues 
   }
   return {
     name: "",
-    category: "Buah Segar & Olahan",
-    shelfLife: "",
+    category: "Buah Segar",
+    shelfLife: "4 Hari",
     temperature: "fridge",
     portionFactor: "",
     carbonFactor: "",
@@ -88,6 +96,23 @@ export function IngredientFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
+  const [categories, setCategories] = useState<IngredientCategoryItem[]>(
+    DEFAULT_INGREDIENT_CATEGORIES
+  );
+  const parsedInitShelf = parseShelfLife(values.shelfLife);
+  const [shelfAmount, setShelfAmount] = useState(parsedInitShelf.amount || "4");
+  const [shelfUnit, setShelfUnit] = useState<ShelfLifeUnit>(parsedInitShelf.unit);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    ingredientCategoriesAdapter.list().then((list) => {
+      if (active && list.length > 0) setCategories(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -102,7 +127,10 @@ export function IngredientFormModal({
     if (!isOpen) return;
     const raf = window.requestAnimationFrame(() => {
       const init = buildInitialValues(editingItem);
+      const parsed = parseShelfLife(init.shelfLife);
       setValues(init);
+      setShelfAmount(parsed.amount || "4");
+      setShelfUnit(parsed.unit);
       setInitialSnapshot(JSON.stringify(init));
       setErrors({});
       setPhotoError(null);
@@ -357,32 +385,24 @@ export function IngredientFormModal({
             </div>
 
             <div className="min-w-0">
-              <label
-                htmlFor="ing-category"
-                className="block text-[12px] font-medium text-ink mb-1"
-              >
+              <label className="block text-[12px] font-medium text-ink mb-1">
                 Kategori Komoditas
               </label>
-              <GlassSelect
-                id="ing-category"
+              <CategoryCombobox
                 value={values.category}
-                onChange={(val) =>
-                  setValues((v) => ({
-                    ...v,
-                    category: val as IngredientFormValues["category"],
-                  }))
-                }
-                options={INGREDIENT_CATEGORIES.map((cat) => ({
-                  value: cat,
-                  label: cat,
-                }))}
+                categories={categories}
+                onChange={(val) => setValues((v) => ({ ...v, category: val }))}
+                onCreateCategory={(created) => {
+                  const next = [...categories, created];
+                  setCategories(next);
+                  void ingredientCategoriesAdapter.save(next);
+                }}
                 ariaLabel="Kategori Komoditas"
-                className="h-[36px] w-full"
               />
             </div>
           </div>
 
-          {/* Grid 2 Kolom: Umur Simpan + Rekomendasi Kondisi Suhu */}
+          {/* Grid 2 Kolom: Umur Simpan (Angka + Satuan) + Rekomendasi Kondisi Suhu */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div
               key={`shelf-${errors.shelfLife ? shakeKey : 0}`}
@@ -394,24 +414,52 @@ export function IngredientFormModal({
               >
                 Umur Simpan Higienis (SOP)
               </label>
-              <input
-                ref={shelfLifeRef}
-                id="ing-shelf-life"
-                type="text"
-                value={values.shelfLife}
-                onChange={(e) => {
-                  setValues((v) => ({ ...v, shelfLife: e.target.value }));
-                  if (errors.shelfLife)
-                    setErrors((er) => ({ ...er, shelfLife: undefined }));
-                }}
-                placeholder="Contoh: 4 Hari"
-                aria-invalid={Boolean(errors.shelfLife)}
-                className={`h-[36px] w-full rounded-[10px] bg-bg-input px-3 text-[13px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 ${
-                  errors.shelfLife
-                    ? "ring-2 ring-[#D92D20]"
-                    : "focus:ring-[#1E6B43]"
-                }`}
-              />
+              <div className="flex gap-1.5">
+                <input
+                  ref={shelfLifeRef}
+                  id="ing-shelf-life"
+                  type="number"
+                  min={0.5}
+                  step="0.5"
+                  value={shelfAmount}
+                  onChange={(e) => {
+                    const amt = e.target.value;
+                    setShelfAmount(amt);
+                    setValues((v) => ({
+                      ...v,
+                      shelfLife: amt ? formatShelfLifeId(amt, shelfUnit) : "",
+                    }));
+                    if (errors.shelfLife)
+                      setErrors((er) => ({ ...er, shelfLife: undefined }));
+                  }}
+                  placeholder="4"
+                  aria-invalid={Boolean(errors.shelfLife)}
+                  className={`h-[36px] w-24 rounded-[10px] bg-bg-input px-3 text-[13px] text-ink tabular-nums placeholder:text-muted focus:outline-none focus:ring-2 ${
+                    errors.shelfLife
+                      ? "ring-2 ring-[#D92D20]"
+                      : "focus:ring-[#1E6B43]"
+                  }`}
+                />
+                <select
+                  aria-label="Satuan umur simpan"
+                  value={shelfUnit}
+                  onChange={(e) => {
+                    const nextUnit = e.target.value as ShelfLifeUnit;
+                    setShelfUnit(nextUnit);
+                    setValues((v) => ({
+                      ...v,
+                      shelfLife: shelfAmount
+                        ? formatShelfLifeId(shelfAmount, nextUnit)
+                        : "",
+                    }));
+                  }}
+                  className="h-[36px] flex-1 rounded-[10px] border border-[var(--border)] bg-bg-input px-2.5 text-[13px] text-ink"
+                >
+                  <option value="hari">Hari</option>
+                  <option value="minggu">Minggu</option>
+                  <option value="bulan">Bulan</option>
+                </select>
+              </div>
               {errors.shelfLife ? (
                 <p role="alert" className="mt-1 text-xs text-[#D92D20]">
                   {errors.shelfLife}

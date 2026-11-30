@@ -74,13 +74,9 @@ export interface NotificationItemData {
 
 export type StorageTemperature = "room" | "fridge" | "freezer";
 
-export type IngredientCategory =
-  | "Buah Segar & Olahan"
-  | "Sayuran Hijau"
-  | "Protein Hewani"
-  | "Protein Nabati"
-  | "Produk Dairy"
-  | "Beras & Karbohidrat";
+import { DEFAULT_INGREDIENT_CATEGORIES } from "@/lib/data/ingredient-categories";
+
+export type IngredientCategory = string;
 
 export interface IngredientItem {
   id: string;
@@ -96,14 +92,8 @@ export interface IngredientItem {
   isNew?: boolean;
 }
 
-export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
-  "Buah Segar & Olahan",
-  "Sayuran Hijau",
-  "Protein Hewani",
-  "Protein Nabati",
-  "Produk Dairy",
-  "Beras & Karbohidrat",
-];
+export const INGREDIENT_CATEGORIES: IngredientCategory[] =
+  DEFAULT_INGREDIENT_CATEGORIES.map((c) => c.name);
 
 export function formatNumberID(value: number): string {
   return new Intl.NumberFormat("id-ID").format(value);
