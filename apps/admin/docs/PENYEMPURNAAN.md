@@ -53,3 +53,9 @@ Ringkas: 7 file / 711 baris kode mati & duplikat dihapus; utilitas format disatu
 - Mengganti thumbnail pisang seragam pada seluruh baris komoditas menjadi lencana ikon kategori berwarna `36×36px` (sesuai kategori komoditas; foto kustom tetap tampil bila diunggah).
 - Menambahkan **Panel Informasi Kategori** (`CategoryInfoPanel.tsx`: popover desktop & bottom sheet mobile, animasi 180ms, Esc menutup, statistik live dari store lewat `computeCategoryStats`, contoh bahan klikable, tips penyimpanan, tombol `"Filter tabel ke kategori ini"` & `"Kelola"`) serta **Drawer Detail Bahan**.
 - Verifikasi screenshot 1440 & 360: 0 cacat visual, 0 overflow, 0 error.
+
+### Bagian 5 — Moderasi Resep (`/admin/resep/moderasi`)
+- Menghapus tombol `"Pilih"` beserta seluruh mode pilih massal, checkbox kartu, `"Pilih semua"`, bar aksi massal melayang, dan dialog konfirmasi massal dari `RecipeModerationPage.tsx`.
+- Merapikan toolbar filter menjadi 1 baris lega (`Cari judul atau kontributor` lebar 326px tidak terpotong + `Kategori Surplus` + `Urutkan`).
+- Mengubah tab ke gaya garis-bawah (`Semua Resep | Moderasi Kiriman [aktif] | Pedoman Kurasi`) yang sinkron dengan rute aktif.
+- Verifikasi screenshot 1440: 0 cacat visual, 0 overflow, 0 error.
