@@ -42,7 +42,7 @@ export const FaqSection: React.FC = () => {
             <Reveal>
               <div>
                 {/* Badge [?] PERTANYAAN UMUM */}
-                <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#111111] bg-[#F7B731] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_0px_#111111] px-3.5 py-1.5 rounded-full mb-4 select-none">
+                <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-white bg-[#133E2B] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_0px_#111111] px-3.5 py-1.5 rounded-full mb-4 select-none">
                   <span className="font-mono text-sm leading-none">[?]</span>
                   <span>PERTANYAAN UMUM</span>
                 </div>
@@ -62,7 +62,7 @@ export const FaqSection: React.FC = () => {
                 {/* Tombol Aksi Pill dengan border & shadow tegas */}
                 <Link
                   href="/coba-cepat"
-                  className="inline-flex items-center gap-2.5 bg-[#F7B731] hover:bg-[#eab02c] text-[#111111] font-black text-sm sm:text-base px-7 py-3.5 rounded-full border-2 border-[#111111] shadow-[3.5px_3.5px_0px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all min-h-[48px]"
+                  className="inline-flex items-center gap-2.5 bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-black text-sm sm:text-base px-7 py-3.5 rounded-full border-2 border-[#111111] shadow-[3.5px_3.5px_0px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all min-h-[48px]"
                 >
                   <span>Coba Sekarang</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />

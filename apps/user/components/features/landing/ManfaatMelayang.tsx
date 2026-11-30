@@ -61,7 +61,7 @@ export const ManfaatMelayang: React.FC = () => {
           {/* Kiri: Judul + chip */}
           <Reveal>
             <div className="max-w-lg">
-              <div className="inline-block text-xs font-bold uppercase tracking-widest text-[#1B6B3A] bg-[#E8F5EC] px-3 py-1 rounded-full mb-4">
+              <div className="inline-block text-xs font-bold uppercase tracking-widest text-white bg-[#133E2B] px-3 py-1 rounded-full mb-4">
                 Fitur Utama
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111111] tracking-tight leading-tight mb-4">
@@ -74,7 +74,7 @@ export const ManfaatMelayang: React.FC = () => {
                 {CHIPS.map((chip) => (
                   <span
                     key={chip}
-                    className="inline-block text-xs font-semibold text-[#1B6B3A] bg-[#E8F5EC] border border-[#1B6B3A]/20 px-3 py-1.5 rounded-full"
+                    className="inline-block text-xs font-semibold text-white bg-[#133E2B] border border-[#133E2B] px-3 py-1.5 rounded-full"
                   >
                     {chip}
                   </span>
@@ -91,8 +91,8 @@ export const ManfaatMelayang: React.FC = () => {
                   className="feat-float bg-white rounded-[24px] shadow-sm border border-black/[0.06] p-5 flex flex-col items-start gap-3"
                   style={{ animation: `${f.floatAnim} ${4 + f.delay / 100}s ease-in-out infinite` }}
                 >
-                  <div className="w-12 h-12 rounded-2xl bg-[#E8F5EC] flex items-center justify-center">
-                    <f.icon className="w-6 h-6 text-[#1B6B3A]" />
+                  <div className="w-12 h-12 rounded-2xl bg-[#133E2B] flex items-center justify-center">
+                    <f.icon className="w-6 h-6 text-white" />
                   </div>
                   <div>
                     <div className="font-bold text-sm text-[#111111] mb-1">{f.judul}</div>

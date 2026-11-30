@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { ChefHat } from "lucide-react";
 
@@ -21,17 +21,21 @@ export const FoodImage: React.FC<FoodImageProps> = ({
 }) => {
   const [hasError, setHasError] = useState(false);
 
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
   if (hasError || !src) {
     return (
       <div
-        className={`w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#E8F5EC] to-[#D5EEDB] text-primary select-none ${className}`}
+        className={`w-full h-full flex flex-col items-center justify-center bg-[#133E2B] text-white select-none ${className}`}
         aria-label={alt}
         role="img"
       >
-        <div className="w-12 h-12 rounded-full bg-white/80 shadow-xs flex items-center justify-center mb-1">
+        <div className="w-12 h-12 rounded-full bg-white/15 shadow-xs flex items-center justify-center mb-1">
           <ChefHat className="w-6 h-6 stroke-[1.8]" />
         </div>
-        <span className="text-[11px] font-semibold tracking-wider uppercase text-primary/80">
+        <span className="text-[11px] font-semibold tracking-wider uppercase text-white/80">
           Olahan Pangan
         </span>
       </div>

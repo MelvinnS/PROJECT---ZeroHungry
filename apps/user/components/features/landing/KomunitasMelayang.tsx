@@ -38,11 +38,11 @@ const AvatarSvg: React.FC<AvatarSvgProps> = ({ color, size = 48 }) => (
 
 const AVATARS = [
   { color: "#1B6B3A", size: 52, style: { top: "8%", left: "15%", animName: "av-a" }, delay: 0 },
-  { color: "#F7B731", size: 42, style: { top: "6%", left: "55%", animName: "av-b" }, delay: 0.8 },
-  { color: "#3B82F6", size: 38, style: { top: "60%", left: "8%", animName: "av-c" }, delay: 1.2 },
+  { color: "#133E2B", size: 42, style: { top: "6%", left: "55%", animName: "av-b" }, delay: 0.8 },
+  { color: "#0F4D2E", size: 38, style: { top: "60%", left: "8%", animName: "av-c" }, delay: 1.2 },
   { color: "#0F4D2E", size: 48, style: { top: "62%", left: "52%", animName: "av-d" }, delay: 0.4 },
-  { color: "#10B981", size: 36, style: { top: "35%", left: "72%", animName: "av-e" }, delay: 1.6 },
-  { color: "#F7B731", size: 44, style: { top: "35%", left: "8%", animName: "av-f" }, delay: 0.6 },
+  { color: "#1B6B3A", size: 36, style: { top: "35%", left: "72%", animName: "av-e" }, delay: 1.6 },
+  { color: "#133E2B", size: 44, style: { top: "35%", left: "8%", animName: "av-f" }, delay: 0.6 },
 ];
 
 const GELEMBUNG = [
@@ -85,7 +85,7 @@ export const KomunitasMelayang: React.FC = () => {
             viewBox="0 0 400 400"
             fill="none"
           >
-            <circle cx="200" cy="200" r="50" stroke="#F7B731" strokeWidth="1.5" strokeDasharray="3 3" />
+            <circle cx="200" cy="200" r="50" stroke="#1B6B3A" strokeWidth="1.5" strokeDasharray="3 3" />
             <circle cx="200" cy="200" r="95" stroke="white" strokeWidth="1.5" />
             <circle cx="200" cy="200" r="140" stroke="white" strokeWidth="1.5" />
             <circle cx="200" cy="200" r="185" stroke="white" strokeWidth="1.5" />
@@ -95,16 +95,16 @@ export const KomunitasMelayang: React.FC = () => {
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Kiri: Rating Bintang + Kutipan Utama + Aksi */}
             <div className="lg:col-span-7 flex flex-col items-start">
-              {/* Baris Rating 5 Bintang Emas & Label */}
+              {/* Baris Rating 5 Bintang Hijau & Label */}
               <div className="flex items-center gap-3 mb-6">
-                <div className="flex items-center gap-1.5 text-[#F7B731]" aria-label="Rating 5 bintang">
+                <div className="flex items-center gap-1.5 text-[#2E9B56]" aria-label="Rating 5 bintang">
                   {[...Array(5)].map((_, i) => (
                     <span key={i} className="text-xl sm:text-2xl leading-none select-none">
                       ★
                     </span>
                   ))}
                 </div>
-                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#E8F5EC] bg-white/10 border border-white/15 px-3 py-1 rounded-full">
+                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-white bg-[#133E2B] border border-[#1B6B3A] px-3 py-1 rounded-full">
                   Bergabung Sekarang
                 </span>
               </div>
@@ -112,14 +112,14 @@ export const KomunitasMelayang: React.FC = () => {
               {/* Kutipan / Headline Utama bergaya Photo 1 */}
               <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.2] mb-6">
                 “Dapur Peduli Memanggil,{" "}
-                <span className="text-[#F7B731] font-serif italic underline decoration-[#F7B731] decoration-2 underline-offset-4">
+                <span className="text-[#2E9B56] font-serif italic underline decoration-[#2E9B56] decoration-2 underline-offset-4">
                   Jangan Tunda Lagi.
                 </span>”
               </h2>
 
               {/* Subteks / Attribution bergaya “— NAMA” */}
               <div className="flex items-start gap-3 text-white/75 text-sm sm:text-base font-normal leading-relaxed mb-8 max-w-xl">
-                <span className="text-[#F7B731] font-black text-lg select-none leading-none mt-0.5">
+                <span className="text-[#2E9B56] font-black text-lg select-none leading-none mt-0.5">
                   —
                 </span>
                 <p>
@@ -131,7 +131,7 @@ export const KomunitasMelayang: React.FC = () => {
               {/* Tombol Aksi */}
               <Link
                 href="/daftar"
-                className="inline-flex items-center gap-2.5 bg-[#F7B731] hover:bg-[#e6a827] text-[#111111] font-black px-8 py-4 rounded-full text-sm sm:text-base transition-all min-h-[48px] shadow-lg active:scale-95"
+                className="inline-flex items-center gap-2.5 bg-[#1B6B3A] hover:bg-[#133E2B] text-white font-black px-8 py-4 rounded-full text-sm sm:text-base transition-all min-h-[48px] shadow-lg active:scale-95"
               >
                 <span>Mulai Menyelamatkan</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />

@@ -6,7 +6,7 @@ interface LogoProps {
   width?: number;
   height?: number;
   size?: number;
-  variant?: "default" | "white";
+  variant?: "default" | "light" | "white";
 }
 
 export const Logo: React.FC<LogoProps> = ({
@@ -18,6 +18,7 @@ export const Logo: React.FC<LogoProps> = ({
 }) => {
   const finalWidth = size ? size * 3.2 : width;
   const finalHeight = size ? size : height;
+  const isLight = variant === "light" || variant === "white";
 
   return (
     <div
@@ -25,14 +26,12 @@ export const Logo: React.FC<LogoProps> = ({
       aria-label="Logo Sirkula"
     >
       <Image
-        src="/images/logo-sirkula.png"
+        src={isLight ? "/images/logo-sirkula-light.png" : "/images/logo-sirkula.png"}
         alt="Sirkula Logo"
         width={finalWidth}
         height={finalHeight}
         priority
-        className={`object-contain h-auto w-auto max-h-[46px] ${
-          variant === "white" ? "brightness-0 invert" : ""
-        }`}
+        className="object-contain h-auto w-auto max-h-[46px]"
       />
     </div>
   );

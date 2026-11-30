@@ -57,15 +57,7 @@ export const Hero: React.FC = () => {
       className="relative py-12 md:py-20 overflow-hidden"
       aria-label="Hero"
     >
-      {/* Background Soft Glow */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 50% at 85% 20%, #E8F5EC77, transparent), radial-gradient(ellipse 40% 40% at 15% 85%, #E8F5EC44, transparent)",
-        }}
-      />
+      {/* Background Soft Glow removed for clean white */}
 
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
@@ -121,10 +113,10 @@ export const Hero: React.FC = () => {
           {/* Kolom Kanan: Mockup Smartphone 3D (Foto 1) di atas Lingkaran Mint (Foto 2) */}
           <div className="lg:col-span-5 flex justify-center items-center py-4 lg:py-0">
             <div className="relative flex items-center justify-center select-none w-full max-w-[380px]">
-              {/* Lingkaran Mint Organik Dekoratif di Belakang HP (Foto 2) */}
+              {/* Lingkaran Hijau Gelap Dekoratif di Belakang HP */}
               <div
                 aria-hidden="true"
-                className="absolute w-[300px] h-[300px] sm:w-[380px] sm:h-[380px] rounded-full bg-gradient-to-br from-[#E2F4E8] via-[#D0EED9] to-transparent opacity-85 -z-10"
+                className="absolute w-[300px] h-[300px] sm:w-[380px] sm:h-[380px] rounded-full bg-[#133E2B] -z-10 shadow-xl"
               />
 
               {/* Asset Gambar HP yang dikirimkan user */}

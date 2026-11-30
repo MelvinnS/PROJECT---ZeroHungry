@@ -17,6 +17,7 @@ interface Pin {
   olahan: string;
   bahan: string;
   slug: string;
+  gambar: string;
   deskripsi: string;
   x: number; // 0-1000 dalam viewBox
   y: number; // 0-420 dalam viewBox
@@ -28,6 +29,7 @@ const PINS: Pin[] = [
     olahan: "Mendol Tempe Gurih Daun",
     bahan: "Tempe semangit",
     slug: "mendol-tempe-gurih-daun",
+    gambar: "/images/katalog/mendol-tempe-pedas-gurih.jpg",
     deskripsi:
       "Lauk tradisional khas Jawa Timur dari tempe yang mulai semangit, beraroma daun jeruk dan kencur.",
     x: 580,
@@ -38,6 +40,7 @@ const PINS: Pin[] = [
     olahan: "Tepung Singkong Gurih",
     bahan: "Singkong sisa panen",
     slug: "tepung-singkong-gurih",
+    gambar: "/images/katalog/tepung-singkong-serbaguna.jpg",
     deskripsi:
       "Tepung singkong berbumbu dari sisa panen, siap pakai untuk aneka baluran gorengan renyah.",
     x: 195,
@@ -48,6 +51,7 @@ const PINS: Pin[] = [
     olahan: "Keripik Kulit Pisang Krispi",
     bahan: "Kulit pisang sisa",
     slug: "keripik-kulit-pisang-krispi",
+    gambar: "/images/katalog/keripik-kulit-pisang-krispi.jpg",
     deskripsi:
       "Camilan zero-waste inovatif dari kulit pisang kepok bersih yang direbus dan digoreng renyah.",
     x: 580,
@@ -58,6 +62,7 @@ const PINS: Pin[] = [
     olahan: "Nugget Batang Bayam & Tempe",
     bahan: "Batang bayam dan tempe sisa",
     slug: "nugget-batang-bayam-tempe",
+    gambar: "/images/katalog/nugget-batang-bayam-tempe.jpg",
     deskripsi:
       "Pemanfaatan batang bayam yang kerap terbuang, dicincang bersama tempe gurih bergizi.",
     x: 710,
@@ -68,6 +73,7 @@ const PINS: Pin[] = [
     olahan: "Keripik Singkong Renyah",
     bahan: "Singkong sisa panen",
     slug: "keripik-singkong-renyah",
+    gambar: "/images/katalog/keripik-singkong-renyah.jpg",
     deskripsi:
       "Olahan renyah gurih dari singkong sisa panen atau dapur yang mudah dibuat dan tahan lama.",
     x: 525,
@@ -273,9 +279,10 @@ const KontenKartu: React.FC<KontenKartuProps> = ({ pin }) => (
     </div>
 
     {/* Gambar olahan */}
-    <div className="relative w-full aspect-[3/2] rounded-2xl overflow-hidden bg-[#E8F5EC]">
+    <div className="relative w-full aspect-[3/2] rounded-2xl overflow-hidden bg-[#133E2B]">
       <FoodImage
-        src={`/images/katalog/${pin.slug}.jpg`}
+        key={pin.slug}
+        src={pin.gambar}
         alt={pin.olahan}
         sizes="(max-width:768px) 100vw, 400px"
       />
