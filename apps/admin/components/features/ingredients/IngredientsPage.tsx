@@ -18,6 +18,7 @@ import {
   Trash2,
 } from "lucide-react";
 import {
+  DEFAULT_BANANA_THUMBNAIL,
   formatNumberID,
   type IngredientItem,
   type StorageTemperature,
@@ -32,12 +33,14 @@ import {
   type IngredientCategoryItem,
 } from "@/lib/data/ingredient-categories";
 import { CATEGORY_ICON_MAP } from "@/components/features/ingredients/CategoryCombobox";
+import { CategoryInfoPanel } from "@/components/features/ingredients/CategoryInfoPanel";
 import { useAdminStore } from "@/lib/admin-store";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassSelect } from "@/components/ui/GlassSelect";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { GlassModal } from "@/components/ui/GlassModal";
+import { GlassDrawer } from "@/components/ui/GlassDrawer";
 import { useToast } from "@/components/ui/ToastProvider";
 
 interface IngredientsPageProps {
@@ -105,6 +108,13 @@ export function IngredientsPage({
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<IngredientItem | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
+
+  // Panel Informasi Kategori & Drawer Detail Bahan
+  const [activeCatInfo, setActiveCatInfo] = useState<{
+    name: string;
+    anchorRect: DOMRect | null;
+  } | null>(null);
+  const [detailItem, setDetailItem] = useState<IngredientItem | null>(null);
 
   // Modal Kelola Kategori
   const [manageCatOpen, setManageCatOpen] = useState(false);
@@ -177,7 +187,7 @@ export function IngredientsPage({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "database-bahan-food-rescue.csv";
+    a.download = "database-bahan-sirkula.csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -492,18 +502,44 @@ export function IngredientsPage({
                           className="h-4 w-4 accent-[#1E6B43] cursor-pointer"
                         />
                       </td>
-                      {/* 2. Komoditas (foto 36px, nama, SKU) */}
+                      {/* 2. Komoditas (foto kustom atau ikon kategori 36px, nama klikable, SKU) */}
                       <td className="py-2 px-3">
-                        <div className="flex items-center gap-2.5 min-w-0 max-w-[230px]">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.photoUrl}
-                            alt={item.name}
-                            className="h-9 w-9 shrink-0 rounded-[8px] object-cover bg-bg-card border border-[var(--border)]"
-                          />
-                          <div className="min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0 max-w-[240px]">
+                          {item.photoUrl && item.photoUrl !== DEFAULT_BANANA_THUMBNAIL ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={item.photoUrl}
+                              alt={item.name}
+                              className="h-9 w-9 shrink-0 rounded-[9px] object-cover bg-bg-card border border-[var(--border)]"
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) =>
+                                setActiveCatInfo({
+                                  name: displayCat,
+                                  anchorRect: e.currentTarget.getBoundingClientRect(),
+                                })
+                              }
+                              title={`Lihat info kategori ${displayCat}`}
+                              aria-label={`Lihat info kategori ${displayCat}`}
+                              className="h-9 w-9 shrink-0 rounded-[9px] flex items-center justify-center border transition-transform hover:scale-105 cursor-pointer"
+                              style={{
+                                backgroundColor: `${catMeta?.color ?? "#1E6B43"}18`,
+                                borderColor: `${catMeta?.color ?? "#1E6B43"}38`,
+                                color: catMeta?.color ?? "#1E6B43",
+                              }}
+                            >
+                              <CatIcon className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setDetailItem(item)}
+                            className="min-w-0 text-left group cursor-pointer"
+                          >
                             <p
-                              className="font-semibold text-ink truncate leading-tight"
+                              className="font-semibold text-ink truncate leading-tight group-hover:text-[#1E6B43] transition-colors"
                               title={item.name}
                             >
                               {item.name}
@@ -511,20 +547,30 @@ export function IngredientsPage({
                             <p className="text-[11px] text-muted tabular-nums">
                               {item.sku}
                             </p>
-                          </div>
+                          </button>
                         </div>
                       </td>
-                      {/* 3. Kategori */}
+                      {/* 3. Kategori (klik -> Panel Informasi Kategori) */}
                       <td className="py-2 px-3 whitespace-nowrap">
-                        <span className="inline-flex h-[24px] items-center gap-1.5 rounded-full bg-[var(--bg-soft)] border border-[var(--border)] px-2.5 text-[11px] font-semibold text-ink">
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            setActiveCatInfo({
+                              name: displayCat,
+                              anchorRect: e.currentTarget.getBoundingClientRect(),
+                            })
+                          }
+                          title={`Buka informasi kategori ${displayCat}`}
+                          className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-[var(--bg-soft)] border border-[var(--border)] px-2.5 text-[11px] font-semibold text-ink hover:border-[#1E6B43]/50 hover:bg-[var(--mint-50)] transition-colors cursor-pointer"
+                        >
                           <span
-                            className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-white"
+                            className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-white shrink-0"
                             style={{ backgroundColor: catMeta?.color ?? "#1E6B43" }}
                           >
-                            <CatIcon className="h-2.5 w-2.5" />
+                            <CatIcon className="h-2.5 w-2.5" aria-hidden="true" />
                           </span>
                           <span>{displayCat}</span>
-                        </span>
+                        </button>
                       </td>
                       {/* 4. Umur Simpan */}
                       <td className="py-2 px-3 font-medium text-ink whitespace-nowrap tabular-nums">
@@ -594,6 +640,10 @@ export function IngredientsPage({
           {filtered.map((item) => {
             const tempInfo = TEMP_BADGE[item.temperature];
             const displayCat = normalizeLegacyCategory(item.category);
+            const catMeta = categoryByName.get(displayCat);
+            const CatIcon = catMeta
+              ? CATEGORY_ICON_MAP[catMeta.icon] ?? Tag
+              : Tag;
             return (
               <div
                 key={item.id}
@@ -601,20 +651,45 @@ export function IngredientsPage({
               >
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.photoUrl}
-                      alt={item.name}
-                      className="h-10 w-10 shrink-0 rounded-[8px] object-cover border border-[var(--border)]"
-                    />
-                    <div className="min-w-0">
+                    {item.photoUrl && item.photoUrl !== DEFAULT_BANANA_THUMBNAIL ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={item.photoUrl}
+                        alt={item.name}
+                        className="h-10 w-10 shrink-0 rounded-[9px] object-cover border border-[var(--border)]"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) =>
+                          setActiveCatInfo({
+                            name: displayCat,
+                            anchorRect: e.currentTarget.getBoundingClientRect(),
+                          })
+                        }
+                        aria-label={`Lihat info kategori ${displayCat}`}
+                        className="h-10 w-10 shrink-0 rounded-[9px] flex items-center justify-center border cursor-pointer"
+                        style={{
+                          backgroundColor: `${catMeta?.color ?? "#1E6B43"}18`,
+                          borderColor: `${catMeta?.color ?? "#1E6B43"}38`,
+                          color: catMeta?.color ?? "#1E6B43",
+                        }}
+                      >
+                        <CatIcon className="h-4.5 w-4.5" aria-hidden="true" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setDetailItem(item)}
+                      className="min-w-0 text-left cursor-pointer"
+                    >
                       <p className="text-[13px] font-semibold text-ink truncate">
                         {item.name}
                       </p>
                       <p className="text-[11px] text-muted">
                         {item.sku} &bull; {item.shelfLife.replace(".", ",")}
                       </p>
-                    </div>
+                    </button>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <GlassButton
@@ -636,9 +711,19 @@ export function IngredientsPage({
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-[11px]">
-                  <span className="rounded-full bg-[var(--mint-100)] px-2.5 py-0.5 font-semibold text-[#1E6B43]">
-                    {displayCat}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) =>
+                      setActiveCatInfo({
+                        name: displayCat,
+                        anchorRect: e.currentTarget.getBoundingClientRect(),
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-full bg-[var(--mint-100)] px-2.5 py-0.5 font-semibold text-[#1E6B43] cursor-pointer"
+                  >
+                    <CatIcon className="h-3 w-3" aria-hidden="true" />
+                    <span>{displayCat}</span>
+                  </button>
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-semibold ${tempInfo.className}`}
                   >
@@ -877,6 +962,157 @@ export function IngredientsPage({
           Suhu Penyimpanan, Rasio Porsi/kg, dan Jejak Karbon (format angka id-ID).
         </p>
       </GlassModal>
+
+      {/* Panel Informasi Kategori (Popover desktop / Bottom sheet mobile) */}
+      <CategoryInfoPanel
+        categoryName={activeCatInfo?.name ?? null}
+        categoryMeta={
+          activeCatInfo ? categoryByName.get(activeCatInfo.name) : undefined
+        }
+        anchorRect={activeCatInfo?.anchorRect ?? null}
+        ingredients={ingredients}
+        onClose={() => setActiveCatInfo(null)}
+        onFilterCategory={(catName) => {
+          setCategoryFilter(catName);
+          setCurrentPage(1);
+          showToast({
+            message: `Tabel difilter ke kategori "${catName}".`,
+            tone: "info",
+          });
+        }}
+        onManageCategories={() => setManageCatOpen(true)}
+        onSelectIngredient={(item) => setDetailItem(item)}
+      />
+
+      {/* Drawer Detail Bahan */}
+      <GlassDrawer
+        isOpen={Boolean(detailItem)}
+        onClose={() => setDetailItem(null)}
+        title={detailItem?.name ?? "Detail Bahan Pangan"}
+        subtitle={
+          detailItem
+            ? `${detailItem.sku} · ${normalizeLegacyCategory(detailItem.category)}`
+            : undefined
+        }
+      >
+        {detailItem ? (
+          (() => {
+            const displayCat = normalizeLegacyCategory(detailItem.category);
+            const catMeta = categoryByName.get(displayCat);
+            const CatIcon = catMeta
+              ? CATEGORY_ICON_MAP[catMeta.icon] ?? Tag
+              : Tag;
+            const tempInfo = TEMP_BADGE[detailItem.temperature];
+            const TempIcon = tempInfo.Icon;
+            return (
+              <div className="space-y-4 text-[12.5px]">
+                <div className="flex items-center gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--bg-soft)] p-3">
+                  {detailItem.photoUrl &&
+                  detailItem.photoUrl !== DEFAULT_BANANA_THUMBNAIL ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={detailItem.photoUrl}
+                      alt={detailItem.name}
+                      className="h-14 w-14 shrink-0 rounded-[12px] object-cover border border-[var(--border)]"
+                    />
+                  ) : (
+                    <div
+                      className="h-14 w-14 shrink-0 rounded-[12px] flex items-center justify-center border"
+                      style={{
+                        backgroundColor: `${catMeta?.color ?? "#1E6B43"}18`,
+                        borderColor: `${catMeta?.color ?? "#1E6B43"}40`,
+                        color: catMeta?.color ?? "#1E6B43",
+                      }}
+                    >
+                      <CatIcon className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[14px] font-bold text-ink truncate">
+                      {detailItem.name}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-[var(--bg-card)] border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold text-ink">
+                        {displayCat}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${tempInfo.className}`}
+                      >
+                        <TempIcon className="h-3 w-3" aria-hidden={true} />
+                        {tempInfo.label}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] p-3">
+                    <p className="text-[11px] text-muted">Umur Simpan Standar</p>
+                    <p className="mt-0.5 text-[15px] font-bold text-ink tabular-nums">
+                      {detailItem.shelfLife.replace(".", ",")}
+                    </p>
+                  </div>
+                  <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] p-3">
+                    <p className="text-[11px] text-muted">Konversi Porsi</p>
+                    <p className="mt-0.5 text-[15px] font-bold text-ink tabular-nums">
+                      {formatDecimalId(detailItem.portionFactor, 1)} porsi/kg
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-[10px] border border-[var(--border)] bg-[var(--mint-50)] p-3 space-y-1">
+                  <p className="text-[11px] font-semibold text-[#1E6B43] dark:text-[#9BF5A8]">
+                    Faktor Jejak Karbon
+                  </p>
+                  <p className="text-[16px] font-bold text-ink tabular-nums">
+                    {formatDecimalId(detailItem.carbonFactor, 2)} kg CO₂e / kg bahan
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    Rumus: Berat diselamatkan (kg) &times;{" "}
+                    {formatDecimalId(detailItem.carbonFactor, 2)} kg CO₂e.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <p className="text-[11.5px] font-semibold text-ink">
+                    Catatan SOP Penyimpanan &amp; Inspeksi
+                  </p>
+                  <p className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] p-3 text-[12px] leading-relaxed text-[var(--text-2)]">
+                    {detailItem.notes || "Belum ada catatan SOP khusus untuk komoditas ini."}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 pt-2 border-t border-[var(--border)]">
+                  <GlassButton
+                    variant="primary"
+                    onClick={() => {
+                      const target = detailItem;
+                      setDetailItem(null);
+                      onOpenEditModal(target);
+                    }}
+                    className="h-[36px] flex-1 px-3 text-[12.5px]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Ubah Bahan</span>
+                  </GlassButton>
+                  <GlassButton
+                    variant="outline"
+                    onClick={() => {
+                      const target = detailItem;
+                      setDetailItem(null);
+                      setDeleteTarget(target);
+                    }}
+                    className="h-[36px] px-3 text-[12.5px] text-[#D92D20]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Hapus</span>
+                  </GlassButton>
+                </div>
+              </div>
+            );
+          })()
+        ) : null}
+      </GlassDrawer>
     </div>
   );
 }

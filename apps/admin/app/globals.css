@@ -895,3 +895,18 @@ body[data-modal-open="true"] .admin-blur-target {
   color: var(--muted) !important;
   margin: 0 8px 8px 0 !important;
 }
+
+@keyframes category-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-category-panel {
+  animation: category-panel-in 180ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}

@@ -25,7 +25,10 @@ import {
   type IngredientCategoryItem,
   type ShelfLifeUnit,
 } from "@/lib/data/ingredient-categories";
-import { CategoryCombobox } from "@/components/features/ingredients/CategoryCombobox";
+import {
+  CATEGORY_ICON_MAP,
+  CategoryCombobox,
+} from "@/components/features/ingredients/CategoryCombobox";
 import {
   MAX_SOP_NOTES_LENGTH,
   MIN_PHOTO_DIMENSION,
@@ -76,7 +79,7 @@ function buildInitialValues(item?: IngredientItem | null): IngredientFormValues 
     portionFactor: "",
     carbonFactor: "",
     notes: "",
-    photoUrl: DEFAULT_BANANA_THUMBNAIL,
+    photoUrl: "",
   };
 }
 
@@ -239,7 +242,7 @@ export function IngredientFormModal({
         maxWidthClass="max-w-[500px]"
         showTitleDot
         title={
-          isEditMode ? "Edit Bahan Pangan" : "+ Tambah Bahan Pangan Baru"
+          isEditMode ? "Ubah Bahan Pangan" : "Tambah Bahan Pangan Baru"
         }
         description="Masukkan data komoditas pangan untuk standardisasi takaran resep dan audit emisi karbon dapur komunitas."
         footer={
@@ -301,18 +304,43 @@ export function IngredientFormModal({
           >
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={values.photoUrl}
-                  alt="Preview foto komoditas"
-                  className="h-14 w-14 shrink-0 rounded-xl object-cover bg-bg-inner border border-[var(--border)]"
-                />
+                {values.photoUrl && values.photoUrl !== DEFAULT_BANANA_THUMBNAIL ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={values.photoUrl}
+                    alt="Pratinjau foto komoditas"
+                    className="h-14 w-14 shrink-0 rounded-xl object-cover bg-bg-inner border border-[var(--border)]"
+                  />
+                ) : (
+                  (() => {
+                    const activeCat = categories.find(
+                      (c) => c.name === normalizeLegacyCategory(values.category)
+                    );
+                    const CatIcon = activeCat
+                      ? CATEGORY_ICON_MAP[activeCat.icon] ?? Leaf
+                      : Leaf;
+                    const color = activeCat?.color ?? "#1E6B43";
+                    return (
+                      <div
+                        className="h-14 w-14 shrink-0 rounded-xl flex items-center justify-center border"
+                        style={{
+                          backgroundColor: `${color}18`,
+                          borderColor: `${color}40`,
+                          color,
+                        }}
+                        aria-label={`Ikon kategori ${values.category}`}
+                      >
+                        <CatIcon className="h-6 w-6" aria-hidden="true" />
+                      </div>
+                    );
+                  })()
+                )}
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-ink">
-                    Foto Komoditas Standar
+                    Foto Komoditas (Opsional)
                   </p>
                   <p className="mt-0.5 text-[11px] text-muted leading-snug line-clamp-2">
-                    Format JPG/PNG maks. 2MB. Resolusi minimal 400&times;400 px.
+                    Jika kosong, otomatis memakai ikon kategori. JPG/PNG maks. 2MB (min. 400&times;400 px).
                   </p>
                 </div>
               </div>

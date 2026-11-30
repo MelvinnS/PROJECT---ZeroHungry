@@ -47,3 +47,9 @@ Ringkas: 7 file / 711 baris kode mati & duplikat dihapus; utilitas format disatu
 - Merombak tata letak: banner demo lebar dihapus (dipindah ke lencana topbar), PageHeader 1 primer (`Tambah Akun`) + 1 sekunder (`⋯ Lainnya`), tab garis-bawah, FilterBar 1 baris tinggi seragam `36px`.
 - Tabel sticky header dengan baris 54px, avatar 32px, email/telepon terpisah, wilayah 2 baris, kontribusi `"X disetujui dari Y dikirim"`, 2FA ikon+teks, tombol `"Lihat profil"` + `⋯`, aksi massal melayang.
 - Verifikasi screenshot 1440 & 360: menemukan & memperbaiki 3 cacat mobile (topbar sembunyikan riwayat/tema agar judul utuh, format kontribusi kartu, tombol `"Lihat profil"` + `⋮`); 0 overflow, 0 error.
+
+### Bagian 4 — Modal Tambah Bahan & Database Bahan (`/admin/bahan`)
+- Menghapus awalan `"+"` pada judul modal (`"Tambah Bahan Pangan Baru"` / `"Ubah Bahan Pangan"`), dan mengganti nama ekspor CSV ke `database-bahan-sirkula.csv`.
+- Mengganti thumbnail pisang seragam pada seluruh baris komoditas menjadi lencana ikon kategori berwarna `36×36px` (sesuai kategori komoditas; foto kustom tetap tampil bila diunggah).
+- Menambahkan **Panel Informasi Kategori** (`CategoryInfoPanel.tsx`: popover desktop & bottom sheet mobile, animasi 180ms, Esc menutup, statistik live dari store lewat `computeCategoryStats`, contoh bahan klikable, tips penyimpanan, tombol `"Filter tabel ke kategori ini"` & `"Kelola"`) serta **Drawer Detail Bahan**.
+- Verifikasi screenshot 1440 & 360: 0 cacat visual, 0 overflow, 0 error.
