@@ -24,6 +24,7 @@ import { GlassSelect } from "@/components/ui/GlassSelect";
 import { GlassPopover } from "@/components/ui/GlassPopover";
 import { WilayahPicker } from "@/components/ui/WilayahPicker";
 import { resolveLegacyWilayahText } from "@/lib/data/wilayah";
+import { formatInternationalDisplay } from "@/lib/phone-utils";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAdminStore } from "@/lib/admin-store";
@@ -541,7 +542,7 @@ export function UsersManagementView() {
                             : maskEmail(u.email);
                         const displayPhone =
                           can("pengguna:lihat_kontak_penuh") && revealContacts
-                            ? u.telepon
+                            ? formatInternationalDisplay(u.telepon)
                             : maskPhone(u.telepon);
                         return (
                           <tr key={u.id} className="hover:bg-[var(--bg-soft)]/60">
@@ -569,12 +570,21 @@ export function UsersManagementView() {
                                     .map((w) => w[0])
                                     .join("")}
                                 </span>
-                                <div className="min-w-0">
-                                  <p className="font-semibold text-ink truncate">
+                                <div className="min-w-0 max-w-[240px]">
+                                  <p className="font-semibold text-ink truncate" title={u.nama}>
                                     {u.nama}
                                   </p>
-                                  <p className="text-[11px] text-muted truncate">
-                                    {displayEmail} &bull; {displayPhone}
+                                  <p
+                                    className="text-[11px] text-muted truncate"
+                                    title={displayEmail}
+                                  >
+                                    {displayEmail}
+                                  </p>
+                                  <p
+                                    className="text-[11px] text-muted truncate tabular-nums"
+                                    title={displayPhone}
+                                  >
+                                    {displayPhone}
                                   </p>
                                 </div>
                               </div>

@@ -13,6 +13,7 @@ import {
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PhoneInput } from "@/components/ui/PhoneInput";
 import { useAdminStore, type ThemePreference } from "@/lib/admin-store";
 import {
   validateProfileForm,
@@ -386,22 +387,17 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                     htmlFor="prof-phone"
                     className="block text-[12px] font-medium text-ink mb-1"
                   >
-                    Nomor Telepon (+62)
+                    Nomor Telepon
                   </label>
-                  <input
+                  <PhoneInput
                     id="prof-phone"
-                    type="tel"
                     value={values.phone}
-                    onChange={(e) =>
-                      setValues((v) => ({ ...v, phone: e.target.value }))
+                    onChange={(e164) =>
+                      setValues((v) => ({ ...v, phone: e164 }))
                     }
-                    className="h-[36px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[13px] text-ink"
+                    error={errors.phone ?? null}
+                    ariaLabel="Nomor telepon profil admin"
                   />
-                  {errors.phone ? (
-                    <p role="alert" className="mt-1 text-xs text-[#D92D20]">
-                      {errors.phone}
-                    </p>
-                  ) : null}
                 </div>
               </div>
 

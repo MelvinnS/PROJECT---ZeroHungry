@@ -17,6 +17,8 @@ import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassSelect } from "@/components/ui/GlassSelect";
 import { WilayahPicker } from "@/components/ui/WilayahPicker";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { parseAndValidatePhone } from "@/lib/phone-utils";
 import {
   formatWilayahLabel,
   resolveLegacyWilayahText,
@@ -87,9 +89,10 @@ export function AddUserModal({
       });
       return;
     }
-    if (!/^\+62[0-9]{8,13}$/.test(telepon.replace(/[\s-]/g, ""))) {
+    const phoneCheck = parseAndValidatePhone(telepon, "ID");
+    if (!phoneCheck.valid) {
       showToast({
-        message: "Format telepon wajib diawali +62 (8–13 digit).",
+        message: phoneCheck.errorMessage ?? "Nomor telepon tidak valid.",
         tone: "warning",
       });
       return;
@@ -196,15 +199,13 @@ export function AddUserModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label className="block text-[11px] font-semibold text-ink mb-1">
-              Telepon (+62)
+              Nomor Telepon
             </label>
-            <input
-              type="text"
-              required
+            <PhoneInput
               value={telepon}
-              onChange={(e) => setTelepon(e.target.value)}
-              placeholder="+6281234567890"
-              className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-3 text-[12px] text-ink"
+              onChange={(e164) => setTelepon(e164)}
+              required
+              ariaLabel="Nomor telepon akun baru"
             />
           </div>
           <div>
@@ -430,12 +431,13 @@ export function EditUserModal({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-ink mb-1">Telepon</label>
-            <input
-              type="text"
+            <label className="block text-[11px] font-semibold text-ink mb-1">
+              Nomor Telepon
+            </label>
+            <PhoneInput
               value={telepon}
-              onChange={(e) => setTelepon(e.target.value)}
-              className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-3 text-[12px] text-ink"
+              onChange={(e164) => setTelepon(e164)}
+              ariaLabel="Nomor telepon pengguna"
             />
           </div>
 

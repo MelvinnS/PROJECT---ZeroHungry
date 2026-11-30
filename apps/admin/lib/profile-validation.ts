@@ -1,3 +1,5 @@
+import { parseAndValidatePhone } from "@/lib/phone-utils";
+
 export interface ProfileFormValues {
   fullName: string;
   displayName: string;
@@ -31,9 +33,10 @@ export function validateProfileForm(
     errors.email = "Format email tidak valid.";
   }
 
-  const phoneClean = values.phone.replace(/[\s-]/g, "");
-  if (!/^(\+62|62|08)[0-9]{8,13}$/.test(phoneClean)) {
-    errors.phone = "Gunakan nomor Indonesia yang valid (mis. +6281234567890).";
+  const phoneRes = parseAndValidatePhone(values.phone, "ID");
+  if (!phoneRes.valid) {
+    errors.phone =
+      phoneRes.errorMessage ?? "Nomor telepon tidak valid.";
   }
 
   if (values.bio.length > 160) {
