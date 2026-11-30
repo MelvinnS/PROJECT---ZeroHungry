@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useId } from "react";
-import { ChefHat, Timer, Check, ChevronDown, Wrench, Lightbulb } from "lucide-react";
+import Link from "next/link";
+import { ChefHat, Timer, Check, ChevronDown, Wrench, Lightbulb, Calculator } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import type { HasilAnalisis } from "@/lib/schemas";
 
@@ -13,6 +14,7 @@ interface IdeOlahanCardProps {
   isOpen: boolean;
   onToggle: () => void;
   mono?: boolean;
+  aksiKalkulator?: { href: string };
 }
 
 export const IdeOlahanCard: React.FC<IdeOlahanCardProps> = ({
@@ -20,6 +22,7 @@ export const IdeOlahanCard: React.FC<IdeOlahanCardProps> = ({
   isOpen,
   onToggle,
   mono = false,
+  aksiKalkulator,
 }) => {
   const panelId = useId();
   const buttonId = useId();
@@ -208,6 +211,24 @@ export const IdeOlahanCard: React.FC<IdeOlahanCardProps> = ({
                   {ide.alat_dibutuhkan.join(", ")}
                 </strong>
               </span>
+            </div>
+          )}
+
+          {/* Tombol Hitung di Kalkulator (Khusus role usaha) */}
+          {aksiKalkulator && (
+            <div className="pt-4 mt-3 border-t border-black/[0.06] flex flex-col items-start gap-1.5">
+              <Link
+                href={aksiKalkulator.href}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold border border-[#1B6B3A] text-[#1B6B3A] hover:bg-[#E8F5EC] transition-colors"
+              >
+                <Calculator className="w-4 h-4" />
+                <span>Hitung di Kalkulator</span>
+              </Link>
+              {ide.potensi_harga_jual_rp !== null && (
+                <span className="text-xs text-muted">
+                  Potensi harga jual: Rp{ide.potensi_harga_jual_rp.toLocaleString("id-ID")} per porsi
+                </span>
+              )}
             </div>
           )}
         </div>

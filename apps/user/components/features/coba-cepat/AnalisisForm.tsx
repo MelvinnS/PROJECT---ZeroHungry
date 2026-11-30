@@ -42,6 +42,7 @@ interface AnalisisFormProps {
   onSubmit: (submitData: AnalisisSubmitPayload, formState: FormValues) => void;
   isLoading: boolean;
   serverError: string | null;
+  tipePengguna?: "rumah_tangga" | "usaha";
 }
 
 const KONDISI_OPTIONS = [
@@ -89,6 +90,7 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
   onSubmit,
   isLoading,
   serverError,
+  tipePengguna = "rumah_tangga",
 }) => {
   const [items, setItems] = useState<ItemBahanForm[]>(
     initialValues.items.length > 0
@@ -278,7 +280,7 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
         jumlah: Number(item.jumlah),
         satuan: item.satuan,
         kondisi: finalKondisi,
-        tipe: "rumah_tangga",
+        tipe: tipePengguna,
         alat: finalAlat,
       };
 
@@ -306,7 +308,7 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
 
       const payload: InputMulti = {
         bahan: daftarBahan,
-        tipe: "rumah_tangga",
+        tipe: tipePengguna,
         alat: finalAlat,
       };
 
@@ -323,8 +325,10 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
         <h1 className="text-2xl sm:text-[32px] font-extrabold text-ink tracking-tight leading-tight">
           Bahan apa yang tersisa?
         </h1>
-        <p className="text-muted text-sm sm:text-[15px] mt-2">
-          Ketahui cara mengolahnya jadi masakan bernilai dan aman.
+        <p className="text-muted text-sm sm:text-base mt-2">
+          {tipePengguna === "usaha"
+            ? "Ketahui cara mengolahnya jadi produk bernilai jual."
+            : "Masukkan 1 hingga 5 bahan. Ketahui cara mengolahnya jadi masakan bernilai dan aman."}
         </p>
       </div>
 
@@ -382,7 +386,11 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
                       }}
                       id={`nama-bahan-${item.id}`}
                       label="Nama Bahan"
-                      placeholder="contoh: pisang kepok"
+                      placeholder={
+                        tipePengguna === "usaha"
+                          ? "contoh: singkong sisa panen"
+                          : "contoh: pisang kepok"
+                      }
                       value={item.nama}
                       onChange={(e) =>
                         updateItem(item.id, "nama", e.target.value)

@@ -25,10 +25,16 @@ export default async function CobaCepatPage({
   const initialNama =
     typeof rawBahan === "string" ? rawBahan.trim().slice(0, 80) : "";
 
+  const tipePengguna: "rumah_tangga" | "usaha" =
+    userProfile?.role === "usaha" || userProfile?.role === "admin"
+      ? "usaha"
+      : "rumah_tangga";
+
   return (
     <CobaCepatClient
       initialNama={initialNama}
       isLoggedIn={Boolean(userProfile)}
+      tipePengguna={tipePengguna}
     />
   );
 }

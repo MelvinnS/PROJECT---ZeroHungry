@@ -6,7 +6,6 @@ import {
   type ReportStatusKey,
   type UsageLimitConfig,
 } from "@/lib/ai-monitoring-data";
-import { getAdminSupabaseEnv } from "@/server/supabase/server";
 
 declare global {
   var __sirkulaAiMonitoringState: AiMonitoringState | undefined;
@@ -23,7 +22,10 @@ export function getAiMonitoringSnapshot(): {
   data: AiMonitoringState;
   backendMode: "supabase" | "memory-store";
 } {
-  const { isConfigured } = getAdminSupabaseEnv();
+  const isConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  );
   return {
     data: structuredClone(getStore()),
     backendMode: isConfigured ? "supabase" : "memory-store",

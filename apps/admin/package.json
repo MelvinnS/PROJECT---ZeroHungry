@@ -7,10 +7,17 @@
     "build": "next build",
     "start": "next start -p 3001",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "lint:i18n": "npx tsx --tsconfig tsconfig.json scripts/lint-i18n.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "npx tsx --tsconfig tsconfig.json --test __tests__/admin-ui.test.ts __tests__/phone-and-wilayah.test.ts __tests__/ingredients-categories.test.ts __tests__/culinary-news.test.ts __tests__/design-system-and-period.test.ts",
+    "audit:overflow": "npx tsx --tsconfig tsconfig.json scripts/audit-overflow.ts",
+    "verify:visual": "npx tsx --tsconfig tsconfig.json scripts/visual-verify.ts"
   },
   "dependencies": {
+    "flag-icons": "^7.6.0",
+    "libphonenumber-js": "^1.13.17",
     "lucide-react": "^1.75.0",
+    "maplibre-gl": "^6.20.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -22,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright": "^1.65.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

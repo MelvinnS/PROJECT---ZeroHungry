@@ -114,7 +114,7 @@ const STATUS_MAP: Record<SirkulaStatus, StatusConfig> = {
     dot: "bg-[#15803D] dark:bg-emerald-400",
   },
   draft: {
-    label: "Draft",
+    label: "Draf",
     classes:
       "bg-slate-100 text-slate-700 dark:bg-emerald-950/50 dark:text-emerald-200/80 border-slate-200 dark:border-emerald-800/40",
     dot: "bg-slate-400 dark:bg-emerald-400/60",

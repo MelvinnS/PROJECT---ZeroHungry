@@ -27,7 +27,28 @@ interface HasilMultiViewProps {
   inputPayload: InputMulti | null;
   source: "live" | "fallback" | null;
   isLoggedIn?: boolean;
+  tipePengguna?: "rumah_tangga" | "usaha";
   onReset: () => void;
+}
+
+function konversiKeKg(jumlah: number, satuan: string): number {
+  const s = (satuan || "").toLowerCase().trim();
+  switch (s) {
+    case "kg":
+      return jumlah * 1;
+    case "gram":
+      return jumlah / 1000;
+    case "liter":
+      return jumlah * 1;
+    case "porsi":
+      return jumlah * 0.25;
+    case "buah":
+      return jumlah * 0.2;
+    case "ikat":
+      return jumlah * 0.3;
+    default:
+      return jumlah * 1;
+  }
 }
 
 export const HasilMultiView: React.FC<HasilMultiViewProps> = ({
@@ -35,6 +56,7 @@ export const HasilMultiView: React.FC<HasilMultiViewProps> = ({
   inputPayload,
   source,
   isLoggedIn = false,
+  tipePengguna = "rumah_tangga",
   onReset,
 }) => {
   const [openCardIndex, setOpenCardIndex] = useState<number | null>(0);
@@ -312,30 +334,80 @@ export const HasilMultiView: React.FC<HasilMultiViewProps> = ({
           </div>
 
           <div className="flex flex-col gap-4">
-            {data.ide_olahan.map((ide, idx) => (
-              <div key={idx} className="flex flex-col gap-2">
-                {/* Chip bahan_dipakai di atas kartu ide olahan */}
-                {ide.bahan_dipakai && ide.bahan_dipakai.length > 0 && (
-                  <div className="flex items-center gap-1.5 flex-wrap px-2">
-                    <span className="text-xs text-muted font-medium">Memakai:</span>
-                    {ide.bahan_dipakai.map((namaBahan, bIdx) => (
-                      <span
-                        key={bIdx}
-                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary border border-primary/20"
-                      >
-                        {namaBahan}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <IdeOlahanCard
-                  index={idx}
-                  ide={ide}
-                  isOpen={openCardIndex === idx}
-                  onToggle={() => handleToggleCard(idx)}
-                />
-              </div>
-            ))}
+            {data.ide_olahan.map((ide, idx) => {
+              let aksiKalkulator: { href: string } | undefined = undefined;
+              if (tipePengguna === "usaha") {
+                let cocokKg = 0;
+                let totalAmanKg = 0;
+                const bahanDipakaiLower = (ide.bahan_dipakai || []).map((b) =>
+                  b.toLowerCase().trim()
+                );
+
+                if (inputPayload?.bahan) {
+                  inputPayload.bahan.forEach((item, bIdx) => {
+                    const statusKeamanan =
+                      data.bahan[bIdx]?.keamanan?.aman_dikonsumsi;
+                    if (statusKeamanan === "tidak_aman") return;
+
+                    const namaInputLower = item.nama.toLowerCase().trim();
+                    const namaStandarLower = (
+                      data.bahan[bIdx]?.nama_standar || ""
+                    )
+                      .toLowerCase()
+                      .trim();
+
+                    const isCocok = bahanDipakaiLower.some(
+                      (dp) =>
+                        dp.includes(namaInputLower) ||
+                        namaInputLower.includes(dp) ||
+                        dp.includes(namaStandarLower) ||
+                        namaStandarLower.includes(dp)
+                    );
+
+                    const kgBahan = konversiKeKg(item.jumlah, item.satuan);
+                    totalAmanKg += kgBahan;
+                    if (isCocok) {
+                      cocokKg += kgBahan;
+                    }
+                  });
+                }
+
+                const rawKg = cocokKg > 0 ? cocokKg : totalAmanKg > 0 ? totalAmanKg : 1;
+                const jumlahKg = Math.max(0.1, Math.round(rawKg * 10) / 10);
+                const biayaPerKg =
+                  jumlahKg > 0 ? Math.round(ide.estimasi_biaya_rp / jumlahKg) : 0;
+                const namaParam = encodeURIComponent(ide.nama.slice(0, 80));
+                aksiKalkulator = {
+                  href: `/dashboard/kalkulator?nama=${namaParam}&kg=${jumlahKg}&biaya=${biayaPerKg}`,
+                };
+              }
+
+              return (
+                <div key={idx} className="flex flex-col gap-2">
+                  {/* Chip bahan_dipakai di atas kartu ide olahan */}
+                  {ide.bahan_dipakai && ide.bahan_dipakai.length > 0 && (
+                    <div className="flex items-center gap-1.5 flex-wrap px-2">
+                      <span className="text-xs text-muted font-medium">Memakai:</span>
+                      {ide.bahan_dipakai.map((namaBahan, bIdx) => (
+                        <span
+                          key={bIdx}
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-soft text-primary border border-primary/20"
+                        >
+                          {namaBahan}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <IdeOlahanCard
+                    index={idx}
+                    ide={ide}
+                    isOpen={openCardIndex === idx}
+                    onToggle={() => handleToggleCard(idx)}
+                    aksiKalkulator={aksiKalkulator}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

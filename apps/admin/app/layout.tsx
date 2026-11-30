@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+import { AdminStoreProvider } from "@/lib/admin-store";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -11,9 +12,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "SIRKULA Admin | Smart Food Optimization Platform",
+  title: "Panel Admin Food Rescue | Dari Sisa Jadi Nilai",
   description:
-    "Panel administrasi SIRKULA untuk pengelolaan pengguna, database bahan pangan, resep olahan, moderasi, edukasi, peta kuliner, dan analitik dampak nasional.",
+    "Panel administrasi Food Rescue untuk memantau ekosistem penyelamatan pangan nasional, pengguna, resep, dan mitra usaha.",
 };
 
 export default function RootLayout({
@@ -24,11 +25,13 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakartaSans.variable} h-full antialiased`}
       suppressHydrationWarning
+      className={`${plusJakartaSans.variable} h-full antialiased`}
     >
-      <body className="min-h-screen bg-[#F8FAFC] text-[#111827] dark:bg-[#0B1911] dark:text-[#ECFDF5] font-sans transition-colors duration-200">
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="min-h-screen bg-bg-page text-ink font-sans">
+        <ToastProvider>
+          <AdminStoreProvider>{children}</AdminStoreProvider>
+        </ToastProvider>
       </body>
     </html>
   );
