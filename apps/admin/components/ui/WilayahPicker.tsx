@@ -324,6 +324,7 @@ export interface WilayahPickerMultiProps {
   selectedProvinceCodes: string[];
   onChangeProvinces: (codes: string[]) => void;
   placeholder?: string;
+  hideChips?: boolean;
   className?: string;
 }
 
@@ -573,7 +574,8 @@ function WilayahSinglePicker({
 function WilayahMultiFilter({
   selectedProvinceCodes,
   onChangeProvinces,
-  placeholder = "Semua Wilayah (38 Provinsi)",
+  placeholder = "Semua wilayah",
+  hideChips = false,
   className = "",
 }: WilayahPickerMultiProps) {
   const [open, setOpen] = useState(false);
@@ -641,7 +643,7 @@ function WilayahMultiFilter({
   }, [rect]);
 
   return (
-    <div className={`space-y-1.5 ${className}`}>
+    <div className={hideChips ? className : `space-y-1.5 ${className}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -651,22 +653,22 @@ function WilayahMultiFilter({
         }}
         aria-expanded={open}
         aria-label="Filter wilayah Indonesia"
-        className="flex h-[34px] w-full items-center justify-between gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-3 text-[12.5px] text-ink cursor-pointer hover:border-[#1E6B43]/50"
+        className="flex h-[36px] w-full items-center justify-between gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-3 text-[12.5px] text-ink cursor-pointer hover:border-[#1E6B43]/50"
       >
-        <span className="inline-flex items-center gap-1.5 truncate">
+        <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-[#1E6B43]" />
           <span className="truncate">
             {selectedProvinceCodes.length === 0
               ? placeholder
               : selectedProvinceCodes.length === 1
               ? getProvinceByCode(selectedProvinceCodes[0])?.name ?? placeholder
-              : `${selectedProvinceCodes.length} provinsi dipilih`}
+              : `${selectedProvinceCodes.length} provinsi`}
           </span>
         </span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted" />
       </button>
 
-      {selectedProvinceCodes.length > 0 ? (
+      {!hideChips && selectedProvinceCodes.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5">
           {selectedProvinceCodes.map((code) => {
             const p = getProvinceByCode(code);

@@ -12,21 +12,29 @@ import {
   History,
   KeyRound,
   Mail,
+  MoreHorizontal,
   MoreVertical,
+  RotateCcw,
   Search,
   ShieldAlert,
+  ShieldCheck,
+  ShieldOff,
   SlidersHorizontal,
   Trash2,
   Upload,
+  User,
   UserPlus,
+  X,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassDrawer } from "@/components/ui/GlassDrawer";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassSelect } from "@/components/ui/GlassSelect";
 import { GlassPopover } from "@/components/ui/GlassPopover";
+import { AdminEmptyState, FloatingBulkBar } from "@/components/ui/AdminSystem";
 import { WilayahPicker } from "@/components/ui/WilayahPicker";
-import { resolveLegacyWilayahText } from "@/lib/data/wilayah";
+import { getProvinceByCode, resolveLegacyWilayahText } from "@/lib/data/wilayah";
 import { formatInternationalDisplay } from "@/lib/phone-utils";
 import { UserProfileDrawer } from "@/components/features/users/UserProfileDrawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -60,7 +68,17 @@ import {
 type MainTab = "users" | "audit" | "templates";
 type SortField = "nama" | "kontribusi" | "tanggal";
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 25;
+
+type DateRangePreset = "all" | "today" | "7d" | "30d" | "year" | "custom";
+
+const ROLE_BADGE_STYLE: Record<UserRoleLabel, string> = {
+  Admin: "bg-[#EDE9FE] text-[#5B21B6] dark:bg-[#4C1D95]/40 dark:text-[#DDD6FE]",
+  Kurator: "bg-[#DCEBFF] text-[#1D4ED8] dark:bg-[#1E3A8A]/40 dark:text-[#93C5FD]",
+  Editor: "bg-[#E0F2FE] text-[#0369A1] dark:bg-[#0C4A6E]/40 dark:text-[#7DD3FC]",
+  "Mitra Usaha": "bg-[#FEF3C7] text-[#92400E] dark:bg-[#78350F]/40 dark:text-[#FDE68A]",
+  Relawan: "bg-[var(--mint-100)] text-[#14532D] dark:text-[#9BF5A8]",
+};
 
 const STATUS_BADGE_STYLE: Record<UserAccountStatus, string> = {
   Aktif: "bg-[var(--mint-100)] text-[#1E6B43]",
@@ -90,10 +108,16 @@ export function UsersManagementView() {
   const [statusFilter, setStatusFilter] = useState<"all" | UserAccountStatus>("all");
   const [twoFaFilter, setTwoFaFilter] = useState<"all" | "active" | "inactive">("all");
   const [provinceFilterCodes, setProvinceFilterCodes] = useState<string[]>([]);
+  const [datePreset, setDatePreset] = useState<DateRangePreset>("all");
   const [dateFrom, setDateFrom] = useState("");
   const [sortBy, setSortBy] = useState<SortField>("tanggal");
   const [sortAsc, setSortAsc] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Menu header ⋯ & mobile filter sheet
+  const [headerMoreOpen, setHeaderMoreOpen] = useState(false);
+  const [headerMoreAnchor, setHeaderMoreAnchor] = useState<DOMRect | null>(null);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Kolom dapat diatur & Impor CSV
   const [visibleCols, setVisibleCols] = useState({
@@ -183,7 +207,17 @@ export function UsersManagementView() {
           u.provinceCode || resolveLegacyWilayahText(u.wilayah).provinceCode;
         if (!uProvCode || !provinceFilterCodes.includes(uProvCode)) return false;
       }
-      if (dateFrom && u.tanggalDaftar < dateFrom) return false;
+      if (datePreset === "custom" && dateFrom && u.tanggalDaftar < dateFrom) {
+        return false;
+      } else if (datePreset !== "all" && datePreset !== "custom") {
+        const refDate = new Date("2026-11-30T00:00:00Z");
+        const uDate = new Date(`${u.tanggalDaftar}T00:00:00Z`);
+        const diffDays = Math.floor((refDate.getTime() - uDate.getTime()) / 86400000);
+        if (datePreset === "today" && diffDays > 0) return false;
+        if (datePreset === "7d" && diffDays > 7) return false;
+        if (datePreset === "30d" && diffDays > 30) return false;
+        if (datePreset === "year" && uDate.getUTCFullYear() < 2026) return false;
+      }
       if (q) {
         const hay = `${u.nama} ${u.email} ${u.telepon} ${u.organisasi} ${u.wilayah} ${u.id}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -200,7 +234,26 @@ export function UsersManagementView() {
     });
 
     return list;
-  }, [users, search, roleFilter, statusFilter, twoFaFilter, provinceFilterCodes, dateFrom, sortBy, sortAsc]);
+  }, [users, search, roleFilter, statusFilter, twoFaFilter, provinceFilterCodes, datePreset, dateFrom, sortBy, sortAsc]);
+
+  const activeFilterCount =
+    (roleFilter !== "all" ? 1 : 0) +
+    (statusFilter !== "all" ? 1 : 0) +
+    (twoFaFilter !== "all" ? 1 : 0) +
+    provinceFilterCodes.length +
+    (datePreset !== "all" ? 1 : 0) +
+    (search.trim() ? 1 : 0);
+
+  const resetAllFilters = () => {
+    setSearch("");
+    setRoleFilter("all");
+    setStatusFilter("all");
+    setTwoFaFilter("all");
+    setProvinceFilterCodes([]);
+    setDatePreset("all");
+    setDateFrom("");
+    setCurrentPage(1);
+  };
 
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -302,45 +355,32 @@ export function UsersManagementView() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <PageHeader
-        breadcrumb="Pengguna › Manajemen Akun, Verifikasi & Privasi"
-        sdgBadge={`Peran RBAC Aktif: ${role}`}
+        breadcrumb="Pengguna"
         title="Manajemen Pengguna"
-        description="Kelola akun relawan, mitra usaha, kurator, editor, dan admin dengan kontrol akses RBAC, jejak audit immutable, dan kepatuhan privasi UU PDP."
+        description="Kelola akun relawan, mitra usaha, kurator, editor, dan admin Sirkula."
         rightSlot={
-          <div className="flex flex-wrap items-center gap-2">
-            {can("pengguna:lihat_kontak_penuh") ? (
-              <GlassButton
-                variant="outline"
-                onClick={() => setRevealContacts((v) => !v)}
-                className="h-[34px] px-3 text-[12px] whitespace-nowrap"
-              >
-                {revealContacts ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                <span>{revealContacts ? "Samarkan Kontak" : "Tampilkan Kontak"}</span>
-              </GlassButton>
-            ) : null}
-            {can("pengguna:ekspor") ? (
-              <GlassButton
-                variant="outline"
-                onClick={() =>
-                  void runWithStepUp("Ekspor Data Pengguna", () =>
-                    exportCsv(filteredUsers, "pengguna-zerohungry.csv")
-                  )
-                }
-                className="h-[34px] px-3 text-[12px] whitespace-nowrap"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Ekspor CSV</span>
-              </GlassButton>
-            ) : null}
+          <div className="flex items-center gap-2">
+            <GlassButton
+              variant="outline"
+              onClick={(e) => {
+                setHeaderMoreAnchor(e.currentTarget.getBoundingClientRect());
+                setHeaderMoreOpen((v) => !v);
+              }}
+              aria-label="Menu lainnya manajemen pengguna"
+              className="h-[34px] px-3 text-[12.5px] whitespace-nowrap"
+            >
+              <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+              <span>Lainnya</span>
+            </GlassButton>
             {can("pengguna:tambah") ? (
               <GlassButton
                 variant="primary"
                 onClick={() => setAddOpen(true)}
-                className="h-[34px] px-3.5 text-[12px] whitespace-nowrap"
+                className="hidden md:inline-flex h-[34px] px-3.5 text-[12.5px] whitespace-nowrap"
               >
-                <UserPlus className="h-3.5 w-3.5" />
+                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Tambah Akun</span>
               </GlassButton>
             ) : null}
@@ -348,32 +388,45 @@ export function UsersManagementView() {
         }
       />
 
-      {/* Tabs Utama */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Tabs Utama — Gaya Garis-Bawah */}
+      <div
+        role="tablist"
+        aria-label="Tab manajemen pengguna"
+        className="flex items-center gap-1 border-b border-[var(--border)] overflow-x-auto admin-thin-scroll"
+      >
         {[
-          { id: "users" as const, label: `Daftar Pengguna (${users.length})` },
+          { id: "users" as const, label: `Pengguna (${users.length})` },
           ...(can("audit:lihat")
             ? [{ id: "audit" as const, label: `Log Audit (${auditEntries.length})` }]
             : []),
           { id: "templates" as const, label: "Templat Notifikasi" },
-        ].map((t) => (
-          <GlassButton
-            key={t.id}
-            variant={tab === t.id ? "primary" : "outline"}
-            onClick={() => setTab(t.id)}
-            className="h-[32px] px-3.5 text-[12px] whitespace-nowrap"
-          >
-            {t.label}
-          </GlassButton>
-        ))}
+        ].map((t) => {
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(t.id)}
+              className={`h-[36px] shrink-0 border-b-2 px-3 text-[12.5px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+                active
+                  ? "border-[#1E6B43] text-[#1E6B43] dark:text-[#9BF5A8]"
+                  : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              {t.label}
+            </button>
+          );
+        })}
       </div>
 
       {tab === "users" ? (
         <div className="space-y-3">
-          {/* Bar Filter & Urut */}
-          <div className="rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
-            <div className="relative lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted" />
+          {/* Mobile 360 Filter Trigger Bar */}
+          <div className="flex md:hidden items-center gap-2">
+            <div className="relative flex-1 min-w-0">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
               <input
                 type="search"
                 value={search}
@@ -381,69 +434,104 @@ export function UsersManagementView() {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Cari nama, email, organisasi, ID..."
+                placeholder="Cari nama, email, atau ID..."
                 aria-label="Cari pengguna"
-                className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] pl-9 pr-3 text-[12px] text-ink"
+                className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] pl-9 pr-3 text-[12.5px] text-ink"
               />
             </div>
-
-            <GlassSelect
-              ariaLabel="Filter peran"
-              value={roleFilter}
-              onChange={(v) => {
-                setRoleFilter(v as "all" | UserRoleLabel);
-                setCurrentPage(1);
-              }}
-              options={[
-                { value: "all", label: "Semua Peran" },
-                { value: "Relawan", label: "Relawan" },
-                { value: "Mitra Usaha", label: "Mitra Usaha" },
-                { value: "Kurator", label: "Kurator" },
-                { value: "Editor", label: "Editor" },
-                { value: "Admin", label: "Admin" },
-              ]}
-            />
-
-            <GlassSelect
-              ariaLabel="Filter status"
-              value={statusFilter}
-              onChange={(v) => {
-                setStatusFilter(v as "all" | UserAccountStatus);
-                setCurrentPage(1);
-              }}
-              options={[
-                { value: "all", label: "Semua Status" },
-                { value: "Aktif", label: "Aktif" },
-                { value: "Menunggu Verifikasi", label: "Menunggu Verifikasi" },
-                { value: "Ditangguhkan", label: "Ditangguhkan" },
-                { value: "Nonaktif", label: "Nonaktif" },
-              ]}
-            />
-
-            <WilayahPicker
-              mode="multi"
-              selectedProvinceCodes={provinceFilterCodes}
-              onChangeProvinces={(codes) => {
-                setProvinceFilterCodes(codes);
-                setCurrentPage(1);
-              }}
-              placeholder="Semua Wilayah (38 Provinsi)"
-            />
-
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => {
-                setDateFrom(e.target.value);
-                setCurrentPage(1);
-              }}
-              aria-label="Filter tanggal daftar mulai"
-              className="h-[34px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-2.5 text-[12px] text-ink"
-            />
+            <GlassButton
+              variant="outline"
+              onClick={() => setMobileFilterOpen(true)}
+              className="h-[36px] shrink-0 px-3 text-[12px]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+            </GlassButton>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-            <div className="flex flex-wrap items-center gap-1.5">
+          {/* Desktop FilterBar Satu Baris — Tinggi Seragam 36px, Jarak 8px */}
+          <div className="hidden md:block rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] p-2.5 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Cari nama, email, atau ID"
+                  aria-label="Cari nama, email, atau ID"
+                  className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] pl-9 pr-3 text-[12.5px] text-ink placeholder:text-muted focus:border-[#1E6B43] focus:outline-none focus:ring-2 focus:ring-[#1E6B43]/20"
+                />
+              </div>
+
+              <GlassSelect
+                ariaLabel="Filter peran"
+                value={roleFilter}
+                onChange={(v) => {
+                  setRoleFilter(v as "all" | UserRoleLabel);
+                  setCurrentPage(1);
+                }}
+                options={[
+                  { value: "all", label: "Semua peran" },
+                  { value: "Relawan", label: "Relawan" },
+                  { value: "Mitra Usaha", label: "Mitra Usaha" },
+                  { value: "Kurator", label: "Kurator" },
+                  { value: "Editor", label: "Editor" },
+                  { value: "Admin", label: "Admin" },
+                ]}
+                className="h-[36px] min-w-[140px]"
+              />
+
+              <GlassSelect
+                ariaLabel="Filter status"
+                value={statusFilter}
+                onChange={(v) => {
+                  setStatusFilter(v as "all" | UserAccountStatus);
+                  setCurrentPage(1);
+                }}
+                options={[
+                  { value: "all", label: "Semua status" },
+                  { value: "Aktif", label: "Aktif" },
+                  { value: "Menunggu Verifikasi", label: "Menunggu Verifikasi" },
+                  { value: "Ditangguhkan", label: "Ditangguhkan" },
+                  { value: "Nonaktif", label: "Nonaktif" },
+                ]}
+                className="h-[36px] min-w-[145px]"
+              />
+
+              <WilayahPicker
+                mode="multi"
+                hideChips
+                selectedProvinceCodes={provinceFilterCodes}
+                onChangeProvinces={(codes) => {
+                  setProvinceFilterCodes(codes);
+                  setCurrentPage(1);
+                }}
+                placeholder="Semua wilayah"
+                className="min-w-[155px]"
+              />
+
+              <GlassSelect
+                ariaLabel="Filter tanggal bergabung"
+                value={datePreset}
+                onChange={(v) => {
+                  setDatePreset(v as DateRangePreset);
+                  setCurrentPage(1);
+                }}
+                options={[
+                  { value: "all", label: "Bergabung: Semua" },
+                  { value: "today", label: "Hari ini" },
+                  { value: "7d", label: "7 hari terakhir" },
+                  { value: "30d", label: "30 hari terakhir" },
+                  { value: "year", label: "Tahun ini" },
+                  { value: "custom", label: "Tanggal kustom..." },
+                ]}
+                className="h-[36px] min-w-[155px]"
+              />
+
               <GlassSelect
                 ariaLabel="Filter 2FA"
                 value={twoFaFilter}
@@ -454,136 +542,182 @@ export function UsersManagementView() {
                 options={[
                   { value: "all", label: "2FA: Semua" },
                   { value: "active", label: "2FA: Aktif" },
-                  { value: "inactive", label: "2FA: Belum Aktif" },
+                  { value: "inactive", label: "2FA: Nonaktif" },
                 ]}
-                className="h-[30px]"
+                className="h-[36px] min-w-[125px]"
               />
-              <GlassButton
-                variant="outline"
-                onClick={(e) => {
-                  setColAnchor(e.currentTarget.getBoundingClientRect());
-                  setColOpen((v) => !v);
-                }}
-                className="h-[30px] px-2.5 text-[11.5px]"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                Kolom
-              </GlassButton>
-              {can("pengguna:tambah") ? (
-                <GlassButton
-                  variant="outline"
-                  onClick={() => {
-                    setImportRows([]);
-                    setImportOpen(true);
-                  }}
-                  className="h-[30px] px-2.5 text-[11.5px]"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  Impor CSV
-                </GlassButton>
-              ) : null}
             </div>
-            <span className="text-[11.5px] text-muted tabular-nums">
-              Menampilkan {filteredUsers.length} dari {users.length} pengguna
-            </span>
+
+            {datePreset === "custom" ? (
+              <div className="flex items-center gap-2 text-[12px]">
+                <span className="text-muted">Bergabung mulai tanggal:</span>
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => {
+                    setDateFrom(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  aria-label="Tanggal mulai bergabung"
+                  className="h-[32px] rounded-[8px] border border-[var(--border)] bg-[var(--bg-soft)] px-2.5 text-[12px] text-ink"
+                />
+              </div>
+            ) : null}
+
+            {/* Baris Chip Aktif + Satu Tombol Reset Filter */}
+            {activeFilterCount > 0 ? (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {roleFilter !== "all" ? (
+                  <span className="inline-flex h-[24px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2.5 text-[11px] font-semibold text-[#14532D] dark:text-[#9BF5A8]">
+                    Peran: {roleFilter}
+                    <button type="button" onClick={() => setRoleFilter("all")} aria-label="Hapus filter peran" className="cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ) : null}
+                {statusFilter !== "all" ? (
+                  <span className="inline-flex h-[24px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2.5 text-[11px] font-semibold text-[#14532D] dark:text-[#9BF5A8]">
+                    Status: {statusFilter}
+                    <button type="button" onClick={() => setStatusFilter("all")} aria-label="Hapus filter status" className="cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ) : null}
+                {provinceFilterCodes.map((code) => (
+                  <span
+                    key={code}
+                    className="inline-flex h-[24px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2.5 text-[11px] font-semibold text-[#14532D] dark:text-[#9BF5A8]"
+                  >
+                    Wilayah: {getProvinceByCode(code)?.name ?? code}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProvinceFilterCodes((prev) => prev.filter((c) => c !== code))
+                      }
+                      aria-label={`Hapus filter ${code}`}
+                      className="cursor-pointer"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+                {twoFaFilter !== "all" ? (
+                  <span className="inline-flex h-[24px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2.5 text-[11px] font-semibold text-[#14532D] dark:text-[#9BF5A8]">
+                    2FA: {twoFaFilter === "active" ? "Aktif" : "Nonaktif"}
+                    <button type="button" onClick={() => setTwoFaFilter("all")} aria-label="Hapus filter 2FA" className="cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ) : null}
+                {datePreset !== "all" ? (
+                  <span className="inline-flex h-[24px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2.5 text-[11px] font-semibold text-[#14532D] dark:text-[#9BF5A8]">
+                    Bergabung: {datePreset === "custom" ? dateFrom || "Kustom" : datePreset}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDatePreset("all");
+                        setDateFrom("");
+                      }}
+                      aria-label="Hapus filter tanggal"
+                      className="cursor-pointer"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="inline-flex h-[24px] items-center gap-1 rounded-full px-2 text-[11px] font-semibold text-muted hover:text-[#1E6B43] cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset filter
+                </button>
+              </div>
+            ) : null}
           </div>
 
-          {/* Bulk Action Bar */}
-          {selectedIds.length > 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#1E6B43] bg-[var(--mint-50)] px-3.5 py-2 text-[12px]">
-              <span className="font-semibold text-[#1E6B43]">
-                {selectedIds.length} pengguna dipilih
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {can("pengguna:ubah") ? (
-                  <div className="inline-flex items-center gap-1">
-                    <select
-                      aria-label="Pilih peran massal"
-                      value={bulkRole}
-                      onChange={(e) => setBulkRole(e.target.value as UserRoleLabel)}
-                      className="h-[28px] rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)] px-2 text-[11px] text-ink"
-                    >
-                      <option value="Relawan">Relawan</option>
-                      <option value="Mitra Usaha">Mitra Usaha</option>
-                      <option value="Kurator">Kurator</option>
-                      <option value="Editor">Editor</option>
-                    </select>
-                    <GlassButton
-                      variant="outline"
-                      onClick={() => {
-                        const next = users.map((u) =>
-                          selectedIds.includes(u.id) ? { ...u, peran: bulkRole } : u
-                        );
-                        persistUsersAndAudit(next, {
-                          aksi: `Ubah peran massal ke ${bulkRole}`,
-                          target: `${selectedIds.length} akun`,
-                          sebelum: "Beragam",
-                          sesudah: bulkRole,
-                        });
-                        setSelectedIds([]);
-                        showToast({
-                          message: `Peran ${selectedIds.length} akun diubah ke ${bulkRole}.`,
-                          tone: "success",
-                        });
-                      }}
-                      className="h-[28px] px-2.5 text-[11px]"
-                    >
-                      Ubah Peran
-                    </GlassButton>
-                  </div>
-                ) : null}
+          {/* Floating Bulk Action Bar */}
+          <FloatingBulkBar
+            count={selectedIds.length}
+            label="pengguna dipilih"
+            onClear={() => setSelectedIds([])}
+          >
+            {can("pengguna:ubah") ? (
+              <div className="inline-flex items-center gap-1">
+                <select
+                  aria-label="Pilih peran massal"
+                  value={bulkRole}
+                  onChange={(e) => setBulkRole(e.target.value as UserRoleLabel)}
+                  className="h-[28px] rounded-[8px] border border-[var(--border)] bg-[var(--bg-soft)] px-2 text-[11px] text-ink"
+                >
+                  <option value="Relawan">Relawan</option>
+                  <option value="Mitra Usaha">Mitra Usaha</option>
+                  <option value="Kurator">Kurator</option>
+                  <option value="Editor">Editor</option>
+                </select>
                 <GlassButton
                   variant="outline"
                   onClick={() => {
+                    const next = users.map((u) =>
+                      selectedIds.includes(u.id) ? { ...u, peran: bulkRole } : u
+                    );
+                    persistUsersAndAudit(next, {
+                      aksi: `Ubah peran massal ke ${bulkRole}`,
+                      target: `${selectedIds.length} akun`,
+                      sebelum: "Beragam",
+                      sesudah: bulkRole,
+                    });
+                    setSelectedIds([]);
                     showToast({
-                      message: `Notifikasi terkirim ke ${selectedIds.length} pengguna (Mode demo).`,
-                      tone: "info",
+                      message: `Peran ${selectedIds.length} akun diubah ke ${bulkRole}.`,
+                      tone: "success",
                     });
                   }}
                   className="h-[28px] px-2.5 text-[11px]"
                 >
-                  Kirim Notifikasi
+                  Ubah Peran
                 </GlassButton>
-                {can("pengguna:ekspor") ? (
-                  <GlassButton
-                    variant="outline"
-                    onClick={() =>
-                      exportCsv(
-                        users.filter((u) => selectedIds.includes(u.id)),
-                        "pengguna-terpilih.csv"
-                      )
-                    }
-                    className="h-[28px] px-2.5 text-[11px]"
-                  >
-                    Ekspor Terpilih
-                  </GlassButton>
-                ) : null}
-                {can("pengguna:nonaktifkan") ? (
-                  <GlassButton
-                    variant="outline"
-                    onClick={() => {
-                      const next = users.map((u) =>
-                        selectedIds.includes(u.id)
-                          ? { ...u, status: "Ditangguhkan" as const }
-                          : u
-                      );
-                      persistUsersAndAudit(next, {
-                        aksi: "Tangguhkan massal pengguna",
-                        target: `${selectedIds.length} akun`,
-                        sebelum: "Beragam",
-                        sesudah: "Ditangguhkan",
-                      });
-                      setSelectedIds([]);
-                      showToast({ message: "Akun terpilih ditangguhkan.", tone: "warning" });
-                    }}
-                    className="h-[28px] px-2.5 text-[11px] text-[#D92D20]"
-                  >
-                    Tangguhkan
-                  </GlassButton>
-                ) : null}
               </div>
-            </div>
-          ) : null}
+            ) : null}
+            {can("pengguna:nonaktifkan") ? (
+              <GlassButton
+                variant="outline"
+                onClick={() => {
+                  const next = users.map((u) =>
+                    selectedIds.includes(u.id)
+                      ? { ...u, status: "Ditangguhkan" as const }
+                      : u
+                  );
+                  persistUsersAndAudit(next, {
+                    aksi: "Tangguhkan massal pengguna",
+                    target: `${selectedIds.length} akun`,
+                    sebelum: "Beragam",
+                    sesudah: "Ditangguhkan",
+                  });
+                  setSelectedIds([]);
+                  showToast({ message: "Akun terpilih ditangguhkan.", tone: "warning" });
+                }}
+                className="h-[28px] px-2.5 text-[11px] text-[#D92D20]"
+              >
+                Tangguhkan
+              </GlassButton>
+            ) : null}
+            {can("pengguna:ekspor") ? (
+              <GlassButton
+                variant="outline"
+                onClick={() =>
+                  exportCsv(
+                    users.filter((u) => selectedIds.includes(u.id)),
+                    "pengguna-terpilih.csv"
+                  )
+                }
+                className="h-[28px] px-2.5 text-[11px]"
+              >
+                Ekspor
+              </GlassButton>
+            ) : null}
+          </FloatingBulkBar>
 
           {/* Skeleton / Error / Empty / Data */}
           {loading ? (
@@ -598,18 +732,21 @@ export function UsersManagementView() {
               </GlassButton>
             </div>
           ) : pagedUsers.length === 0 ? (
-            <div className="rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] p-8 text-center text-[13px] text-muted">
-              Tidak ada pengguna yang cocok dengan filter pencarian.
-            </div>
+            <AdminEmptyState
+              title="Tidak ada pengguna yang cocok"
+              description="Coba ubah kata kunci pencarian atau hapus beberapa filter yang aktif."
+              actionLabel={activeFilterCount > 0 ? "Reset filter" : undefined}
+              onAction={activeFilterCount > 0 ? resetAllFilters : undefined}
+            />
           ) : (
             <>
               {/* Desktop Table */}
-              <div className="hidden md:block rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[12px]">
-                    <thead>
-                      <tr className="border-b border-[var(--border)] bg-[var(--bg-soft)] text-muted">
-                        <th className="py-2.5 px-3 w-8">
+              <div className="hidden md:block rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden">
+                <div className="overflow-x-auto max-h-[620px]">
+                  <table className="w-full text-left text-[12px] border-collapse">
+                    <thead className="sticky top-0 z-10 bg-[var(--bg-soft)]">
+                      <tr className="border-b border-[var(--border)] text-[11px] font-semibold text-muted">
+                        <th className="py-2.5 px-3 w-10">
                           <input
                             type="checkbox"
                             aria-label="Pilih semua pengguna di halaman ini"
@@ -624,41 +761,53 @@ export function UsersManagementView() {
                                 setSelectedIds([]);
                               }
                             }}
-                            className="accent-[#1E6B43]"
+                            className="h-4 w-4 accent-[#1E6B43] cursor-pointer"
                           />
                         </th>
-                        <th className="py-2.5 px-3">
+                        <th className="py-2.5 px-3 min-w-[230px]">
                           <button
                             type="button"
                             onClick={() => {
                               setSortBy("nama");
                               setSortAsc((v) => !v);
                             }}
-                            className="inline-flex items-center gap-1 font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1 font-semibold cursor-pointer hover:text-ink"
                           >
-                            Pengguna <ArrowUpDown className="h-3 w-3" />
+                            Pengguna
+                            {sortBy === "nama" ? (
+                              <ArrowUpDown className="h-3 w-3 text-[#1E6B43]" />
+                            ) : null}
                           </button>
                         </th>
-                        <th className="py-2 px-3">Peran</th>
-                        {visibleCols.wilayah ? <th className="py-2 px-3">Wilayah</th> : null}
+                        <th className="py-2.5 px-3 w-[112px]">Peran</th>
+                        {visibleCols.wilayah ? (
+                          <th className="py-2.5 px-3 min-w-[165px]">Wilayah</th>
+                        ) : null}
                         {visibleCols.kontribusi ? (
-                          <th className="py-2 px-3">
+                          <th className="py-2.5 px-3 min-w-[165px]">
                             <button
                               type="button"
                               onClick={() => {
                                 setSortBy("kontribusi");
                                 setSortAsc((v) => !v);
                               }}
-                              className="inline-flex items-center gap-1 font-semibold cursor-pointer"
+                              className="inline-flex items-center gap-1 font-semibold cursor-pointer hover:text-ink"
                             >
-                              Kontribusi <ArrowUpDown className="h-3 w-3" />
+                              Kontribusi
+                              {sortBy === "kontribusi" ? (
+                                <ArrowUpDown className="h-3 w-3 text-[#1E6B43]" />
+                              ) : null}
                             </button>
                           </th>
                         ) : null}
-                        {visibleCols.twoFa ? <th className="py-2 px-3">2FA</th> : null}
-                        <th className="py-2 px-3">Status</th>
-                        {visibleCols.terakhirAktif ? <th className="py-2 px-3">Terakhir Aktif</th> : null}
-                        <th className="py-2 px-3 text-right">Aksi</th>
+                        {visibleCols.twoFa ? (
+                          <th className="py-2.5 px-3 w-[95px]">2FA</th>
+                        ) : null}
+                        <th className="py-2.5 px-3 w-[130px]">Status</th>
+                        {visibleCols.terakhirAktif ? (
+                          <th className="py-2.5 px-3 w-[110px]">Terakhir Aktif</th>
+                        ) : null}
+                        <th className="py-2.5 px-3 w-[84px] text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border)]">
@@ -671,9 +820,17 @@ export function UsersManagementView() {
                           can("pengguna:lihat_kontak_penuh") && revealContacts
                             ? formatInternationalDisplay(u.telepon)
                             : maskPhone(u.telepon);
+                        const wilayahParts = u.wilayah.split(",").map((s) => s.trim());
+                        const regencyLabel = wilayahParts[0] || u.wilayah;
+                        const provinceLabel = wilayahParts.slice(1).join(", ");
+                        const approvedSafe = Math.min(u.resepDisetujui, u.resepDikirim);
+
                         return (
-                          <tr key={u.id} className="hover:bg-[var(--bg-soft)]/60">
-                            <td className="py-2.5 px-3">
+                          <tr
+                            key={u.id}
+                            className="h-[54px] hover:bg-[var(--bg-soft)]/60 transition-colors"
+                          >
+                            <td className="py-2 px-3 align-middle">
                               <input
                                 type="checkbox"
                                 aria-label={`Pilih ${u.nama}`}
@@ -685,23 +842,23 @@ export function UsersManagementView() {
                                       : prev.filter((id) => id !== u.id)
                                   )
                                 }
-                                className="accent-[#1E6B43]"
+                                className="h-4 w-4 accent-[#1E6B43] cursor-pointer"
                               />
                             </td>
-                            <td className="py-1.5 px-3">
+                            <td className="py-2 px-3 align-middle">
                               <button
                                 type="button"
                                 onClick={() => setProfileUserId(u.id)}
-                                className="flex items-center gap-2 min-w-0 text-left group cursor-pointer"
+                                className="flex items-center gap-2.5 min-w-0 text-left group cursor-pointer"
                               >
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--mint-100)] text-[10.5px] font-bold text-[#1E6B43]">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--mint-100)] text-[11px] font-bold text-[#14532D]">
                                   {u.nama
                                     .split(" ")
                                     .slice(0, 2)
                                     .map((w) => w[0])
                                     .join("")}
                                 </span>
-                                <div className="min-w-0 max-w-[230px]">
+                                <div className="min-w-0 max-w-[215px]">
                                   <p
                                     className="font-semibold text-ink group-hover:text-[#1E6B43] group-hover:underline truncate leading-tight"
                                     title={u.nama}
@@ -709,43 +866,69 @@ export function UsersManagementView() {
                                     {u.nama}
                                   </p>
                                   <p
-                                    className="text-[10.5px] text-muted truncate leading-tight"
-                                    title={`${displayEmail} • ${displayPhone}`}
+                                    className="text-[11px] text-muted truncate leading-tight"
+                                    title={displayEmail}
                                   >
-                                    {displayEmail} &bull; {displayPhone}
+                                    {displayEmail}
+                                  </p>
+                                  <p
+                                    className="text-[10.5px] text-muted/85 truncate leading-tight tabular-nums"
+                                    title={displayPhone}
+                                  >
+                                    {displayPhone}
                                   </p>
                                 </div>
                               </button>
                             </td>
-                            <td className="py-1.5 px-3 font-medium text-ink whitespace-nowrap">
-                              {u.peran}
+                            <td className="py-2 px-3 align-middle whitespace-nowrap">
+                              <span
+                                className={`inline-flex h-[22px] items-center rounded-full px-2.5 text-[10.5px] font-semibold ${ROLE_BADGE_STYLE[u.peran]}`}
+                              >
+                                {u.peran}
+                              </span>
                             </td>
                             {visibleCols.wilayah ? (
-                              <td className="py-1.5 px-3 text-muted max-w-[160px] truncate" title={u.wilayah}>
-                                {u.wilayah}
+                              <td className="py-2 px-3 align-middle max-w-[180px]" title={u.wilayah}>
+                                <p className="font-medium text-ink truncate leading-tight">
+                                  {regencyLabel}
+                                </p>
+                                {provinceLabel ? (
+                                  <p className="text-[11px] text-muted truncate leading-tight">
+                                    {provinceLabel}
+                                  </p>
+                                ) : null}
                               </td>
                             ) : null}
                             {visibleCols.kontribusi ? (
-                              <td className="py-1.5 px-3 tabular-nums text-ink whitespace-nowrap">
-                                {u.resepDikirim} / {u.resepDisetujui} disetujui
+                              <td className="py-2 px-3 align-middle whitespace-nowrap tabular-nums text-[11.5px] text-ink">
+                                <strong className="font-semibold text-[#1E6B43]">
+                                  {approvedSafe}
+                                </strong>{" "}
+                                disetujui{" "}
+                                <span className="text-muted">
+                                  dari {u.resepDikirim} dikirim
+                                </span>
                               </td>
                             ) : null}
                             {visibleCols.twoFa ? (
-                              <td className="py-1.5 px-3 whitespace-nowrap">
+                              <td className="py-2 px-3 align-middle whitespace-nowrap">
                                 <span
-                                  className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                    u.twoFaAktif
-                                      ? "bg-[var(--mint-100)] text-[#1E6B43]"
-                                      : "bg-[var(--bg-soft)] text-muted"
+                                  className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                                    u.twoFaAktif ? "text-[#1E6B43]" : "text-muted"
                                   }`}
                                 >
+                                  {u.twoFaAktif ? (
+                                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                                  ) : (
+                                    <ShieldOff className="h-3.5 w-3.5 shrink-0" />
+                                  )}
                                   {u.twoFaAktif ? "Aktif" : "Nonaktif"}
                                 </span>
                               </td>
                             ) : null}
-                            <td className="py-1.5 px-3 whitespace-nowrap">
+                            <td className="py-2 px-3 align-middle whitespace-nowrap">
                               <span
-                                className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                className={`inline-flex h-[22px] items-center rounded-full px-2.5 text-[10.5px] font-semibold ${
                                   STATUS_BADGE_STYLE[u.status]
                                 }`}
                               >
@@ -753,29 +936,32 @@ export function UsersManagementView() {
                               </span>
                             </td>
                             {visibleCols.terakhirAktif ? (
-                              <td className="py-1.5 px-3 text-muted whitespace-nowrap">
+                              <td className="py-2 px-3 align-middle text-[11.5px] text-muted whitespace-nowrap">
                                 {u.terakhirAktif}
                               </td>
                             ) : null}
-                            <td className="py-1.5 px-3 text-right whitespace-nowrap">
+                            <td className="py-2 px-3 align-middle text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1">
                                 <GlassButton
-                                  variant="outline"
+                                  variant="icon"
                                   onClick={() => setProfileUserId(u.id)}
-                                  className="h-[28px] px-2.5 text-[11px]"
+                                  title={`Lihat profil ${u.nama}`}
+                                  aria-label={`Lihat profil ${u.nama}`}
+                                  className="h-[30px] w-[30px]"
                                 >
-                                  Profil
+                                  <User className="h-3.5 w-3.5" aria-hidden="true" />
                                 </GlassButton>
                                 <GlassButton
                                   variant="icon"
+                                  title={`Opsi lainnya ${u.nama}`}
                                   aria-label={`Opsi ${u.nama}`}
                                   onClick={(e) => {
                                     setMenuTarget(u);
                                     setMenuAnchor(e.currentTarget.getBoundingClientRect());
                                   }}
-                                  className="h-[28px] w-[28px]"
+                                  className="h-[30px] w-[30px]"
                                 >
-                                  <MoreVertical className="h-3.5 w-3.5" />
+                                  <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
                                 </GlassButton>
                               </div>
                             </td>
@@ -821,29 +1007,31 @@ export function UsersManagementView() {
                       <span>
                         {u.peran} &bull; {u.wilayah}
                       </span>
-                      <span>
-                        {u.resepDikirim}/{u.resepDisetujui} resep
+                      <span className="tabular-nums">
+                        <strong className="font-semibold text-ink">
+                          {Math.min(u.resepDisetujui, u.resepDikirim)} disetujui
+                        </strong>{" "}
+                        dari {u.resepDikirim} dikirim
                       </span>
                     </div>
                     <div className="flex justify-end gap-1.5 pt-1">
-                      {can("pengguna:ubah") ? (
-                        <GlassButton
-                          variant="outline"
-                          onClick={() => setEditTarget(u)}
-                          className="h-[30px] px-3 text-[11px]"
-                        >
-                          Ubah
-                        </GlassButton>
-                      ) : null}
+                      <GlassButton
+                        variant="outline"
+                        onClick={() => setProfileUserId(u.id)}
+                        className="h-[34px] px-3 text-[11px]"
+                      >
+                        Lihat profil
+                      </GlassButton>
                       <GlassButton
                         variant="outline"
                         onClick={(e) => {
                           setMenuTarget(u);
                           setMenuAnchor(e.currentTarget.getBoundingClientRect());
                         }}
-                        className="h-[30px] px-2.5 text-[11px]"
+                        aria-label={`Menu opsi ${u.nama}`}
+                        className="h-[34px] w-[34px] px-0 justify-center text-[11px]"
                       >
-                        Opsi &hellip;
+                        <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
                       </GlassButton>
                     </div>
                   </li>
@@ -1342,6 +1530,185 @@ export function UsersManagementView() {
           });
         }}
       />
+
+      {/* Menu Header ⋯ Lainnya */}
+      <GlassPopover
+        isOpen={headerMoreOpen}
+        onClose={() => setHeaderMoreOpen(false)}
+        anchorRect={headerMoreAnchor}
+        align="right"
+        widthClass="w-56"
+      >
+        <div className="space-y-1 text-[12px]">
+          {can("pengguna:tambah") ? (
+            <button
+              type="button"
+              onClick={() => {
+                setHeaderMoreOpen(false);
+                setImportRows([]);
+                setImportOpen(true);
+              }}
+              className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
+            >
+              <Upload className="h-3.5 w-3.5 text-muted" />
+              Impor CSV
+            </button>
+          ) : null}
+          {can("pengguna:ekspor") ? (
+            <button
+              type="button"
+              onClick={() => {
+                setHeaderMoreOpen(false);
+                void runWithStepUp("Ekspor Data Pengguna", () =>
+                  exportCsv(filteredUsers, "pengguna-sirkula.csv")
+                );
+              }}
+              className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-muted" />
+              Ekspor CSV
+            </button>
+          ) : null}
+          {can("pengguna:lihat_kontak_penuh") ? (
+            <button
+              type="button"
+              onClick={() => {
+                setHeaderMoreOpen(false);
+                setRevealContacts((v) => !v);
+              }}
+              className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
+            >
+              {revealContacts ? (
+                <EyeOff className="h-3.5 w-3.5 text-muted" />
+              ) : (
+                <Eye className="h-3.5 w-3.5 text-muted" />
+              )}
+              {revealContacts ? "Sembunyikan Kontak" : "Tampilkan Kontak"}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={(e) => {
+              setHeaderMoreOpen(false);
+              setColAnchor(headerMoreAnchor ?? e.currentTarget.getBoundingClientRect());
+              setColOpen(true);
+            }}
+            className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-ink hover:bg-[var(--bg-soft)] cursor-pointer"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-muted" />
+            Atur Kolom Tabel
+          </button>
+        </div>
+      </GlassPopover>
+
+      {/* Mobile 360 Filter Sheet */}
+      <GlassDrawer
+        isOpen={mobileFilterOpen}
+        onClose={() => setMobileFilterOpen(false)}
+        side="right"
+        title="Filter Pengguna"
+        widthClass="w-full sm:w-[360px]"
+      >
+        <div className="p-4 space-y-3 text-[12px]">
+          <div>
+            <label className="mb-1 block font-medium text-ink">Peran</label>
+            <GlassSelect
+              ariaLabel="Filter peran mobile"
+              value={roleFilter}
+              onChange={(v) => {
+                setRoleFilter(v as "all" | UserRoleLabel);
+                setCurrentPage(1);
+              }}
+              options={[
+                { value: "all", label: "Semua peran" },
+                { value: "Relawan", label: "Relawan" },
+                { value: "Mitra Usaha", label: "Mitra Usaha" },
+                { value: "Kurator", label: "Kurator" },
+                { value: "Editor", label: "Editor" },
+                { value: "Admin", label: "Admin" },
+              ]}
+              className="h-[36px] w-full"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block font-medium text-ink">Status</label>
+            <GlassSelect
+              ariaLabel="Filter status mobile"
+              value={statusFilter}
+              onChange={(v) => {
+                setStatusFilter(v as "all" | UserAccountStatus);
+                setCurrentPage(1);
+              }}
+              options={[
+                { value: "all", label: "Semua status" },
+                { value: "Aktif", label: "Aktif" },
+                { value: "Menunggu Verifikasi", label: "Menunggu Verifikasi" },
+                { value: "Ditangguhkan", label: "Ditangguhkan" },
+                { value: "Nonaktif", label: "Nonaktif" },
+              ]}
+              className="h-[36px] w-full"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block font-medium text-ink">Wilayah</label>
+            <WilayahPicker
+              mode="multi"
+              selectedProvinceCodes={provinceFilterCodes}
+              onChangeProvinces={(codes) => {
+                setProvinceFilterCodes(codes);
+                setCurrentPage(1);
+              }}
+              placeholder="Semua wilayah"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block font-medium text-ink">2FA</label>
+            <GlassSelect
+              ariaLabel="Filter 2FA mobile"
+              value={twoFaFilter}
+              onChange={(v) => {
+                setTwoFaFilter(v as "all" | "active" | "inactive");
+                setCurrentPage(1);
+              }}
+              options={[
+                { value: "all", label: "2FA: Semua" },
+                { value: "active", label: "2FA: Aktif" },
+                { value: "inactive", label: "2FA: Nonaktif" },
+              ]}
+              className="h-[36px] w-full"
+            />
+          </div>
+          <div className="flex gap-2 pt-2">
+            <GlassButton
+              variant="outline"
+              onClick={resetAllFilters}
+              className="h-[38px] flex-1 text-[12px]"
+            >
+              Reset filter
+            </GlassButton>
+            <GlassButton
+              variant="primary"
+              onClick={() => setMobileFilterOpen(false)}
+              className="h-[38px] flex-1 text-[12px]"
+            >
+              Terapkan ({filteredUsers.length})
+            </GlassButton>
+          </div>
+        </div>
+      </GlassDrawer>
+
+      {/* Mobile Floating Action Button (44px) */}
+      {can("pengguna:tambah") ? (
+        <GlassButton
+          variant="primary"
+          onClick={() => setAddOpen(true)}
+          aria-label="Tambah akun pengguna"
+          className="fixed bottom-4 right-4 z-30 h-11 rounded-full px-4 shadow-lg md:hidden"
+        >
+          <UserPlus className="h-4 w-4" aria-hidden="true" />
+          <span>Tambah Akun</span>
+        </GlassButton>
+      ) : null}
 
       <GlassPopover
         isOpen={colOpen}

@@ -178,47 +178,48 @@ export function Topbar({
             </span>
           </button>
 
-          {/* Audit Log Button (desktop/tablet) */}
-          <GlassButton
-            variant="icon"
-            onClick={onOpenAuditLog}
-            aria-label="Log Aktivitas Admin"
-            title="Log Aktivitas Admin"
-            className="hidden sm:inline-flex h-10 w-10 md:h-8 md:w-8"
-          >
-            <History className="h-4 w-4 text-ink" aria-hidden="true" />
-          </GlassButton>
+          {/* Audit Log & Theme Toggle (desktop/tablet) */}
+          <div className="hidden sm:flex items-center gap-2">
+            <GlassButton
+              variant="icon"
+              onClick={onOpenAuditLog}
+              aria-label="Log Aktivitas Admin"
+              title="Log Aktivitas Admin"
+              className="h-9 w-9 md:h-8 md:w-8"
+            >
+              <History className="h-4 w-4 text-ink" aria-hidden="true" />
+            </GlassButton>
 
-          {/* Theme Toggle (desktop/tablet) */}
-          <GlassButton
-            variant="icon"
-            onClick={toggleTheme}
-            aria-label={
-              theme === "dark"
-                ? "Aktifkan mode terang"
-                : "Aktifkan mode gelap"
-            }
-            className="hidden sm:inline-flex h-10 w-10 md:h-8 md:w-8"
-          >
-            <span className="relative flex h-4 w-4 items-center justify-center">
-              <Sun
-                className={`h-4 w-4 transition-all duration-300 ${
-                  theme === "dark"
-                    ? "rotate-90 scale-0 opacity-0 absolute"
-                    : "rotate-0 scale-100 opacity-100"
-                }`}
-                aria-hidden="true"
-              />
-              <Moon
-                className={`h-4 w-4 transition-all duration-300 ${
-                  theme === "dark"
-                    ? "rotate-0 scale-100 opacity-100"
-                    : "-rotate-90 scale-0 opacity-0 absolute"
-                }`}
-                aria-hidden="true"
-              />
-            </span>
-          </GlassButton>
+            <GlassButton
+              variant="icon"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark"
+                  ? "Aktifkan mode terang"
+                  : "Aktifkan mode gelap"
+              }
+              className="h-9 w-9 md:h-8 md:w-8"
+            >
+              <span className="relative flex h-4 w-4 items-center justify-center">
+                <Sun
+                  className={`h-4 w-4 transition-all duration-300 ${
+                    theme === "dark"
+                      ? "rotate-90 scale-0 opacity-0 absolute"
+                      : "rotate-0 scale-100 opacity-100"
+                  }`}
+                  aria-hidden="true"
+                />
+                <Moon
+                  className={`h-4 w-4 transition-all duration-300 ${
+                    theme === "dark"
+                      ? "rotate-0 scale-100 opacity-100"
+                      : "-rotate-90 scale-0 opacity-0 absolute"
+                  }`}
+                  aria-hidden="true"
+                />
+              </span>
+            </GlassButton>
+          </div>
 
           {/* Notification Button */}
           <GlassButton

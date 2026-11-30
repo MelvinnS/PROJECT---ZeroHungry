@@ -32,3 +32,18 @@ Ringkas: 7 file / 711 baris kode mati & duplikat dihapus; utilitas format disatu
 - Audit overflow produksi (12 rute × 360/768/1440 × terang/gelap): **0 overflow, 0 page error, 0 console/hydration error, semua rute HTTP 200**.
 - `tsc --noEmit`: **0 error** | `eslint`: **0 error** | `lint:i18n`: **0 string non-Indonesia (84 file JSX)** | `npm test`: **37/37 lolos** | `next build`: **24/24 rute statis sukses**.
 - Kepatuhan tanpa backend: `app/api` tidak ada, `server/` tidak ada, `.env*` tidak ada, grep SDK backend kosong; `git diff --name-only` hanya `apps/admin/**`.
+
+
+## Ronde 2 — Penyempurnaan Visual & Fungsional Berbasis Screenshot
+### Bagian 1 — Hapus Pencarian Global Topbar & CommandPalette
+- Menghapus `CommandPalette.tsx`, kolom pencarian topbar, `Ctrl K`, dan pintasan `Ctrl/Cmd+K`; grep `CommandPalette|Ctrl K|cmdk|global-search` kosong.
+- Topbar disusun ulang (52px): kiri hamburger + breadcrumb; kanan lencana kecil `"Mode demo"`, chip dampak, riwayat, tema, notifikasi, profil; mobile hanya hamburger, judul, notifikasi, avatar.
+
+### Bagian 2 — Rebranding Sirkula
+- Mengganti seluruh teks tampilan `"Food Rescue"` dan `"ZeroHungry"` / `@zerohungry.id` menjadi `"Sirkula"` / `@sirkula.id` di 24 file tanpa mengubah `@zerohungry/admin` atau kunci `localStorage`.
+- Logo sidebar: lencana daun 28px + teks `"Sirkula"` (15px bold) + `"Panel Admin"`; `<title>` format `"Halaman · Sirkula"`; grep `"food rescue"` kosong.
+
+### Bagian 3 — Manajemen Pengguna (`/admin/pengguna`)
+- Merombak tata letak: banner demo lebar dihapus (dipindah ke lencana topbar), PageHeader 1 primer (`Tambah Akun`) + 1 sekunder (`⋯ Lainnya`), tab garis-bawah, FilterBar 1 baris tinggi seragam `36px`.
+- Tabel sticky header dengan baris 54px, avatar 32px, email/telepon terpisah, wilayah 2 baris, kontribusi `"X disetujui dari Y dikirim"`, 2FA ikon+teks, tombol `"Lihat profil"` + `⋯`, aksi massal melayang.
+- Verifikasi screenshot 1440 & 360: menemukan & memperbaiki 3 cacat mobile (topbar sembunyikan riwayat/tema agar judul utuh, format kontribusi kartu, tombol `"Lihat profil"` + `⋮`); 0 overflow, 0 error.
