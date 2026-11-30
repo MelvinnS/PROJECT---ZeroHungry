@@ -27,6 +27,40 @@ import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassPopover } from "@/components/ui/GlassPopover";
 
 export type MapStyleMode = "standard" | "satellite" | "terrain";
+export type MapLoadStatus = "loading" | "ready" | "error";
+
+function isWebGLAvailable(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function geoJsonGeometryToSvgPath(geometry: GeoJSON.Geometry): string {
+  const ringToPath = (ring: GeoJSON.Position[]) =>
+    ring
+      .map(
+        ([lng, lat], idx) =>
+          `${idx === 0 ? "M" : "L"}${lng.toFixed(3)},${(-lat).toFixed(3)}`
+      )
+      .join(" ") + " Z";
+
+  if (geometry.type === "Polygon") {
+    return geometry.coordinates.map(ringToPath).join(" ");
+  }
+  if (geometry.type === "MultiPolygon") {
+    return geometry.coordinates
+      .map((poly) => poly.map(ringToPath).join(" "))
+      .join(" ");
+  }
+  return "";
+}
 
 export interface MapLayerVisibility {
   provinces: boolean;
@@ -120,9 +154,13 @@ export function CulinaryMapCanvas({
   const rawGeoJsonRef = useRef<GeoJSON.FeatureCollection | null>(null);
   const osmFallbackRef = useRef(false);
 
-  const [mapReady, setMapReady] = useState(false);
-  const [tileError, setTileError] = useState(false);
+  const [mapStatus, setMapStatus] = useState<MapLoadStatus>("loading");
+  const [errorReason, setErrorReason] = useState<string>("");
+  const [retryKey, setRetryKey] = useState(0);
+  const [svgGeoJson, setSvgGeoJson] = useState<GeoJSON.FeatureCollection | null>(null);
   const [usingOsmFallback, setUsingOsmFallback] = useState(false);
+  const mapReady = mapStatus === "ready";
+  const tileError = mapStatus === "error";
   const [styleMode, setStyleMode] = useState<MapStyleMode>("standard");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [ctrlHintVisible, setCtrlHintVisible] = useState(false);
@@ -296,6 +334,7 @@ export function CulinaryMapCanvas({
         filter: ["has", "point_count"],
         layout: {
           "text-field": ["get", "point_count_abbreviated"],
+          "text-font": ["Noto Sans Bold"],
           "text-size": 12,
         },
         paint: {
@@ -338,6 +377,7 @@ export function CulinaryMapCanvas({
         minzoom: 7.5,
         layout: {
           "text-field": ["get", "name"],
+          "text-font": ["Noto Sans Regular"],
           "text-size": 11,
           "text-offset": [0, 1.3],
           "text-anchor": "top",
@@ -354,13 +394,63 @@ export function CulinaryMapCanvas({
   useEffect(() => {
     if (!mapContainerRef.current) return;
     let isMounted = true;
+    let wheelCleanup: (() => void) | null = null;
+    let timeoutId: number | null = null;
+    let loadedOnce = false;
+
+    // Muat GeoJSON batas 38 provinsi statis (dipakai juga oleh fallback SVG)
+    const loadGeoJson = fetch("/data/indonesia-provinces.geojson")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((geo) => {
+        if (!isMounted || !geo) return;
+        const fc = geo as GeoJSON.FeatureCollection;
+        rawGeoJsonRef.current = fc;
+        setSvgGeoJson(fc);
+        const currentMap = mapRef.current;
+        if (currentMap) {
+          const src = currentMap.getSource("provinces-src") as
+            | maplibregl.GeoJSONSource
+            | undefined;
+          if (src) {
+            src.setData(mergeProvincesWithGeoJson(provincesRef.current, fc));
+          }
+        }
+      })
+      .catch(() => undefined);
+
+    // Timeout eksplisit 12 detik agar placeholder tidak pernah menggantung
+    timeoutId = window.setTimeout(() => {
+      if (!isMounted || loadedOnce) return;
+      setMapStatus("error");
+      setErrorReason("Batas waktu 12 detik terlampaui saat memuat peta.");
+    }, 12000);
 
     const init = async () => {
+      if (!isWebGLAvailable()) {
+        if (timeoutId !== null) {
+          window.clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+        if (isMounted) {
+          setMapStatus("error");
+          setErrorReason("WebGL tidak tersedia pada perangkat atau browser ini.");
+        }
+        return;
+      }
+
       const ml = await import("maplibre-gl");
       if (!isMounted || !mapContainerRef.current) return;
 
+      // Pastikan worker MapLibre v6 dimuat dari public/ lokal (fix Turbopack ESM worker)
+      ml.setWorkerUrl("/maplibre-gl-worker.mjs");
+
+      const containerEl = mapContainerRef.current;
+      if (containerEl.clientHeight <= 0) {
+        containerEl.style.minHeight = "360px";
+      }
+
       const map = new ml.Map({
-        container: mapContainerRef.current,
+        container: containerEl,
         style: getMapStyle(styleMode, theme === "dark", osmFallbackRef.current),
         center: [118, -2.5],
         zoom: 4.2,
@@ -371,59 +461,63 @@ export function CulinaryMapCanvas({
           [146, 10],
         ],
         scrollZoom: false,
+        attributionControl: false,
       });
 
       mapRef.current = map;
 
-      // Muat GeoJSON batas 38 provinsi statis
-      fetch("/data/indonesia-provinces.geojson")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((geo) => {
-          if (!isMounted || !geo) return;
-          rawGeoJsonRef.current = geo as GeoJSON.FeatureCollection;
-          const src = map.getSource("provinces-src") as
-            | maplibregl.GeoJSONSource
-            | undefined;
-          if (src) {
-            src.setData(
-              mergeProvincesWithGeoJson(
-                provincesRef.current,
-                rawGeoJsonRef.current
-              )
+      const markReady = () => {
+        if (!isMounted) return;
+        loadedOnce = true;
+        if (timeoutId !== null) {
+          window.clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+        setMapStatus("ready");
+        try {
+          attachCustomSourcesAndLayers(map);
+          if (selectedProvinceSlug && map.getSource("provinces-src")) {
+            map.setFeatureState(
+              { source: "provinces-src", id: selectedProvinceSlug },
+              { selected: true }
             );
+            prevSelectedRef.current = selectedProvinceSlug;
           }
-        })
-        .catch(() => undefined);
+        } catch (err) {
+          console.error("[CulinaryMapCanvas] Gagal memasang layer GeoJSON:", err);
+        }
+      };
 
-      map.on("error", () => {
-        if (styleMode === "standard" && !osmFallbackRef.current) {
+      map.on("error", (ev) => {
+        if (!isMounted) return;
+        const msg = ev?.error?.message ?? "Gagal memuat sumber peta.";
+        // Jika belum siap dan OpenFreeMap gagal, coba fallback OSM raster sekali
+        if (!loadedOnce && styleMode === "standard" && !osmFallbackRef.current) {
           osmFallbackRef.current = true;
           setUsingOsmFallback(true);
-          map.setStyle(getMapStyle("standard", theme === "dark", true));
-          map.once("style.load", () => {
-            attachCustomSourcesAndLayers(map);
-          });
+          try {
+            map.setStyle(getMapStyle("standard", theme === "dark", true));
+            map.once("style.load", () => {
+              markReady();
+            });
+          } catch {
+            setMapStatus("error");
+            setErrorReason(msg);
+          }
           return;
         }
-        setTileError(true);
+        if (!loadedOnce) {
+          setMapStatus("error");
+          setErrorReason(msg);
+        }
       });
 
       map.on("load", () => {
-        if (!isMounted) return;
-        setMapReady(true);
-        attachCustomSourcesAndLayers(map);
-
-        if (selectedProvinceSlug) {
-          map.setFeatureState(
-            { source: "provinces-src", id: selectedProvinceSlug },
-            { selected: true }
-          );
-          prevSelectedRef.current = selectedProvinceSlug;
-        }
+        markReady();
       });
 
       // Ctrl + scroll zoom hint
-      const canvasEl = mapContainerRef.current;
+      const canvasEl = containerEl;
       const handleWheel = (e: WheelEvent) => {
         if (e.ctrlKey || e.metaKey) {
           map.scrollZoom.enable();
@@ -435,6 +529,9 @@ export function CulinaryMapCanvas({
         }
       };
       canvasEl.addEventListener("wheel", handleWheel, { passive: true });
+      wheelCleanup = () => canvasEl.removeEventListener("wheel", handleWheel);
+
+      void loadGeoJson;
 
       map.on("mousemove", "provinces-fill", (e: maplibregl.MapLayerMouseEvent) => {
         const feat = e.features?.[0];
@@ -589,37 +686,54 @@ export function CulinaryMapCanvas({
         onHoverDishRef.current(null);
       });
 
-      return () => {
-        canvasEl.removeEventListener("wheel", handleWheel);
-      };
     };
 
     init();
 
     return () => {
       isMounted = false;
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+      wheelCleanup?.();
       popupRef.current?.remove();
-      mapRef.current?.remove();
+      popupRef.current = null;
+      const currentMap = mapRef.current;
       mapRef.current = null;
+      if (currentMap) {
+        try {
+          currentMap.remove();
+        } catch {
+          // Ignore StrictMode double-dispose race
+        }
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [retryKey]);
 
-  // Update map style on mode or dark theme change
+  // Update map style on mode or dark theme change (skip initial ready pass)
+  const appliedStyleKeyRef = useRef<string>("");
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
+    const nextKey = `${styleMode}:${theme}:${osmFallbackRef.current ? "osm" : "ofm"}`;
+    if (!appliedStyleKeyRef.current) {
+      appliedStyleKeyRef.current = nextKey;
+      return;
+    }
+    if (appliedStyleKeyRef.current === nextKey) return;
+    appliedStyleKeyRef.current = nextKey;
     map.setStyle(getMapStyle(styleMode, theme === "dark", osmFallbackRef.current));
     map.once("style.load", () => {
       attachCustomSourcesAndLayers(map);
-      if (selectedProvinceSlug) {
+      if (prevSelectedRef.current && map.getSource("provinces-src")) {
         map.setFeatureState(
-          { source: "provinces-src", id: selectedProvinceSlug },
+          { source: "provinces-src", id: prevSelectedRef.current },
           { selected: true }
         );
       }
     });
-  }, [styleMode, theme, mapReady, selectedProvinceSlug]);
+  }, [styleMode, theme, mapReady]);
 
   // Sync dishes source on CRUD
   useEffect(() => {
@@ -757,50 +871,89 @@ export function CulinaryMapCanvas({
       {tileError ? (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[var(--bg-soft)] p-4 text-center">
           <p className="text-[13px] font-semibold text-ink">
-            Peta tile sedang offline — Mode SVG Interaktif aktif
+            Gagal memuat peta tile — Mode SVG Provinsi Interaktif aktif
           </p>
           <p className="mt-1 text-[11px] text-muted">
-            Klik provinsi pada diagram di bawah atau coba muat ulang tile.
+            {errorReason || "Klik provinsi pada peta SVG di bawah atau coba muat ulang."}
           </p>
           <svg
             viewBox="94 -12 48 18"
-            className="mt-3 h-44 w-full max-w-lg"
+            className="mt-3 h-48 w-full max-w-xl"
             aria-label="Peta fallback provinsi Indonesia"
           >
-            {provinces.map((p) => {
-              const isSel = p.slug === selectedProvinceSlug;
-              const [minLng, minLat, maxLng, maxLat] = p.bounds;
-              return (
-                <rect
-                  key={p.slug}
-                  x={minLng}
-                  y={-maxLat}
-                  width={Math.max(0.8, maxLng - minLng)}
-                  height={Math.max(0.6, maxLat - minLat)}
-                  rx={0.2}
-                  fill={
-                    isSel
-                      ? "#1E6B43"
-                      : p.status === "full"
-                      ? "#9BF5A8"
-                      : "#CBD5D0"
-                  }
-                  fillOpacity={0.75}
-                  stroke="#FFFFFF"
-                  strokeWidth={0.12}
-                  className="cursor-pointer"
-                  onClick={() => onSelectProvince(p.slug)}
-                />
-              );
-            })}
+            {svgGeoJson?.features?.length
+              ? svgGeoJson.features.map((feat, idx) => {
+                  const slug = String(feat.properties?.slug ?? idx);
+                  const prov = provinces.find((p) => p.slug === slug);
+                  const isSel = slug === selectedProvinceSlug;
+                  const d = feat.geometry
+                    ? geoJsonGeometryToSvgPath(feat.geometry)
+                    : "";
+                  if (!d) return null;
+                  return (
+                    <path
+                      key={slug}
+                      d={d}
+                      fill={
+                        isSel
+                          ? "#1E6B43"
+                          : prov?.status === "full"
+                          ? "#9BF5A8"
+                          : "#CBD5D0"
+                      }
+                      fillOpacity={0.82}
+                      stroke="#FFFFFF"
+                      strokeWidth={0.12}
+                      className="cursor-pointer transition-opacity hover:opacity-100"
+                      onClick={() => onSelectProvince(slug)}
+                    >
+                      <title>{prov?.name ?? String(feat.properties?.name ?? slug)}</title>
+                    </path>
+                  );
+                })
+              : provinces.map((p) => {
+                  const isSel = p.slug === selectedProvinceSlug;
+                  const [minLng, minLat, maxLng, maxLat] = p.bounds;
+                  return (
+                    <rect
+                      key={p.slug}
+                      x={minLng}
+                      y={-maxLat}
+                      width={Math.max(0.8, maxLng - minLng)}
+                      height={Math.max(0.6, maxLat - minLat)}
+                      rx={0.2}
+                      fill={
+                        isSel
+                          ? "#1E6B43"
+                          : p.status === "full"
+                          ? "#9BF5A8"
+                          : "#CBD5D0"
+                      }
+                      fillOpacity={0.75}
+                      stroke="#FFFFFF"
+                      strokeWidth={0.12}
+                      className="cursor-pointer"
+                      onClick={() => onSelectProvince(p.slug)}
+                    >
+                      <title>{p.name}</title>
+                    </rect>
+                  );
+                })}
           </svg>
           <GlassButton
             variant="outline"
-            onClick={() => setTileError(false)}
+            onClick={() => {
+              osmFallbackRef.current = false;
+              setUsingOsmFallback(false);
+              appliedStyleKeyRef.current = "";
+              setMapStatus("loading");
+              setErrorReason("");
+              setRetryKey((k) => k + 1);
+            }}
             className="mt-2 h-[32px] px-3 text-[12px]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Coba Lagi
+            Coba lagi
           </GlassButton>
         </div>
       ) : null}
