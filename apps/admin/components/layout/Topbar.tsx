@@ -145,9 +145,14 @@ export function Topbar({
             onPointerDown={onChipPointerDown}
             onKeyDown={onChipKeyDown}
             aria-expanded={rescuePopoverOpen}
+            title={`Total bahan surplus diselamatkan hari ini: ${formatNumberID(
+              ADMIN_PROFILE.dailyRescueKg
+            )} kg dari target ${formatNumberID(
+              ADMIN_PROFILE.dailyTargetKg
+            )} kg/hari (Data contoh)`}
             aria-label={`Penyelamatan hari ini: ${formatNumberID(
               ADMIN_PROFILE.dailyRescueKg
-            )} kg`}
+            )} kg (Data contoh)`}
             className={`glass-interactive ${
               isChipBlurring ? "glass-interactive--blurring" : ""
             } hidden lg:inline-flex h-[30px] items-center gap-1.5 rounded-full bg-[var(--bg-soft)] px-3 text-[12px] font-medium text-ink cursor-pointer hover:bg-[#E6F4EA]`}
@@ -162,8 +167,8 @@ export function Topbar({
                 aria-hidden="true"
               />
               <span>
-                Penyelamatan:{" "}
-                <strong className="font-semibold">
+                Hari ini:{" "}
+                <strong className="font-semibold tabular-nums">
                   {formatNumberID(ADMIN_PROFILE.dailyRescueKg)} kg
                 </strong>
               </span>

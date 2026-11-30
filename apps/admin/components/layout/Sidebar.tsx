@@ -220,12 +220,12 @@ function SidebarContent({
           <p className="text-xs leading-relaxed text-muted">
             Program Food Rescue mendukung target PBB{" "}
             <strong className="text-ink">SDG 12.3</strong> untuk memangkas
-            setidaknya 50% limbah pangan ritel dan konsumen pada 2030. Capaian
-            saat ini berada di{" "}
+            setidaknya 50% limbah pangan ritel &amp; konsumen pada 2030. Capaian
+            saat ini:{" "}
             <strong className="text-[#1E6B43] dark:text-[#9BF5A8]">
-              -48% reduksi limbah
-            </strong>
-            .
+              -48% limbah vs baseline 2024
+            </strong>{" "}
+            <span className="text-[11px]">(Data contoh • Mode demo)</span>.
           </p>
         </GlassPopover>
       </div>

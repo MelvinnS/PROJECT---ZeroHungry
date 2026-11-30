@@ -95,9 +95,7 @@ export interface IngredientItem {
 export const INGREDIENT_CATEGORIES: IngredientCategory[] =
   DEFAULT_INGREDIENT_CATEGORIES.map((c) => c.name);
 
-export function formatNumberID(value: number): string {
-  return new Intl.NumberFormat("id-ID").format(value);
-}
+export { formatNumberID } from "@/lib/format";
 
 export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   { id: "dashboard", label: "Dasbor" },

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Activity,
+  Info,
   Store,
   TrendingUp,
   Users,
@@ -24,10 +25,11 @@ const STAT_ICONS: Record<
 
 interface StatCardProps {
   stat: StatCardData;
+  periodLabel?: string;
   onClick?: (stat: StatCardData) => void;
 }
 
-export function StatCard({ stat, onClick }: StatCardProps) {
+export function StatCard({ stat, periodLabel = "vs 30 hari lalu", onClick }: StatCardProps) {
   const Icon = STAT_ICONS[stat.icon];
   const [displayValue, setDisplayValue] = useState(stat.value);
   const previousValueRef = useRef<number | null>(null);
@@ -126,13 +128,22 @@ export function StatCard({ stat, onClick }: StatCardProps) {
       <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
       <div className="glass-interactive-content relative z-10 flex items-center justify-between gap-2.5">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-[11.5px] font-medium leading-[1.2] text-muted">
-              {stat.title}
+          <div className="flex items-center justify-between gap-1.5">
+            <p className="inline-flex items-center gap-1 truncate text-[11.5px] font-medium leading-[1.2] text-muted">
+              <span className="truncate">{stat.title}</span>
+              <span
+                title={`${stat.description} • Periode pembanding: ${periodLabel} • Sumber: Data contoh (Mode demo)`}
+                className="shrink-0 text-muted/80"
+              >
+                <Info className="h-3 w-3" aria-hidden="true" />
+              </span>
             </p>
-            <span className="admin-pop inline-flex h-[20px] shrink-0 items-center gap-0.5 rounded-full bg-[var(--mint-100)] px-2 text-[10.5px] font-semibold text-[#1E6B43] whitespace-nowrap">
+            <span
+              title={`Perubahan ${stat.trend.replace(".", ",")} ${periodLabel}`}
+              className="admin-pop inline-flex h-[20px] shrink-0 items-center gap-0.5 rounded-full bg-[var(--mint-100)] px-2 text-[10.5px] font-semibold text-[#1E6B43] whitespace-nowrap tabular-nums"
+            >
               <TrendingUp className="h-2.5 w-2.5" aria-hidden="true" />
-              {stat.trend}
+              {stat.trend.replace(".", ",")}
             </span>
           </div>
 
@@ -150,8 +161,8 @@ export function StatCard({ stat, onClick }: StatCardProps) {
               >
                 {formatNumberID(displayValue)}
               </p>
-              <p className="truncate text-[11px] leading-[1.2] text-muted">
-                {stat.description}
+              <p className="truncate text-[10.5px] leading-[1.2] text-muted">
+                {periodLabel}
               </p>
             </div>
           </div>
