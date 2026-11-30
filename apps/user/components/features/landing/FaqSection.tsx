@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { Plus, Minus, ArrowRight } from "lucide-react";
 import { Reveal } from "./Reveal";
 
 const FAQS = [
@@ -34,82 +34,105 @@ export const FaqSection: React.FC = () => {
   const toggle = (i: number) => setOpenIdx((prev) => (prev === i ? null : i));
 
   return (
-    <section aria-label="FAQ" className="py-16 sm:py-24 bg-[#F6F7F6] rounded-[32px] sm:rounded-[40px] my-8">
+    <section aria-label="FAQ" className="py-14 sm:py-20 my-4">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
-          {/* Kiri */}
-          <Reveal>
-            <div className="max-w-sm">
-              <div className="text-xs font-bold uppercase tracking-widest text-[#1B6B3A] mb-4">
-                FAQ
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111111] tracking-tight leading-tight mb-4">
-                Ada Pertanyaan?
-              </h2>
-              <p className="text-[#6B6B6B] text-base leading-relaxed mb-8">
-                Kami jawab pertanyaan yang paling sering muncul.
-              </p>
-              {/* Kartu ajakan */}
-              <div className="bg-white rounded-[24px] p-6 border border-black/[0.06] shadow-sm">
-                <div className="text-sm font-semibold text-[#111] mb-2">
-                  Siap mencoba langsung?
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Kolom Kiri: Badge + Judul + Teks + Tombol Aksi (Gaya Foto 2) */}
+          <div className="lg:col-span-5 flex flex-col items-start">
+            <Reveal>
+              <div>
+                {/* Badge [?] PERTANYAAN UMUM */}
+                <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#111111] bg-[#F7B731] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_0px_#111111] px-3.5 py-1.5 rounded-full mb-4 select-none">
+                  <span className="font-mono text-sm leading-none">[?]</span>
+                  <span>PERTANYAAN UMUM</span>
                 </div>
-                <p className="text-xs text-[#6B6B6B] mb-5 leading-relaxed">
-                  Tidak perlu daftar untuk mulai. Analisis bahan sisa dapurmu
-                  sekarang juga.
+
+                {/* Judul Utama */}
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#111111] tracking-tight leading-[1.15] mb-4">
+                  Masih Ada Pertanyaan?
+                </h2>
+
+                {/* Teks Deskripsi */}
+                <p className="text-[#555555] text-sm sm:text-base leading-relaxed mb-8 max-w-sm">
+                  Jika masih ada yang ingin ditanyakan, jangan ragu untuk
+                  mencoba langsung aplikasi atau pelajari rangkuman jawaban di
+                  samping.
                 </p>
+
+                {/* Tombol Aksi Pill dengan border & shadow tegas */}
                 <Link
                   href="/coba-cepat"
-                  className="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#000] text-white font-bold text-sm px-6 py-3 rounded-full transition-all min-h-[44px]"
+                  className="inline-flex items-center gap-2.5 bg-[#F7B731] hover:bg-[#eab02c] text-[#111111] font-black text-sm sm:text-base px-7 py-3.5 rounded-full border-2 border-[#111111] shadow-[3.5px_3.5px_0px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all min-h-[48px]"
                 >
-                  Coba Sekarang
+                  <span>Coba Sekarang</span>
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                 </Link>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+          </div>
 
-          {/* Kanan: Akordeon */}
-          <Reveal delay={100}>
-            <div className="flex flex-col divide-y divide-black/[0.06]">
-              {FAQS.map((faq, i) => {
-                const isOpen = openIdx === i;
-                const panelId = `faq-panel-${i}`;
-                const btnId = `faq-btn-${i}`;
-                return (
-                  <div key={i} className="py-5">
-                    <button
-                      id={btnId}
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => toggle(i)}
-                      className="w-full flex items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B3A] rounded-lg"
-                    >
-                      <span className="font-semibold text-sm sm:text-base text-[#111111]">
-                        {faq.pertanyaan}
-                      </span>
-                      <ChevronDown
-                        className="w-5 h-5 text-[#6B6B6B] shrink-0 transition-transform duration-200"
-                        style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}
-                        aria-hidden="true"
-                      />
-                    </button>
+          {/* Kolom Kanan: Daftar Akordeon Card Neo-Brutalist (Gaya Foto 2) */}
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            <Reveal delay={100}>
+              <div className="flex flex-col gap-3.5 sm:gap-4">
+                {FAQS.map((faq, i) => {
+                  const isOpen = openIdx === i;
+                  const panelId = `faq-panel-${i}`;
+                  const btnId = `faq-btn-${i}`;
+
+                  return (
                     <div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={btnId}
-                      hidden={!isOpen}
+                      key={i}
+                      className={`bg-white border-2 border-[#111111] rounded-[22px] sm:rounded-[26px] p-5 sm:p-6 transition-all shadow-[3.5px_3.5px_0px_0px_#111111] ${
+                        isOpen ? "bg-white" : "hover:bg-[#FAFBF9]"
+                      }`}
                     >
-                      {isOpen && (
-                        <p className="mt-3 text-sm text-[#6B6B6B] leading-relaxed">
-                          {faq.jawaban}
-                        </p>
-                      )}
+                      <button
+                        id={btnId}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => toggle(i)}
+                        className="w-full flex items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B3A] rounded-lg"
+                      >
+                        <span className="font-extrabold text-base sm:text-lg text-[#111111] leading-snug">
+                          {faq.pertanyaan}
+                        </span>
+
+                        {/* Tombol Kotak Plus/Minus */}
+                        <div
+                          className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl border-2 border-[#111111] flex items-center justify-center shrink-0 transition-colors shadow-[1.5px_1.5px_0px_0px_#111111] ${
+                            isOpen
+                              ? "bg-[#1B6B3A] text-white"
+                              : "bg-[#111111] text-white"
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {isOpen ? (
+                            <Minus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
+                          ) : (
+                            <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
+                          )}
+                        </div>
+                      </button>
+
+                      <div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={btnId}
+                        hidden={!isOpen}
+                      >
+                        {isOpen && (
+                          <p className="pt-3.5 sm:pt-4 text-sm sm:text-base text-[#4B5563] leading-relaxed border-t border-black/10 mt-3.5">
+                            {faq.jawaban}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Reveal>
+                  );
+                })}
+              </div>
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>
