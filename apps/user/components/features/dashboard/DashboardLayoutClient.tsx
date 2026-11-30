@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Sprout,
+  User,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { RolePengguna, Profil } from "@/lib/auth-client";
@@ -100,6 +101,13 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
       isActive: pathname.startsWith("/dashboard/kalkulator"),
     });
   }
+
+  navItems.push({
+    label: "Profil",
+    href: "/dashboard/profil",
+    icon: User,
+    isActive: pathname.startsWith("/dashboard/profil"),
+  });
 
   // Identitas tampilan profil di header sidebar
   const namaDisplay = (
@@ -193,17 +201,21 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
           </div>
 
           {/* Profil Ringkas Mobile */}
-          <div className="pt-6 pb-6 flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-md mb-3">
+          <Link
+            href="/dashboard/profil"
+            onClick={() => setDrawerOpen(false)}
+            className="pt-6 pb-6 flex flex-col items-center text-center group active:scale-95 transition-transform"
+          >
+            <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-md mb-3 group-hover:ring-amber-300">
               {initial}
             </div>
-            <div className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2">
+            <div className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2 group-hover:text-amber-200">
               {namaDisplay}
             </div>
             <div className="text-white/60 text-xs mt-0.5 truncate max-w-full px-2">
               {subDisplay}
             </div>
-          </div>
+          </Link>
 
           {/* Navigasi Mobile */}
           <nav className="mt-2 flex flex-col gap-2">
@@ -256,16 +268,20 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
         <aside className="w-full h-full flex flex-col justify-between py-8">
           <div>
             {/* Header Profil Sesuai Konsep Foto 2 */}
-            <div className="flex flex-col items-center text-center px-4 mb-8">
+            <Link
+              href="/dashboard/profil"
+              className="flex flex-col items-center text-center px-4 mb-8 group transition-transform active:scale-95"
+              aria-label="Lihat Profil Saya"
+            >
               {/* Avatar dengan cincin aksen gold */}
               <div className="relative mb-3">
-                <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-lg">
+                <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-lg group-hover:ring-amber-300 transition-all">
                   {initial}
                 </div>
               </div>
 
               {/* Nama Pengguna Bold Uppercase */}
-              <h2 className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2 leading-snug">
+              <h2 className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2 leading-snug group-hover:text-amber-200 transition-colors">
                 {namaDisplay}
               </h2>
 
@@ -273,7 +289,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
               <p className="text-white/60 text-[11px] font-medium tracking-tight mt-1 truncate max-w-full px-2">
                 {subDisplay}
               </p>
-            </div>
+            </Link>
 
             {/* Menu Navigasi Sesuai Konsep Foto 2 (Cutout Tab Melengkung) */}
             <nav className="flex flex-col gap-1.5 pl-4">
