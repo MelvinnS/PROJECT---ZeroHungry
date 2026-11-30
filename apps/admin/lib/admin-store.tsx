@@ -178,7 +178,7 @@ const ROUTE_PATHS: Record<AdminRoute, string> = {
   "resep-baru": "/admin/resep/baru",
   edukasi: "/admin/konten-edukasi",
   peta: "/admin/peta-kuliner",
-  tantangan: "/admin/gamification",
+  tantangan: "/admin/ai-monitoring",
   laporan: "/admin/analytics",
   pengaturan: "/admin/settings",
   login: "/",
@@ -197,7 +197,7 @@ function pathToAdminRoute(pathname: string | null): AdminRoute {
     return "edukasi";
   if (pathname.startsWith("/admin/peta-kuliner") || pathname.startsWith("/admin/culinary-map"))
     return "peta";
-  if (pathname.startsWith("/admin/gamification")) return "tantangan";
+  if (pathname.startsWith("/admin/ai-monitoring") || pathname.startsWith("/admin/gamification")) return "tantangan";
   if (pathname.startsWith("/admin/analytics")) return "laporan";
   if (pathname.startsWith("/admin/settings")) return "pengaturan";
   return "dashboard";

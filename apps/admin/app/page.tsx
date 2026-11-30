@@ -38,7 +38,7 @@ const MODULE_CTA_LABEL: Record<AdminRoute, string> = {
   "resep-baru": "Buka Tambah Resep Baru",
   edukasi: "Buka Konten Edukasi",
   peta: "Buka Peta Kuliner",
-  tantangan: "Buka Tantangan & Lencana",
+  tantangan: "Buka Monitoring & Keamanan AI",
   laporan: "Buka Laporan & Analitik",
   pengaturan: "Buka Pengaturan",
   login: "Masuk Panel Admin",

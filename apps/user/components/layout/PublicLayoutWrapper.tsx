@@ -40,7 +40,7 @@ export function PublicMainWrapper({
       className={
         isDashboard
           ? "flex-1 w-full"
-          : "flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8"
+          : "flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8"
       }
     >
       {children}

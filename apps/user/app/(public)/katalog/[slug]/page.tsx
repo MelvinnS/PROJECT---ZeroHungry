@@ -167,24 +167,15 @@ export default async function OlahanDetailPage({ params }: PageProps) {
         </section>
       </div>
 
-      {/* Bottom CTA Card */}
-      <div className="bg-gradient-to-br from-[#1b6b3a] to-[#124525] text-white rounded-[32px] p-6 sm:p-8 md:p-10 shadow-lg text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="max-w-xl">
-          <h3 className="text-xl sm:text-2xl font-bold mb-2">
-            Punya sisa {olahan.bahanSumber.toLowerCase()} di rumah?
-          </h3>
-          <p className="text-white/80 text-sm sm:text-base leading-relaxed">
-            Gunakan fitur Coba Cepat untuk menganalisis kondisi spesifik bahanmu
-            dan dapatkan panduan keamanan serta rekomendasi olahan lengkap.
-          </p>
-        </div>
+      {/* Bottom CTA Sederhana sesuai Figma */}
+      <div className="flex justify-center pt-2">
         <Button
-          variant="white"
+          variant="primary"
           size="lg"
           href={`/coba-cepat?bahan=${encodeURIComponent(olahan.kategori)}`}
-          className="shrink-0 flex items-center gap-2 text-primary font-bold shadow-md hover:bg-white/95"
+          className="inline-flex items-center gap-2 px-8 font-bold shadow-sm hover:shadow"
         >
-          <span>Coba Analisis Bahan Ini</span>
+          <span>Coba Analisis Bahanmu</span>
           <ArrowRight className="w-4 h-4" />
         </Button>
       </div>

@@ -104,7 +104,7 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   { id: "resep", label: "Resep & Olahan" },
   { id: "edukasi", label: "Konten Edukasi" },
   { id: "peta", label: "Peta Kuliner" },
-  { id: "tantangan", label: "Tantangan & Lencana" },
+  { id: "tantangan", label: "Monitoring & Keamanan AI" },
   { id: "laporan", label: "Laporan & Analitik" },
   { id: "pengaturan", label: "Pengaturan" },
 ];

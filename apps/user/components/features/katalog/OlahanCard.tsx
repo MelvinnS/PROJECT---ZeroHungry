@@ -31,9 +31,6 @@ export const OlahanCard: React.FC<OlahanCardProps> = ({ olahan }) => {
 
       {/* Konten kartu */}
       <div className="p-5 flex flex-col flex-1">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary mb-1">
-          {olahan.kategori}
-        </span>
         <h3 className="font-bold text-ink text-base md:text-lg line-clamp-2 leading-snug group-hover:text-primary transition-colors">
           {olahan.nama}
         </h3>

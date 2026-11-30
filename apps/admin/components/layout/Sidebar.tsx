@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import {
-  Award,
   BarChart3,
   BookOpen,
+  Cpu,
   Database,
   LayoutDashboard,
   Leaf,
@@ -50,7 +50,7 @@ const MENU_ICONS: Record<
   resep: UtensilsCrossed,
   edukasi: BookOpen,
   peta: MapPin,
-  tantangan: Award,
+  tantangan: Cpu,
   laporan: BarChart3,
   pengaturan: Settings,
 };
