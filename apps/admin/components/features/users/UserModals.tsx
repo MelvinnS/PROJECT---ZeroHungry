@@ -16,6 +16,12 @@ import {
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassSelect } from "@/components/ui/GlassSelect";
+import { WilayahPicker } from "@/components/ui/WilayahPicker";
+import {
+  formatWilayahLabel,
+  resolveLegacyWilayahText,
+  type WilayahSelection,
+} from "@/lib/data/wilayah";
 import { useToast } from "@/components/ui/ToastProvider";
 import { evaluatePasswordStrength } from "@/lib/profile-validation";
 import {
@@ -61,7 +67,11 @@ export function AddUserModal({
   const [telepon, setTelepon] = useState("+62812");
   const [peran, setPeran] = useState<UserRoleLabel>("Relawan");
   const [organisasi, setOrganisasi] = useState("");
-  const [wilayah, setWilayah] = useState("Jakarta Selatan");
+  const [wilayahSel, setWilayahSel] = useState<WilayahSelection>({
+    provinceCode: "31",
+    regencyCode: "31.74",
+    districtCode: "",
+  });
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [authMode, setAuthMode] = useState<"invite" | "temp_password">("invite");
   const [generatedPass, setGeneratedPass] = useState<string | null>(null);
@@ -97,7 +107,10 @@ export function AddUserModal({
         telepon: telepon.trim(),
         peran,
         organisasi: organisasi.trim() || "Komunitas Food Rescue",
-        wilayah: wilayah.trim() || "Jakarta Selatan",
+        wilayah: formatWilayahLabel(wilayahSel),
+        provinceCode: wilayahSel.provinceCode,
+        regencyCode: wilayahSel.regencyCode,
+        districtCode: wilayahSel.districtCode,
         avatarUrl,
         status: authMode === "invite" ? "Menunggu Verifikasi" : "Aktif",
         wajibGantiSandi: authMode === "temp_password",
@@ -203,11 +216,12 @@ export function AddUserModal({
               value={peran}
               onChange={(val) => setPeran(val as UserRoleLabel)}
               options={ROLE_OPTIONS}
+              className="w-full h-[36px]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="space-y-2.5">
           <div>
             <label className="block text-[11px] font-semibold text-ink mb-1">
               Organisasi / Komunitas
@@ -222,14 +236,14 @@ export function AddUserModal({
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-ink mb-1">
-              Wilayah
+              Wilayah (Kode Kemendagri)
             </label>
-            <input
-              type="text"
-              value={wilayah}
-              onChange={(e) => setWilayah(e.target.value)}
-              placeholder="Jakarta Selatan"
-              className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-3 text-[12px] text-ink"
+            <WilayahPicker
+              mode="single"
+              value={wilayahSel}
+              onChange={setWilayahSel}
+              showRegency
+              compact
             />
           </div>
         </div>
@@ -335,6 +349,8 @@ export function EditUserModal({
       telepon: string;
       organisasi: string;
       wilayah: string;
+      provinceCode?: string;
+      regencyCode?: string;
       peran: UserRoleLabel;
       status: UserAccountStatus;
     },
@@ -346,7 +362,11 @@ export function EditUserModal({
   const [email, setEmail] = useState("");
   const [telepon, setTelepon] = useState("");
   const [organisasi, setOrganisasi] = useState("");
-  const [wilayah, setWilayah] = useState("");
+  const [wilayahSel, setWilayahSel] = useState<WilayahSelection>({
+    provinceCode: "",
+    regencyCode: "",
+    districtCode: "",
+  });
   const [peran, setPeran] = useState<UserRoleLabel>("Relawan");
   const [status, setStatus] = useState<UserAccountStatus>("Aktif");
   const [roleReason, setRoleReason] = useState("");
@@ -358,7 +378,15 @@ export function EditUserModal({
     setEmail(user.email);
     setTelepon(user.telepon);
     setOrganisasi(user.organisasi);
-    setWilayah(user.wilayah);
+    setWilayahSel(
+      user.provinceCode
+        ? {
+            provinceCode: user.provinceCode,
+            regencyCode: user.regencyCode ?? "",
+            districtCode: user.districtCode ?? "",
+          }
+        : resolveLegacyWilayahText(user.wilayah)
+    );
     setPeran(user.peran);
     setStatus(user.status);
     setRoleReason("");
@@ -401,25 +429,27 @@ export function EditUserModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-[11px] font-semibold text-ink mb-1">Telepon</label>
-              <input
-                type="text"
-                value={telepon}
-                onChange={(e) => setTelepon(e.target.value)}
-                className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-3 text-[12px] text-ink"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-ink mb-1">Wilayah</label>
-              <input
-                type="text"
-                value={wilayah}
-                onChange={(e) => setWilayah(e.target.value)}
-                className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-3 text-[12px] text-ink"
-              />
-            </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-ink mb-1">Telepon</label>
+            <input
+              type="text"
+              value={telepon}
+              onChange={(e) => setTelepon(e.target.value)}
+              className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-3 text-[12px] text-ink"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-ink mb-1">
+              Wilayah (Kode Kemendagri)
+            </label>
+            <WilayahPicker
+              mode="single"
+              value={wilayahSel}
+              onChange={setWilayahSel}
+              showRegency
+              compact
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -430,6 +460,7 @@ export function EditUserModal({
                 value={peran}
                 onChange={(v) => setPeran(v as UserRoleLabel)}
                 options={ROLE_OPTIONS}
+                className="w-full h-[36px]"
               />
             </div>
             <div>
@@ -439,6 +470,7 @@ export function EditUserModal({
                 value={status}
                 onChange={(v) => setStatus(v as UserAccountStatus)}
                 options={STATUS_OPTIONS}
+                className="w-full h-[36px]"
               />
             </div>
           </div>
@@ -484,7 +516,17 @@ export function EditUserModal({
                 }
                 setErr(null);
                 onSave(
-                  { nama, email, telepon, organisasi, wilayah, peran, status },
+                  {
+                    nama,
+                    email,
+                    telepon,
+                    organisasi,
+                    wilayah: formatWilayahLabel(wilayahSel),
+                    provinceCode: wilayahSel.provinceCode,
+                    regencyCode: wilayahSel.regencyCode,
+                    peran,
+                    status,
+                  },
                   roleChanged ? roleReason.trim() : undefined
                 );
               }}

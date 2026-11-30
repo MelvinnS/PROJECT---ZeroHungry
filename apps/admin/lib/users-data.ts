@@ -1,5 +1,10 @@
 import { createLocalStorageAdapter } from "@/lib/data/local-adapter";
 import { assertPermission, type RbacRole } from "@/lib/rbac";
+import {
+  WILAYAH_PROVINCES,
+  getRegenciesByProvince,
+  formatWilayahLabel,
+} from "@/lib/data/wilayah";
 
 export type UserRoleLabel =
   | "Relawan"
@@ -28,6 +33,18 @@ export interface ManagedUserRecord {
   peran: UserRoleLabel;
   organisasi: string;
   wilayah: string;
+  provinceCode?: string;
+  regencyCode?: string;
+  districtCode?: string;
+  namaTampilan?: string;
+  tanggalLahir?: string;
+  jenisKelamin?: "Laki-laki" | "Perempuan" | "Tidak disebutkan";
+  bio?: string;
+  emailTerverifikasi?: boolean;
+  twoFaAktif?: boolean;
+  penyelamatanKg?: number;
+  lencana?: string[];
+  catatanAdmin?: { id: string; waktu: string; oleh: string; isi: string }[];
   avatarUrl?: string;
   resepDikirim: number;
   resepDisetujui: number;
@@ -52,19 +69,9 @@ export interface ImmutableUserAuditEntry {
   waktu: string;
 }
 
-const REGIONS = [
-  "Jakarta Selatan",
-  "Bandung",
-  "Surabaya",
-  "Semarang",
-  "Yogyakarta",
-  "Medan",
-  "Padang",
-  "Denpasar",
-  "Makassar",
-  "Pontianak",
-  "Palembang",
-  "Malang",
+const SEED_PROVINCE_CODES = [
+  "31", "32", "35", "33", "34", "12", "13", "51", "73", "61", "16", "36",
+  "11", "14", "18", "52", "53", "63", "64", "71", "81", "91", "93", "96",
 ];
 
 const FIRST_NAMES = [
@@ -124,7 +131,15 @@ export const INITIAL_MANAGED_USERS: ManagedUserRecord[] = Array.from(
         : idx < 5
         ? "Menunggu Verifikasi"
         : STATUS_CYCLE[idx % STATUS_CYCLE.length];
-    const wilayah = REGIONS[idx % REGIONS.length];
+    const provCode = SEED_PROVINCE_CODES[idx % SEED_PROVINCE_CODES.length];
+    const provObj =
+      WILAYAH_PROVINCES.find((p) => p.code === provCode) ?? WILAYAH_PROVINCES[0];
+    const provRegs = getRegenciesByProvince(provObj.code);
+    const regObj = provRegs[idx % Math.max(1, provRegs.length)];
+    const wilayah = formatWilayahLabel({
+      provinceCode: provObj.code,
+      regencyCode: regObj?.code,
+    });
     const org = ORGS[idx % ORGS.length];
     const resepDikirim = peran === "Mitra Usaha" || peran === "Relawan" ? (idx * 5 + 3) % 28 : (idx * 2) % 9;
     const resepDisetujui = Math.max(0, Math.floor(resepDikirim * 0.8));
@@ -134,11 +149,23 @@ export const INITIAL_MANAGED_USERS: ManagedUserRecord[] = Array.from(
     return {
       id: `USR-${String(num).padStart(3, "0")}`,
       nama,
+      namaTampilan: first,
       email: `${slug}@zerohungry.id`,
+      emailTerverifikasi: status !== "Menunggu Verifikasi",
+      twoFaAktif: idx % 3 === 0 || peran === "Admin",
       telepon: `+62812${String(34560000 + idx * 137).slice(0, 8)}`,
       peran,
       organisasi: org,
       wilayah,
+      provinceCode: provObj.code,
+      regencyCode: regObj?.code ?? "",
+      penyelamatanKg: Number(((idx * 7.5 + 12) % 180).toFixed(1)),
+      lencana:
+        resepDisetujui >= 10
+          ? ["Pelopor ZeroWaste", "Kontributor Aktif"]
+          : ["Sahabat Pangan"],
+      bio: `Penggerak penyelamatan pangan di ${regObj?.name ?? provObj.name}.`,
+      catatanAdmin: [],
       resepDikirim,
       resepDisetujui,
       status,

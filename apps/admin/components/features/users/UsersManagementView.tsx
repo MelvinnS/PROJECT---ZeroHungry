@@ -22,6 +22,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassSelect } from "@/components/ui/GlassSelect";
 import { GlassPopover } from "@/components/ui/GlassPopover";
+import { WilayahPicker } from "@/components/ui/WilayahPicker";
+import { resolveLegacyWilayahText } from "@/lib/data/wilayah";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAdminStore } from "@/lib/admin-store";
@@ -81,7 +83,7 @@ export function UsersManagementView() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | UserRoleLabel>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | UserAccountStatus>("all");
-  const [regionFilter, setRegionFilter] = useState("all");
+  const [provinceFilterCodes, setProvinceFilterCodes] = useState<string[]>([]);
   const [dateFrom, setDateFrom] = useState("");
   const [sortBy, setSortBy] = useState<SortField>("tanggal");
   const [sortAsc, setSortAsc] = useState(false);
@@ -141,20 +143,19 @@ export function UsersManagementView() {
     };
   }, []);
 
-  const regions = useMemo(
-    () => Array.from(new Set(users.map((u) => u.wilayah))).sort(),
-    [users]
-  );
-
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = users.filter((u) => {
       if (roleFilter !== "all" && u.peran !== roleFilter) return false;
       if (statusFilter !== "all" && u.status !== statusFilter) return false;
-      if (regionFilter !== "all" && u.wilayah !== regionFilter) return false;
+      if (provinceFilterCodes.length > 0) {
+        const uProvCode =
+          u.provinceCode || resolveLegacyWilayahText(u.wilayah).provinceCode;
+        if (!uProvCode || !provinceFilterCodes.includes(uProvCode)) return false;
+      }
       if (dateFrom && u.tanggalDaftar < dateFrom) return false;
       if (q) {
-        const hay = `${u.nama} ${u.email} ${u.organisasi} ${u.wilayah} ${u.id}`.toLowerCase();
+        const hay = `${u.nama} ${u.email} ${u.telepon} ${u.organisasi} ${u.wilayah} ${u.id}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -169,7 +170,7 @@ export function UsersManagementView() {
     });
 
     return list;
-  }, [users, search, roleFilter, statusFilter, regionFilter, dateFrom, sortBy, sortAsc]);
+  }, [users, search, roleFilter, statusFilter, provinceFilterCodes, dateFrom, sortBy, sortAsc]);
 
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -389,18 +390,14 @@ export function UsersManagementView() {
               ]}
             />
 
-            <GlassSelect
-              ariaLabel="Filter wilayah"
-              searchable
-              value={regionFilter}
-              onChange={(v) => {
-                setRegionFilter(v);
+            <WilayahPicker
+              mode="multi"
+              selectedProvinceCodes={provinceFilterCodes}
+              onChangeProvinces={(codes) => {
+                setProvinceFilterCodes(codes);
                 setCurrentPage(1);
               }}
-              options={[
-                { value: "all", label: "Semua Wilayah" },
-                ...regions.map((r) => ({ value: r, label: r })),
-              ]}
+              placeholder="Semua Wilayah (38 Provinsi)"
             />
 
             <input
