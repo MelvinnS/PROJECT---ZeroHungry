@@ -11,3 +11,9 @@ Dokumen ini mencatat seluruh fitur yang secara alami membutuhkan server/backend 
 | **Video Edukasi Unggahan Lokal** | Blob tersimpan di IndexedDB peramban admin + object URL | `lib/data/media.ts` (`mediaAdapter`) & `lib/education-content-data.ts` | Object Storage (`edukasi-video`) + signed URL agar video dapat ditonton pengguna di `apps/user` |
 | **Peta Kuliner & Olahan Khas** | `localStorage` + GeoJSON statis + pencarian lokal 38 provinsi | `lib/culinary-map-data.ts` (`provincesAdapter`, `dishesAdapter`) | Database wilayah & olahan + agregasi otomatis status provinsi |
 | **Database Bahan, Resep & Peralatan Dapur** | `localStorage` + state store | `lib/kitchen-equipment.ts`, `lib/admin-store.tsx` | Tabel database bahan, resep, kurasi, dan statistik emisi CO₂e agregat |
+
+## Manajemen Pengguna (Tahap 5)
+- Pencabutan sesi aktif nyata (revokasi refresh token / daftar sesi perangkat di server).
+- Pengiriman email undangan aktivasi akun dan tautan reset sandi melalui layanan email transaksional (SMTP/provider).
+- Penyimpanan dokumen legalitas mitra (NIB, sertifikat laik higiene) di object storage terenkripsi dengan signed URL.
+- Pengiriman notifikasi massal ke aplikasi pengguna (push/email) dan penyimpanan audit log append-only di server.

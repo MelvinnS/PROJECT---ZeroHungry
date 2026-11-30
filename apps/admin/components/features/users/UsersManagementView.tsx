@@ -15,16 +15,20 @@ import {
   MoreVertical,
   Search,
   ShieldAlert,
+  SlidersHorizontal,
   Trash2,
+  Upload,
   UserPlus,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassSelect } from "@/components/ui/GlassSelect";
 import { GlassPopover } from "@/components/ui/GlassPopover";
 import { WilayahPicker } from "@/components/ui/WilayahPicker";
 import { resolveLegacyWilayahText } from "@/lib/data/wilayah";
 import { formatInternationalDisplay } from "@/lib/phone-utils";
+import { UserProfileDrawer } from "@/components/features/users/UserProfileDrawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAdminStore } from "@/lib/admin-store";
@@ -84,11 +88,34 @@ export function UsersManagementView() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | UserRoleLabel>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | UserAccountStatus>("all");
+  const [twoFaFilter, setTwoFaFilter] = useState<"all" | "active" | "inactive">("all");
   const [provinceFilterCodes, setProvinceFilterCodes] = useState<string[]>([]);
   const [dateFrom, setDateFrom] = useState("");
   const [sortBy, setSortBy] = useState<SortField>("tanggal");
   const [sortAsc, setSortAsc] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Kolom dapat diatur & Impor CSV
+  const [visibleCols, setVisibleCols] = useState({
+    wilayah: true,
+    kontribusi: true,
+    twoFa: true,
+    terakhirAktif: true,
+  });
+  const [colOpen, setColOpen] = useState(false);
+  const [colAnchor, setColAnchor] = useState<DOMRect | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importRows, setImportRows] = useState<
+    { line: number; nama: string; email: string; telepon: string; peran: UserRoleLabel; error?: string }[]
+  >([]);
+  const [bulkRole, setBulkRole] = useState<UserRoleLabel>("Relawan");
+
+  // Drawer Profil Detail
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
+  const profileUser = useMemo(
+    () => (profileUserId ? users.find((u) => u.id === profileUserId) ?? null : null),
+    [users, profileUserId]
+  );
 
   // Bulk & Privacy
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -149,6 +176,8 @@ export function UsersManagementView() {
     const list = users.filter((u) => {
       if (roleFilter !== "all" && u.peran !== roleFilter) return false;
       if (statusFilter !== "all" && u.status !== statusFilter) return false;
+      if (twoFaFilter === "active" && !u.twoFaAktif) return false;
+      if (twoFaFilter === "inactive" && u.twoFaAktif) return false;
       if (provinceFilterCodes.length > 0) {
         const uProvCode =
           u.provinceCode || resolveLegacyWilayahText(u.wilayah).provinceCode;
@@ -171,7 +200,7 @@ export function UsersManagementView() {
     });
 
     return list;
-  }, [users, search, roleFilter, statusFilter, provinceFilterCodes, dateFrom, sortBy, sortAsc]);
+  }, [users, search, roleFilter, statusFilter, twoFaFilter, provinceFilterCodes, dateFrom, sortBy, sortAsc]);
 
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -409,8 +438,54 @@ export function UsersManagementView() {
                 setCurrentPage(1);
               }}
               aria-label="Filter tanggal daftar mulai"
-              className="h-[36px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-2.5 text-[12px] text-ink"
+              className="h-[34px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] px-2.5 text-[12px] text-ink"
             />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <GlassSelect
+                ariaLabel="Filter 2FA"
+                value={twoFaFilter}
+                onChange={(v) => {
+                  setTwoFaFilter(v as "all" | "active" | "inactive");
+                  setCurrentPage(1);
+                }}
+                options={[
+                  { value: "all", label: "2FA: Semua" },
+                  { value: "active", label: "2FA: Aktif" },
+                  { value: "inactive", label: "2FA: Belum Aktif" },
+                ]}
+                className="h-[30px]"
+              />
+              <GlassButton
+                variant="outline"
+                onClick={(e) => {
+                  setColAnchor(e.currentTarget.getBoundingClientRect());
+                  setColOpen((v) => !v);
+                }}
+                className="h-[30px] px-2.5 text-[11.5px]"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Kolom
+              </GlassButton>
+              {can("pengguna:tambah") ? (
+                <GlassButton
+                  variant="outline"
+                  onClick={() => {
+                    setImportRows([]);
+                    setImportOpen(true);
+                  }}
+                  className="h-[30px] px-2.5 text-[11.5px]"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Impor CSV
+                </GlassButton>
+              ) : null}
+            </div>
+            <span className="text-[11.5px] text-muted tabular-nums">
+              Menampilkan {filteredUsers.length} dari {users.length} pengguna
+            </span>
           </div>
 
           {/* Bulk Action Bar */}
@@ -419,7 +494,56 @@ export function UsersManagementView() {
               <span className="font-semibold text-[#1E6B43]">
                 {selectedIds.length} pengguna dipilih
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {can("pengguna:ubah") ? (
+                  <div className="inline-flex items-center gap-1">
+                    <select
+                      aria-label="Pilih peran massal"
+                      value={bulkRole}
+                      onChange={(e) => setBulkRole(e.target.value as UserRoleLabel)}
+                      className="h-[28px] rounded-[8px] border border-[var(--border)] bg-[var(--bg-card)] px-2 text-[11px] text-ink"
+                    >
+                      <option value="Relawan">Relawan</option>
+                      <option value="Mitra Usaha">Mitra Usaha</option>
+                      <option value="Kurator">Kurator</option>
+                      <option value="Editor">Editor</option>
+                    </select>
+                    <GlassButton
+                      variant="outline"
+                      onClick={() => {
+                        const next = users.map((u) =>
+                          selectedIds.includes(u.id) ? { ...u, peran: bulkRole } : u
+                        );
+                        persistUsersAndAudit(next, {
+                          aksi: `Ubah peran massal ke ${bulkRole}`,
+                          target: `${selectedIds.length} akun`,
+                          sebelum: "Beragam",
+                          sesudah: bulkRole,
+                        });
+                        setSelectedIds([]);
+                        showToast({
+                          message: `Peran ${selectedIds.length} akun diubah ke ${bulkRole}.`,
+                          tone: "success",
+                        });
+                      }}
+                      className="h-[28px] px-2.5 text-[11px]"
+                    >
+                      Ubah Peran
+                    </GlassButton>
+                  </div>
+                ) : null}
+                <GlassButton
+                  variant="outline"
+                  onClick={() => {
+                    showToast({
+                      message: `Notifikasi terkirim ke ${selectedIds.length} pengguna (Mode demo).`,
+                      tone: "info",
+                    });
+                  }}
+                  className="h-[28px] px-2.5 text-[11px]"
+                >
+                  Kirim Notifikasi
+                </GlassButton>
                 {can("pengguna:ekspor") ? (
                   <GlassButton
                     variant="outline"
@@ -440,21 +564,21 @@ export function UsersManagementView() {
                     onClick={() => {
                       const next = users.map((u) =>
                         selectedIds.includes(u.id)
-                          ? { ...u, status: "Nonaktif" as const }
+                          ? { ...u, status: "Ditangguhkan" as const }
                           : u
                       );
                       persistUsersAndAudit(next, {
-                        aksi: "Nonaktifkan massal pengguna",
+                        aksi: "Tangguhkan massal pengguna",
                         target: `${selectedIds.length} akun`,
                         sebelum: "Beragam",
-                        sesudah: "Nonaktif",
+                        sesudah: "Ditangguhkan",
                       });
                       setSelectedIds([]);
-                      showToast({ message: "Akun terpilih dinonaktifkan.", tone: "info" });
+                      showToast({ message: "Akun terpilih ditangguhkan.", tone: "warning" });
                     }}
                     className="h-[28px] px-2.5 text-[11px] text-[#D92D20]"
                   >
-                    Nonaktifkan Terpilih
+                    Tangguhkan
                   </GlassButton>
                 ) : null}
               </div>
@@ -515,23 +639,26 @@ export function UsersManagementView() {
                             Pengguna <ArrowUpDown className="h-3 w-3" />
                           </button>
                         </th>
-                        <th className="py-2.5 px-3">Peran</th>
-                        <th className="py-2.5 px-3">Wilayah</th>
-                        <th className="py-2.5 px-3">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSortBy("kontribusi");
-                              setSortAsc((v) => !v);
-                            }}
-                            className="inline-flex items-center gap-1 font-semibold cursor-pointer"
-                          >
-                            Kontribusi <ArrowUpDown className="h-3 w-3" />
-                          </button>
-                        </th>
-                        <th className="py-2.5 px-3">Status</th>
-                        <th className="py-2.5 px-3">Terakhir Aktif</th>
-                        <th className="py-2.5 px-3 text-right">Aksi</th>
+                        <th className="py-2 px-3">Peran</th>
+                        {visibleCols.wilayah ? <th className="py-2 px-3">Wilayah</th> : null}
+                        {visibleCols.kontribusi ? (
+                          <th className="py-2 px-3">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSortBy("kontribusi");
+                                setSortAsc((v) => !v);
+                              }}
+                              className="inline-flex items-center gap-1 font-semibold cursor-pointer"
+                            >
+                              Kontribusi <ArrowUpDown className="h-3 w-3" />
+                            </button>
+                          </th>
+                        ) : null}
+                        {visibleCols.twoFa ? <th className="py-2 px-3">2FA</th> : null}
+                        <th className="py-2 px-3">Status</th>
+                        {visibleCols.terakhirAktif ? <th className="py-2 px-3">Terakhir Aktif</th> : null}
+                        <th className="py-2 px-3 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border)]">
@@ -561,44 +688,62 @@ export function UsersManagementView() {
                                 className="accent-[#1E6B43]"
                               />
                             </td>
-                            <td className="py-2.5 px-3">
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--mint-100)] text-[11px] font-bold text-[#1E6B43]">
+                            <td className="py-1.5 px-3">
+                              <button
+                                type="button"
+                                onClick={() => setProfileUserId(u.id)}
+                                className="flex items-center gap-2 min-w-0 text-left group cursor-pointer"
+                              >
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--mint-100)] text-[10.5px] font-bold text-[#1E6B43]">
                                   {u.nama
                                     .split(" ")
                                     .slice(0, 2)
                                     .map((w) => w[0])
                                     .join("")}
                                 </span>
-                                <div className="min-w-0 max-w-[240px]">
-                                  <p className="font-semibold text-ink truncate" title={u.nama}>
+                                <div className="min-w-0 max-w-[230px]">
+                                  <p
+                                    className="font-semibold text-ink group-hover:text-[#1E6B43] group-hover:underline truncate leading-tight"
+                                    title={u.nama}
+                                  >
                                     {u.nama}
                                   </p>
                                   <p
-                                    className="text-[11px] text-muted truncate"
-                                    title={displayEmail}
+                                    className="text-[10.5px] text-muted truncate leading-tight"
+                                    title={`${displayEmail} • ${displayPhone}`}
                                   >
-                                    {displayEmail}
-                                  </p>
-                                  <p
-                                    className="text-[11px] text-muted truncate tabular-nums"
-                                    title={displayPhone}
-                                  >
-                                    {displayPhone}
+                                    {displayEmail} &bull; {displayPhone}
                                   </p>
                                 </div>
-                              </div>
+                              </button>
                             </td>
-                            <td className="py-2.5 px-3 font-medium text-ink whitespace-nowrap">
+                            <td className="py-1.5 px-3 font-medium text-ink whitespace-nowrap">
                               {u.peran}
                             </td>
-                            <td className="py-2.5 px-3 text-muted whitespace-nowrap">
-                              {u.wilayah}
-                            </td>
-                            <td className="py-2.5 px-3 tabular-nums text-ink whitespace-nowrap">
-                              {u.resepDikirim} dikirim / {u.resepDisetujui} disetujui
-                            </td>
-                            <td className="py-2.5 px-3 whitespace-nowrap">
+                            {visibleCols.wilayah ? (
+                              <td className="py-1.5 px-3 text-muted max-w-[160px] truncate" title={u.wilayah}>
+                                {u.wilayah}
+                              </td>
+                            ) : null}
+                            {visibleCols.kontribusi ? (
+                              <td className="py-1.5 px-3 tabular-nums text-ink whitespace-nowrap">
+                                {u.resepDikirim} / {u.resepDisetujui} disetujui
+                              </td>
+                            ) : null}
+                            {visibleCols.twoFa ? (
+                              <td className="py-1.5 px-3 whitespace-nowrap">
+                                <span
+                                  className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                    u.twoFaAktif
+                                      ? "bg-[var(--mint-100)] text-[#1E6B43]"
+                                      : "bg-[var(--bg-soft)] text-muted"
+                                  }`}
+                                >
+                                  {u.twoFaAktif ? "Aktif" : "Nonaktif"}
+                                </span>
+                              </td>
+                            ) : null}
+                            <td className="py-1.5 px-3 whitespace-nowrap">
                               <span
                                 className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                   STATUS_BADGE_STYLE[u.status]
@@ -607,20 +752,20 @@ export function UsersManagementView() {
                                 {u.status}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 text-muted whitespace-nowrap">
-                              {u.terakhirAktif}
-                            </td>
-                            <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                            {visibleCols.terakhirAktif ? (
+                              <td className="py-1.5 px-3 text-muted whitespace-nowrap">
+                                {u.terakhirAktif}
+                              </td>
+                            ) : null}
+                            <td className="py-1.5 px-3 text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1">
-                                {can("pengguna:ubah") ? (
-                                  <GlassButton
-                                    variant="outline"
-                                    onClick={() => setEditTarget(u)}
-                                    className="h-[28px] px-2.5 text-[11px]"
-                                  >
-                                    Ubah
-                                  </GlassButton>
-                                ) : null}
+                                <GlassButton
+                                  variant="outline"
+                                  onClick={() => setProfileUserId(u.id)}
+                                  className="h-[28px] px-2.5 text-[11px]"
+                                >
+                                  Profil
+                                </GlassButton>
                                 <GlassButton
                                   variant="icon"
                                   aria-label={`Opsi ${u.nama}`}
@@ -650,8 +795,12 @@ export function UsersManagementView() {
                     className="rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] p-3.5 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-bold text-ink truncate">
+                      <button
+                        type="button"
+                        onClick={() => setProfileUserId(u.id)}
+                        className="min-w-0 text-left cursor-pointer"
+                      >
+                        <p className="text-[13px] font-bold text-ink hover:text-[#1E6B43] truncate">
                           {u.nama}
                         </p>
                         <p className="text-[11px] text-muted truncate">
@@ -659,7 +808,7 @@ export function UsersManagementView() {
                             ? u.email
                             : maskEmail(u.email)}
                         </p>
-                      </div>
+                      </button>
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ${
                           STATUS_BADGE_STYLE[u.status]
@@ -1160,6 +1309,209 @@ export function UsersManagementView() {
         confirmLabel="Anonimkan Data (UU PDP)"
         variant="danger"
       />
+
+      <UserProfileDrawer
+        user={profileUser}
+        auditEntries={auditEntries}
+        actorName={profile.displayName || "Admin"}
+        onClose={() => setProfileUserId(null)}
+        onUpdateUser={(userId, patch, auditAction, beforeVal, afterVal) => {
+          const target = users.find((u) => u.id === userId);
+          if (!target) return;
+          const nextList = users.map((u) =>
+            u.id === userId ? { ...u, ...patch } : u
+          );
+          persistUsersAndAudit(nextList, {
+            aksi: auditAction,
+            target: `${target.nama} (${target.id})`,
+            sebelum: beforeVal,
+            sesudah: afterVal,
+          });
+        }}
+        onOpenEditModal={(u) => setEditTarget(u)}
+        onOpenResetPassword={(u) => setResetTarget(u)}
+        onOpenVerifyPartner={(u) => setVerifyTarget(u)}
+        onOpenDeleteUser={(u) => setDeleteTarget(u)}
+        onOpenPdpDelete={(u) => setPdpTarget(u)}
+        onLogSensitiveReveal={(u) => {
+          persistUsersAndAudit(users, {
+            aksi: "Membuka data sensitif pengguna (unmask)",
+            target: `${u.nama} (${u.id})`,
+            sebelum: "Dimasking",
+            sesudah: "Ditampilkan sementara",
+          });
+        }}
+      />
+
+      <GlassPopover
+        isOpen={colOpen}
+        onClose={() => setColOpen(false)}
+        anchorRect={colAnchor}
+        align="left"
+        title="Kolom Tabel Pengguna"
+        widthClass="w-52"
+      >
+        <div className="space-y-1.5 text-[12px]">
+          {(
+            [
+              { key: "wilayah", label: "Wilayah" },
+              { key: "kontribusi", label: "Kontribusi" },
+              { key: "twoFa", label: "Status 2FA" },
+              { key: "terakhirAktif", label: "Terakhir Aktif" },
+            ] as const
+          ).map((col) => (
+            <label
+              key={col.key}
+              className="flex items-center justify-between py-1 cursor-pointer"
+            >
+              <span className="text-ink">{col.label}</span>
+              <input
+                type="checkbox"
+                checked={visibleCols[col.key]}
+                onChange={() =>
+                  setVisibleCols((prev) => ({
+                    ...prev,
+                    [col.key]: !prev[col.key],
+                  }))
+                }
+                className="h-4 w-4 accent-[#1E6B43]"
+              />
+            </label>
+          ))}
+        </div>
+      </GlassPopover>
+
+      <GlassModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        maxWidthClass="max-w-lg"
+        title="Impor Pengguna dari CSV (Mode Demo)"
+        description="Format kolom: nama,email,telepon,peran. Pratinjau dan validasi otomatis sebelum disimpan."
+      >
+        <div className="space-y-3 text-[12px]">
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="Pilih berkas CSV pengguna"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                const text = String(reader.result ?? "");
+                const lines = text
+                  .split(/\r?\n/)
+                  .map((l) => l.trim())
+                  .filter(Boolean);
+                const parsed = lines.slice(1).map((line, i) => {
+                  const [nama = "", email = "", telepon = "", peranRaw = "Relawan"] =
+                    line.split(",").map((c) => c.replace(/^"|"$/g, "").trim());
+                  const validRoles: UserRoleLabel[] = [
+                    "Relawan",
+                    "Mitra Usaha",
+                    "Kurator",
+                    "Editor",
+                    "Admin",
+                  ];
+                  const peran = validRoles.includes(peranRaw as UserRoleLabel)
+                    ? (peranRaw as UserRoleLabel)
+                    : "Relawan";
+                  let error: string | undefined;
+                  if (nama.length < 3) error = "Nama minimal 3 karakter";
+                  else if (!email.includes("@")) error = "Email tidak valid";
+                  return { line: i + 2, nama, email, telepon: telepon || "+6281200000000", peran, error };
+                });
+                setImportRows(parsed);
+              };
+              reader.readAsText(f);
+            }}
+            className="block w-full text-[12px] text-ink file:mr-3 file:rounded-[8px] file:border file:border-[var(--border)] file:bg-[var(--bg-soft)] file:px-3 file:py-1.5 file:text-[11.5px] file:font-semibold"
+          />
+
+          {importRows.length > 0 ? (
+            <div className="max-h-52 overflow-y-auto rounded-[10px] border border-[var(--border)] p-2 space-y-1">
+              {importRows.map((r) => (
+                <div
+                  key={r.line}
+                  className={`flex items-center justify-between gap-2 rounded-[6px] px-2 py-1 text-[11px] ${
+                    r.error
+                      ? "bg-[#FEE4E2]/60 text-[#B42318]"
+                      : "bg-[var(--bg-soft)] text-ink"
+                  }`}
+                >
+                  <span className="truncate">
+                    Baris {r.line}: <strong>{r.nama || "-"}</strong> ({r.email || "-"})
+                  </span>
+                  <span className="shrink-0 font-semibold">
+                    {r.error ?? `OK • ${r.peran}`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-[10px] bg-[var(--bg-soft)] p-3 text-[11.5px] text-muted">
+              Contoh isi CSV: <code>nama,email,telepon,peran</code> diikuti baris data.
+            </p>
+          )}
+
+          <div className="flex justify-end gap-2">
+            <GlassButton
+              variant="outline"
+              onClick={() => setImportOpen(false)}
+              className="h-[32px] px-3 text-[12px]"
+            >
+              Batal
+            </GlassButton>
+            <GlassButton
+              variant="primary"
+              disabled={importRows.filter((r) => !r.error).length === 0}
+              onClick={() => {
+                const validRows = importRows.filter((r) => !r.error);
+                const today = new Date().toISOString().slice(0, 10);
+                const created: ManagedUserRecord[] = validRows.map((r, i) => ({
+                  id: `USR-${String(users.length + i + 1).padStart(3, "0")}`,
+                  nama: r.nama,
+                  email: r.email,
+                  telepon: r.telepon,
+                  peran: r.peran,
+                  organisasi: "Impor CSV",
+                  wilayah: "Kota Jakarta Selatan, DKI Jakarta",
+                  provinceCode: "31",
+                  regencyCode: "31.74",
+                  resepDikirim: 0,
+                  resepDisetujui: 0,
+                  status: "Aktif",
+                  terakhirAktif: "Baru saja",
+                  tanggalDaftar: today,
+                  emailTerverifikasi: true,
+                  twoFaAktif: false,
+                  riwayatPerubahan: [
+                    {
+                      waktu: formatWibTimeNow(),
+                      oleh: profile.displayName || "Admin",
+                      keterangan: "Diimpor melalui CSV (Mode Demo)",
+                    },
+                  ],
+                }));
+                persistUsersAndAudit([...created, ...users], {
+                  aksi: `Impor CSV (${created.length} pengguna)`,
+                  target: `${created.length} akun baru`,
+                  sebelum: `${users.length} akun`,
+                  sesudah: `${users.length + created.length} akun`,
+                });
+                setImportOpen(false);
+                showToast({
+                  message: `${created.length} pengguna berhasil diimpor.`,
+                  tone: "success",
+                });
+              }}
+              className="h-[32px] px-3 text-[12px]"
+            >
+              Impor ({importRows.filter((r) => !r.error).length} valid)
+            </GlassButton>
+          </div>
+        </div>
+      </GlassModal>
 
       <StepUpModal
         isOpen={Boolean(pendingStepUp)}
