@@ -19,7 +19,16 @@ import { GlassSelect } from "@/components/ui/GlassSelect";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassPopover } from "@/components/ui/GlassPopover";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { WilayahPicker } from "@/components/ui/WilayahPicker";
+import { CulinaryNewsPanel } from "@/components/features/map/CulinaryNewsPanel";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useAdminStore } from "@/lib/admin-store";
+import {
+  getProvinceByCode,
+  getProvinceBySlug,
+  getRegencyByCode,
+  type WilayahSelection,
+} from "@/lib/data/wilayah";
 import {
   INITIAL_CULINARY_DISHES,
   INITIAL_PROVINCES,
@@ -49,8 +58,22 @@ const CulinaryMapCanvas = dynamic(
   }
 );
 
+const DEFAULT_CULINARY_TRAITS = [
+  "Seafood",
+  "Fermentasi",
+  "Pedas",
+  "Santan",
+  "Olahan Singkong",
+  "Olahan Sagu",
+  "Jajanan Pasar",
+  "Kuliner Pesisir",
+  "Kuliner Pegunungan",
+  "Olahan Sisa Pangan",
+];
+
 export function CulinaryMapPage() {
   const { showToast } = useToast();
+  const { ingredients: dbIngredients, addAuditLog } = useAdminStore();
 
   const [provinces, setProvinces] =
     useState<ProvinceRecord[]>(INITIAL_PROVINCES);
@@ -58,6 +81,7 @@ export function CulinaryMapPage() {
     INITIAL_CULINARY_DISHES
   );
   const [selectedSlug, setSelectedSlug] = useState("jawa-timur");
+  const [rightTab, setRightTab] = useState<"berita" | "daerah">("berita");
   const [regionFilter, setRegionFilter] = useState<RegionGroup>("Jawa & Madura");
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestOpen, setSuggestOpen] = useState(false);
@@ -79,14 +103,53 @@ export function CulinaryMapPage() {
   const [deleteDishTarget, setDeleteDishTarget] =
     useState<CulinaryDishItem | null>(null);
 
-  // Edit Province Form
+  // Edit Province Form (Seluruh Indonesia via WilayahPicker, tanpa mengetik manual)
   const selectedProvince =
     provinces.find((p) => p.slug === selectedSlug) ?? provinces[0];
-  const [provCapital, setProvCapital] = useState(selectedProvince.capital);
+  const [editProvCode, setEditProvCode] = useState<string>(
+    getProvinceBySlug(selectedProvince.slug)?.code ?? "35"
+  );
+  const [editStatus, setEditStatus] = useState<"empty" | "partial" | "full">(
+    selectedProvince.status
+  );
+  const [traitOptions, setTraitOptions] = useState<string[]>(DEFAULT_CULINARY_TRAITS);
+  const [selectedTraits, setSelectedTraits] = useState<string[]>([
+    "Pedas",
+    "Olahan Sisa Pangan",
+  ]);
+  const [newTraitText, setNewTraitText] = useState("");
+  const [selectedCommodities, setSelectedCommodities] = useState<string[]>([]);
+  const [manualDescMode, setManualDescMode] = useState(false);
   const [provDesc, setProvDesc] = useState(selectedProvince.description);
+  const [editDirty, setEditDirty] = useState(false);
+  const [editDiscardOpen, setEditDiscardOpen] = useState(false);
+
+  const editProvMeta = useMemo(
+    () => getProvinceByCode(editProvCode),
+    [editProvCode]
+  );
+
+  const autoComposedDesc = useMemo(() => {
+    const provName = editProvMeta?.name ?? selectedProvince.name;
+    const regionName = editProvMeta?.region ?? "Nusantara";
+    const traitsStr =
+      selectedTraits.length > 0
+        ? selectedTraits.join(", ")
+        : "kuliner tradisional setempat";
+    const commStr =
+      selectedCommodities.length > 0
+        ? selectedCommodities.join(", ")
+        : "komoditas pangan lokal";
+    return `Wilayah ${provName} (${regionName}) dikenal dengan kekhasan ${traitsStr}, dengan fokus penyelamatan komoditas surplus utama berupa ${commStr}.`;
+  }, [editProvMeta, selectedProvince.name, selectedTraits, selectedCommodities]);
 
   // Add Dish Form
   const [newDishName, setNewDishName] = useState("");
+  const [newDishWilayah, setNewDishWilayah] = useState<WilayahSelection>({
+    provinceCode: getProvinceBySlug(selectedProvince.slug)?.code ?? "35",
+    regencyCode: "",
+    districtCode: "",
+  });
   const [newDishCity, setNewDishCity] = useState(selectedProvince.capital);
   const [newDishLng, setNewDishLng] = useState(
     String(selectedProvince.center[0])
@@ -116,27 +179,43 @@ export function CulinaryMapPage() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const fromUrl = params.get("provinsi");
-    if (fromUrl && provinces.some((p) => p.slug === fromUrl)) {
-      const raf = window.requestAnimationFrame(() => setSelectedSlug(fromUrl));
+    if (!fromUrl) return;
+    const byCode = getProvinceByCode(fromUrl);
+    const targetSlug = byCode?.slug ?? fromUrl;
+    if (provinces.some((p) => p.slug === targetSlug)) {
+      const raf = window.requestAnimationFrame(() => {
+        setSelectedSlug(targetSlug);
+        setRightTab("daerah");
+      });
       return () => window.cancelAnimationFrame(raf);
     }
   }, [provinces]);
 
-  const selectProvince = (slug: string) => {
+  const selectProvince = (slug: string, openDetailTab = true) => {
     setSelectedSlug(slug);
     setVisibleDishesCount(5);
+    if (openDetailTab) setRightTab("daerah");
     const prov = provinces.find((p) => p.slug === slug);
+    const meta = getProvinceBySlug(slug);
     if (prov) {
       setFlyToBounds(prov.bounds);
-      setProvCapital(prov.capital);
+      setEditProvCode(meta?.code ?? prov.code);
+      setEditStatus(prov.status);
       setProvDesc(prov.description);
+      setManualDescMode(false);
+      setEditDirty(false);
+      setNewDishWilayah({
+        provinceCode: meta?.code ?? prov.code,
+        regencyCode: "",
+        districtCode: "",
+      });
       setNewDishCity(prov.capital);
       setNewDishLng(String(prov.center[0]));
       setNewDishLat(String(prov.center[1]));
     }
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      url.searchParams.set("provinsi", slug);
+      url.searchParams.set("provinsi", meta?.code ?? slug);
       window.history.replaceState({}, "", url.toString());
     }
   };
@@ -166,16 +245,37 @@ export function CulinaryMapPage() {
 
   const handleSaveProvince = (e: React.FormEvent) => {
     e.preventDefault();
-    setProvinces((prev) =>
-      prev.map((p) =>
-        p.slug === selectedSlug
-          ? { ...p, capital: provCapital, description: provDesc }
-          : p
-      )
+    const targetMeta = getProvinceByCode(editProvCode);
+    const targetSlug = targetMeta?.slug ?? selectedSlug;
+    const finalDesc = manualDescMode ? provDesc.trim() || autoComposedDesc : autoComposedDesc;
+    const nextFocus =
+      selectedCommodities.length > 0
+        ? selectedCommodities.slice(0, 2).join(" & ")
+        : selectedProvince.surplusFocus;
+
+    const updatedList = provinces.map((p) =>
+      p.slug === targetSlug
+        ? {
+            ...p,
+            capital: targetMeta?.capital ?? p.capital,
+            status: editStatus,
+            description: finalDesc,
+            surplusFocus: nextFocus,
+          }
+        : p
     );
+    setProvinces(updatedList);
+    void provincesAdapter.save(updatedList);
+    setSelectedSlug(targetSlug);
+    setEditDirty(false);
     setEditProvinceOpen(false);
+    addAuditLog(
+      "Memperbarui data daerah peta kuliner",
+      `${targetMeta?.name ?? selectedProvince.name} (${editProvCode})`,
+      "system"
+    );
     showToast({
-      message: `Data daerah ${selectedProvince.name} diperbarui.`,
+      message: `Data daerah ${targetMeta?.name ?? selectedProvince.name} diperbarui.`,
       tone: "success",
     });
   };
@@ -187,14 +287,20 @@ export function CulinaryMapPage() {
       return;
     }
 
+    const dishProvMeta = getProvinceByCode(newDishWilayah.provinceCode);
+    const dishRegMeta = getRegencyByCode(newDishWilayah.regencyCode);
+    const targetSlug = dishProvMeta?.slug ?? selectedSlug;
+    const targetProv =
+      provinces.find((p) => p.slug === targetSlug) ?? selectedProvince;
+
     const created: CulinaryDishItem = {
       id: `d-${Date.now()}`,
       name: newDishName.trim(),
-      provinceSlug: selectedSlug,
-      city: newDishCity.trim() || selectedProvince.capital,
+      provinceSlug: targetSlug,
+      city: dishRegMeta?.name || newDishCity.trim() || targetProv.capital,
       coordinates: [
-        Number(newDishLng) || selectedProvince.center[0],
-        Number(newDishLat) || selectedProvince.center[1],
+        Number(newDishLng) || targetProv.center[0],
+        Number(newDishLat) || targetProv.center[1],
       ],
       durationMinutes: Number(newDishDuration) || 30,
       description:
@@ -238,8 +344,14 @@ export function CulinaryMapPage() {
             <GlassButton
               variant="outline"
               onClick={() => {
-                setProvCapital(selectedProvince.capital);
+                setEditProvCode(
+                  getProvinceBySlug(selectedProvince.slug)?.code ??
+                    selectedProvince.code
+                );
+                setEditStatus(selectedProvince.status);
                 setProvDesc(selectedProvince.description);
+                setManualDescMode(false);
+                setEditDirty(false);
                 setEditProvinceOpen(true);
               }}
               className="h-[34px] px-3.5 text-[12px] whitespace-nowrap"
@@ -352,9 +464,9 @@ export function CulinaryMapPage() {
         </div>
       </div>
 
-      {/* Main 2-Column Layout: Map (~62%) + Right Panel (~38%) */}
+      {/* Main 2-Column Layout: Map (~62%) + Right Tabbed Panel (~38%) */}
       <div
-        className="admin-enter grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(330px,1fr)] gap-4 items-start"
+        className="admin-enter grid grid-cols-1 lg:grid-cols-[minmax(0,62fr)_minmax(330px,38fr)] gap-4 items-start"
         style={{ "--enter-index": 2 } as React.CSSProperties}
       >
         {/* Left: Real Interactive Map + Legend + Corridor Card */}
@@ -381,12 +493,31 @@ export function CulinaryMapPage() {
             }}
             onHoverDish={setHoveredDishId}
             onPickCoordinates={([lng, lat]) => {
+              // Cari provinsi terdekat berdasarkan titik tengah koordinat
+              let nearest = selectedProvince;
+              let bestDist = Infinity;
+              for (const p of provinces) {
+                const dist =
+                  Math.pow(p.center[0] - lng, 2) + Math.pow(p.center[1] - lat, 2);
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  nearest = p;
+                }
+              }
+              const nearMeta = getProvinceBySlug(nearest.slug);
+              setSelectedSlug(nearest.slug);
+              setNewDishWilayah({
+                provinceCode: nearMeta?.code ?? nearest.code,
+                regencyCode: "",
+                districtCode: "",
+              });
+              setNewDishCity(nearest.capital);
               setNewDishLng(String(lng));
               setNewDishLat(String(lat));
               setPickCoordMode(false);
               setAddDishOpen(true);
               showToast({
-                message: `Koordinat dipilih: ${lat}, ${lng}`,
+                message: `Koordinat dipilih (${nearest.name}): ${lat}, ${lng}`,
                 tone: "success",
               });
             }}
@@ -493,13 +624,55 @@ export function CulinaryMapPage() {
           </div>
         </div>
 
-        {/* Right Sticky Panel: Data Daerah */}
-        <aside className="sticky top-[68px] max-h-[calc(100dvh-84px)] overflow-y-auto admin-thin-scroll rounded-[18px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-4">
+        {/* Right Sticky Tabbed Panel: Berita Terkini (default) & Data Daerah */}
+        <aside className="sticky top-[68px] max-h-[calc(100dvh-84px)] overflow-y-auto admin-thin-scroll rounded-[16px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3.5">
+          <div
+            role="tablist"
+            aria-label="Panel kanan peta kuliner"
+            className="grid grid-cols-2 gap-1 rounded-[10px] bg-[var(--bg-soft)] p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "berita"}
+              onClick={() => setRightTab("berita")}
+              className={`h-[30px] rounded-[8px] text-[12px] font-semibold cursor-pointer transition-colors ${
+                rightTab === "berita"
+                  ? "bg-[var(--bg-card)] text-[#1E6B43] shadow-xs"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              Berita Terkini
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "daerah"}
+              onClick={() => setRightTab("daerah")}
+              className={`h-[30px] rounded-[8px] text-[12px] font-semibold cursor-pointer transition-colors truncate px-2 ${
+                rightTab === "daerah"
+                  ? "bg-[var(--bg-card)] text-[#1E6B43] shadow-xs"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              Data Daerah
+            </button>
+          </div>
+
+          {rightTab === "berita" ? (
+            <CulinaryNewsPanel selectedProvinceName={selectedProvince.name} />
+          ) : (
+            <div className="space-y-3.5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="inline-flex h-[20px] items-center rounded-full bg-[var(--mint-100)] px-2 text-[10px] font-semibold text-[#1E6B43]">
-                {provinceDishes.length} Olahan Terdaftar
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex h-[20px] items-center rounded-full bg-[var(--mint-100)] px-2 text-[10px] font-semibold text-[#1E6B43]">
+                  {provinceDishes.length} Olahan Terdaftar
+                </span>
+                <span className="inline-flex h-[20px] items-center rounded-full bg-[var(--bg-soft)] border border-[var(--border)] px-2 text-[10px] font-medium text-muted">
+                  Data contoh
+                </span>
+              </div>
               <h2 className="mt-1.5 text-[16px] font-bold text-ink">
                 Data Daerah: {selectedProvince.name}
               </h2>
@@ -648,6 +821,8 @@ export function CulinaryMapPage() {
               </GlassButton>
             ) : null}
           </div>
+            </div>
+          )}
         </aside>
       </div>
 
@@ -723,18 +898,25 @@ export function CulinaryMapPage() {
         </div>
       </GlassModal>
 
-      {/* Modal: Edit Daerah */}
+      {/* Modal: Edit Daerah (Seluruh Indonesia via WilayahPicker, tanpa mengetik manual) */}
       <GlassModal
         isOpen={editProvinceOpen}
-        onClose={() => setEditProvinceOpen(false)}
-        maxWidthClass="max-w-md"
-        title={`Edit Daerah: ${selectedProvince.name}`}
+        onClose={() => {
+          if (editDirty) setEditDiscardOpen(true);
+          else setEditProvinceOpen(false);
+        }}
+        maxWidthClass="max-w-lg"
+        title={`Edit Daerah: ${editProvMeta?.name ?? selectedProvince.name}`}
+        description="Pilih provinsi di seluruh Indonesia; ibu kota, kode wilayah, dan region terisi otomatis."
         footer={
           <div className="flex justify-end gap-2">
             <GlassButton
               variant="outline"
-              onClick={() => setEditProvinceOpen(false)}
-              className="h-[36px] px-4 text-[13px]"
+              onClick={() => {
+                if (editDirty) setEditDiscardOpen(true);
+                else setEditProvinceOpen(false);
+              }}
+              className="h-[34px] px-4 text-[12.5px]"
             >
               Batal
             </GlassButton>
@@ -742,7 +924,7 @@ export function CulinaryMapPage() {
               type="submit"
               form="edit-prov-form"
               variant="primary"
-              className="h-[36px] px-4 text-[13px]"
+              className="h-[34px] px-4 text-[12.5px]"
             >
               Simpan Perubahan
             </GlassButton>
@@ -752,46 +934,236 @@ export function CulinaryMapPage() {
         <form
           id="edit-prov-form"
           onSubmit={handleSaveProvince}
-          className="space-y-3"
+          className="space-y-3 text-[12px]"
         >
           <div>
-            <label className="block text-[12px] font-medium text-ink mb-1">
-              Ibu Kota Provinsi
+            <label className="block text-[11.5px] font-semibold text-ink mb-1">
+              Provinsi (38 Provinsi Indonesia)
             </label>
-            <input
-              type="text"
-              value={provCapital}
-              onChange={(e) => setProvCapital(e.target.value)}
-              className="h-[36px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[13px] text-ink"
+            <WilayahPicker
+              mode="single"
+              value={{ provinceCode: editProvCode, regencyCode: "" }}
+              onChange={(sel) => {
+                if (!sel.provinceCode) return;
+                setEditProvCode(sel.provinceCode);
+                const meta = getProvinceByCode(sel.provinceCode);
+                const existing = provinces.find((p) => p.slug === meta?.slug);
+                if (existing) {
+                  setEditStatus(existing.status);
+                  setProvDesc(existing.description);
+                }
+                setEditDirty(true);
+              }}
+              showRegency={false}
             />
           </div>
+
+          <div className="grid grid-cols-3 gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] p-2.5 text-[11.5px]">
+            <div>
+              <p className="text-[10.5px] text-muted">Ibu Kota</p>
+              <p className="font-semibold text-ink truncate">
+                {editProvMeta?.capital ?? selectedProvince.capital}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10.5px] text-muted">Kode Kemendagri</p>
+              <p className="font-semibold text-ink tabular-nums">
+                {editProvCode}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10.5px] text-muted">Pulau / Region</p>
+              <p className="font-semibold text-ink truncate">
+                {editProvMeta?.region ?? "Nusantara"}
+              </p>
+            </div>
+          </div>
+
           <div>
-            <label className="block text-[12px] font-medium text-ink mb-1">
-              Deskripsi Wilayah
+            <label className="block text-[11.5px] font-semibold text-ink mb-1">
+              Status Keterdataan
             </label>
-            <textarea
-              rows={3}
-              value={provDesc}
-              onChange={(e) => setProvDesc(e.target.value)}
-              className="w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] p-2.5 text-[13px] text-ink"
-            />
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: "empty", label: "Belum Terdata" },
+                  { id: "partial", label: "Sebagian" },
+                  { id: "full", label: "Terdata Penuh" },
+                ] as const
+              ).map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => {
+                    setEditStatus(st.id);
+                    setEditDirty(true);
+                  }}
+                  className={`h-[32px] rounded-[8px] border text-[11.5px] font-semibold cursor-pointer ${
+                    editStatus === st.id
+                      ? "border-[#1E6B43] bg-[var(--mint-100)] text-[#14532D]"
+                      : "border-[var(--border)] bg-[var(--bg-soft)] text-muted"
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11.5px] font-semibold text-ink mb-1">
+              Kekhasan Kuliner (Pilihan Ganda)
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {traitOptions.map((trait) => {
+                const active = selectedTraits.includes(trait);
+                return (
+                  <button
+                    key={trait}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTraits((prev) =>
+                        prev.includes(trait)
+                          ? prev.filter((t) => t !== trait)
+                          : [...prev, trait]
+                      );
+                      setEditDirty(true);
+                    }}
+                    className={`h-[26px] rounded-full px-2.5 text-[11px] font-semibold cursor-pointer ${
+                      active
+                        ? "bg-[#1E6B43] text-white"
+                        : "bg-[var(--bg-soft)] border border-[var(--border)] text-ink"
+                    }`}
+                  >
+                    {trait}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-1.5 flex gap-1.5">
+              <input
+                type="text"
+                value={newTraitText}
+                onChange={(e) => setNewTraitText(e.target.value)}
+                placeholder="Tambah kekhasan baru..."
+                className="h-[30px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--bg-soft)] px-2.5 text-[11.5px] text-ink"
+              />
+              <GlassButton
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  const t = newTraitText.trim();
+                  if (t.length < 2) return;
+                  if (!traitOptions.includes(t)) {
+                    setTraitOptions((prev) => [...prev, t]);
+                  }
+                  if (!selectedTraits.includes(t)) {
+                    setSelectedTraits((prev) => [...prev, t]);
+                  }
+                  setNewTraitText("");
+                  setEditDirty(true);
+                }}
+                className="h-[30px] px-2.5 text-[11px]"
+              >
+                + Tambah
+              </GlassButton>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11.5px] font-semibold text-ink mb-1">
+              Komoditas Surplus Utama (dari Database Bahan)
+            </label>
+            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto admin-thin-scroll">
+              {dbIngredients.slice(0, 14).map((ing) => {
+                const active = selectedCommodities.includes(ing.name);
+                return (
+                  <button
+                    key={ing.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCommodities((prev) =>
+                        prev.includes(ing.name)
+                          ? prev.filter((x) => x !== ing.name)
+                          : [...prev, ing.name]
+                      );
+                      setEditDirty(true);
+                    }}
+                    className={`h-[24px] rounded-full px-2.5 text-[11px] font-medium cursor-pointer ${
+                      active
+                        ? "bg-[var(--mint-100)] text-[#14532D] font-semibold border border-[#1E6B43]"
+                        : "bg-[var(--bg-soft)] border border-[var(--border)] text-muted"
+                    }`}
+                  >
+                    {ing.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[11.5px] font-semibold text-ink">
+                Deskripsi Wilayah (Otomatis dari Pilihan)
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!manualDescMode) setProvDesc(autoComposedDesc);
+                  setManualDescMode((v) => !v);
+                }}
+                className="text-[11px] font-semibold text-[#1E6B43] hover:underline cursor-pointer"
+              >
+                {manualDescMode ? "Gunakan otomatis" : "Ubah teks"}
+              </button>
+            </div>
+            {manualDescMode ? (
+              <textarea
+                rows={3}
+                value={provDesc}
+                onChange={(e) => {
+                  setProvDesc(e.target.value);
+                  setEditDirty(true);
+                }}
+                className="w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] p-2.5 text-[12px] text-ink"
+              />
+            ) : (
+              <p className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] p-2.5 text-[12px] text-[var(--text-2)] leading-relaxed">
+                {autoComposedDesc}
+              </p>
+            )}
           </div>
         </form>
       </GlassModal>
+
+      <ConfirmDialog
+        isOpen={editDiscardOpen}
+        onCancel={() => setEditDiscardOpen(false)}
+        onConfirm={() => {
+          setEditDiscardOpen(false);
+          setEditDirty(false);
+          setEditProvinceOpen(false);
+        }}
+        title="Buang Perubahan Edit Daerah?"
+        description="Ada perubahan data daerah yang belum disimpan."
+        confirmLabel="Buang Perubahan"
+        variant="danger"
+      />
 
       {/* Modal: Tambah Olahan Khas */}
       <GlassModal
         isOpen={addDishOpen}
         onClose={() => setAddDishOpen(false)}
-        maxWidthClass="max-w-md"
+        maxWidthClass="max-w-lg"
         title="Tambah Olahan Khas Daerah"
-        description={`Tambahkan menu penyelamatan pangan di ${selectedProvince.name}.`}
+        description="Pilih wilayah menggunakan WilayahPicker atau klik titik pada peta untuk koordinat."
         footer={
           <div className="flex justify-end gap-2">
             <GlassButton
               variant="outline"
               onClick={() => setAddDishOpen(false)}
-              className="h-[36px] px-4 text-[13px]"
+              className="h-[34px] px-4 text-[12.5px]"
             >
               Batal
             </GlassButton>
@@ -799,7 +1171,7 @@ export function CulinaryMapPage() {
               type="submit"
               form="add-dish-form"
               variant="primary"
-              className="h-[36px] px-4 text-[13px]"
+              className="h-[34px] px-4 text-[12.5px]"
             >
               Simpan ke Peta
             </GlassButton>
@@ -821,33 +1193,38 @@ export function CulinaryMapPage() {
               value={newDishName}
               onChange={(e) => setNewDishName(e.target.value)}
               placeholder="Contoh: Rujak Cingur Hemat"
-              className="h-[36px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[13px] text-ink"
+              className="h-[34px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[12.5px] text-ink"
             />
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-[12px] font-medium text-ink mb-1">
-                Kota / Kabupaten
-              </label>
-              <input
-                type="text"
-                value={newDishCity}
-                onChange={(e) => setNewDishCity(e.target.value)}
-                className="h-[36px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[13px] text-ink"
-              />
-            </div>
-            <div>
-              <label className="block text-[12px] font-medium text-ink mb-1">
-                Durasi (menit)
-              </label>
-              <input
-                type="number"
-                min="5"
-                value={newDishDuration}
-                onChange={(e) => setNewDishDuration(e.target.value)}
-                className="h-[36px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[13px] text-ink"
-              />
-            </div>
+          <div>
+            <label className="block text-[12px] font-medium text-ink mb-1">
+              Daerah Asal (Kode Kemendagri)
+            </label>
+            <WilayahPicker
+              mode="single"
+              value={newDishWilayah}
+              onChange={(sel) => {
+                setNewDishWilayah(sel);
+                const reg = getRegencyByCode(sel.regencyCode);
+                const prov = getProvinceByCode(sel.provinceCode);
+                if (reg) setNewDishCity(reg.name);
+                else if (prov) setNewDishCity(prov.capital);
+              }}
+              showRegency
+              compact
+            />
+          </div>
+          <div>
+            <label className="block text-[12px] font-medium text-ink mb-1">
+              Durasi Pengolahan (menit)
+            </label>
+            <input
+              type="number"
+              min="5"
+              value={newDishDuration}
+              onChange={(e) => setNewDishDuration(e.target.value)}
+              className="h-[34px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[12.5px] text-ink tabular-nums"
+            />
           </div>
           <div>
             <div className="flex items-center justify-between mb-1">

@@ -17,3 +17,7 @@ Dokumen ini mencatat seluruh fitur yang secara alami membutuhkan server/backend 
 - Pengiriman email undangan aktivasi akun dan tautan reset sandi melalui layanan email transaksional (SMTP/provider).
 - Penyimpanan dokumen legalitas mitra (NIB, sertifikat laik higiene) di object storage terenkripsi dengan signed URL.
 - Pengiriman notifikasi massal ke aplikasi pengguna (push/email) dan penyimpanan audit log append-only di server.
+
+## Berita Kuliner & Pangan (Tahap 8)
+- Di Mode Demo, panel `"Berita Terkini"` mengambil RSS publik ANTARA News langsung dari browser melalui `api.rss2json.com` (CORS aktif, tanpa kunci rahasia, cache localStorage 5 menit).
+- Untuk produksi, agregasi multi-sumber berita (RSS nasional & daerah, GDELT, deduplikasi, rate limiting, dan cache CDN) harus dipindahkan ke layanan agregator server.

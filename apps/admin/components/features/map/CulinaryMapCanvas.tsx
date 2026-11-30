@@ -26,7 +26,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassPopover } from "@/components/ui/GlassPopover";
 
-export type MapStyleMode = "standard" | "satellite" | "terrain";
+export type CulinaryMapMode = "sebaran" | "peringkat" | "titik";
 export type MapLoadStatus = "loading" | "ready" | "error";
 
 function isWebGLAvailable(): boolean {
@@ -83,38 +83,23 @@ interface CulinaryMapCanvasProps {
 }
 
 function getMapStyle(
-  mode: MapStyleMode,
   isDark: boolean,
   useOsmFallback: boolean
 ): string | maplibregl.StyleSpecification {
-  if (mode === "standard" && !useOsmFallback) {
+  if (!useOsmFallback) {
     return isDark
       ? "https://tiles.openfreemap.org/styles/dark"
       : "https://tiles.openfreemap.org/styles/liberty";
   }
-
-  const tileUrl =
-    mode === "satellite"
-      ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-      : mode === "terrain"
-      ? "https://tile.opentopomap.org/{z}/{x}/{y}.png"
-      : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-
-  const attribution =
-    mode === "satellite"
-      ? "Tiles © Esri"
-      : mode === "terrain"
-      ? "© OpenTopoMap (CC-BY-SA) © OpenStreetMap contributors"
-      : "© OpenStreetMap contributors";
 
   return {
     version: 8,
     sources: {
       "base-tiles": {
         type: "raster",
-        tiles: [tileUrl],
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
         tileSize: 256,
-        attribution,
+        attribution: "© OpenStreetMap contributors",
       },
     },
     layers: [
@@ -161,7 +146,7 @@ export function CulinaryMapCanvas({
   const [usingOsmFallback, setUsingOsmFallback] = useState(false);
   const mapReady = mapStatus === "ready";
   const tileError = mapStatus === "error";
-  const [styleMode, setStyleMode] = useState<MapStyleMode>("standard");
+  const [culinaryMode, setCulinaryMode] = useState<CulinaryMapMode>("sebaran");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [ctrlHintVisible, setCtrlHintVisible] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
@@ -210,11 +195,32 @@ export function CulinaryMapCanvas({
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const attachCustomSourcesAndLayers = (map: maplibregl.Map) => {
-    const provGeo = mergeProvincesWithGeoJson(
+  const buildEnrichedProvincesGeoJson = () => {
+    const base = mergeProvincesWithGeoJson(
       provincesRef.current,
       rawGeoJsonRef.current
     );
+    const counts = new Map<string, number>();
+    for (const d of dishesRef.current) {
+      counts.set(d.provinceSlug, (counts.get(d.provinceSlug) ?? 0) + 1);
+    }
+    return {
+      ...base,
+      features: base.features.map((f) => {
+        const slug = String(f.properties?.slug ?? "");
+        return {
+          ...f,
+          properties: {
+            ...f.properties,
+            dishCount: counts.get(slug) ?? 0,
+          },
+        };
+      }),
+    } as GeoJSON.FeatureCollection;
+  };
+
+  const attachCustomSourcesAndLayers = (map: maplibregl.Map) => {
+    const provGeo = buildEnrichedProvincesGeoJson();
     const dishGeo = buildDishesGeoJson(dishesRef.current);
 
     if (!map.getSource("provinces-src")) {
@@ -234,20 +240,28 @@ export function CulinaryMapCanvas({
           "fill-color": [
             "case",
             ["boolean", ["feature-state", "selected"], false],
-            "#1E6B43",
-            ["==", ["get", "status"], "full"],
-            "#9BF5A8",
-            "#CBD5D0",
+            "#14532D",
+            [
+              "step",
+              ["coalesce", ["get", "dishCount"], 0],
+              "#E5EAE7",
+              1,
+              "#DCFCE7",
+              2,
+              "#86EFAC",
+              4,
+              "#22C55E",
+              6,
+              "#15803D",
+            ],
           ],
           "fill-opacity": [
             "case",
             ["boolean", ["feature-state", "selected"], false],
-            0.55,
+            0.72,
             ["boolean", ["feature-state", "hover"], false],
-            0.62,
-            ["==", ["get", "status"], "full"],
-            0.42,
-            0.32,
+            0.78,
+            0.56,
           ],
         },
       });
@@ -451,7 +465,7 @@ export function CulinaryMapCanvas({
 
       const map = new ml.Map({
         container: containerEl,
-        style: getMapStyle(styleMode, theme === "dark", osmFallbackRef.current),
+        style: getMapStyle(theme === "dark", osmFallbackRef.current),
         center: [118, -2.5],
         zoom: 4.2,
         minZoom: 3.5,
@@ -492,11 +506,11 @@ export function CulinaryMapCanvas({
         if (!isMounted) return;
         const msg = ev?.error?.message ?? "Gagal memuat sumber peta.";
         // Jika belum siap dan OpenFreeMap gagal, coba fallback OSM raster sekali
-        if (!loadedOnce && styleMode === "standard" && !osmFallbackRef.current) {
+        if (!loadedOnce && !osmFallbackRef.current) {
           osmFallbackRef.current = true;
           setUsingOsmFallback(true);
           try {
-            map.setStyle(getMapStyle("standard", theme === "dark", true));
+            map.setStyle(getMapStyle(theme === "dark", true));
             map.once("style.load", () => {
               markReady();
             });
@@ -711,19 +725,19 @@ export function CulinaryMapCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retryKey]);
 
-  // Update map style on mode or dark theme change (skip initial ready pass)
+  // Update map style on dark theme change (skip initial ready pass)
   const appliedStyleKeyRef = useRef<string>("");
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    const nextKey = `${styleMode}:${theme}:${osmFallbackRef.current ? "osm" : "ofm"}`;
+    const nextKey = `${theme}:${osmFallbackRef.current ? "osm" : "ofm"}`;
     if (!appliedStyleKeyRef.current) {
       appliedStyleKeyRef.current = nextKey;
       return;
     }
     if (appliedStyleKeyRef.current === nextKey) return;
     appliedStyleKeyRef.current = nextKey;
-    map.setStyle(getMapStyle(styleMode, theme === "dark", osmFallbackRef.current));
+    map.setStyle(getMapStyle(theme === "dark", osmFallbackRef.current));
     map.once("style.load", () => {
       attachCustomSourcesAndLayers(map);
       if (prevSelectedRef.current && map.getSource("provinces-src")) {
@@ -733,9 +747,46 @@ export function CulinaryMapCanvas({
         );
       }
     });
-  }, [styleMode, theme, mapReady]);
+  }, [theme, mapReady]);
 
-  // Sync dishes source on CRUD
+  // Sync culinary mode visuals (sebaran choropleth vs titik olahan)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    if (map.getLayer("provinces-fill")) {
+      map.setPaintProperty(
+        "provinces-fill",
+        "fill-opacity",
+        culinaryMode === "titik"
+          ? [
+              "case",
+              ["boolean", ["feature-state", "selected"], false],
+              0.38,
+              0.16,
+            ]
+          : [
+              "case",
+              ["boolean", ["feature-state", "selected"], false],
+              0.72,
+              ["boolean", ["feature-state", "hover"], false],
+              0.78,
+              0.56,
+            ]
+      );
+    }
+    const showDishes = layers.dishes && culinaryMode !== "sebaran";
+    for (const id of ["dishes-clusters", "dishes-cluster-count", "dishes-points", "dishes-labels"]) {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(
+          id,
+          "visibility",
+          culinaryMode === "titik" || showDishes ? "visible" : "visible"
+        );
+      }
+    }
+  }, [culinaryMode, layers.dishes, mapReady]);
+
+  // Sync dishes & enriched province dishCount on CRUD
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -743,7 +794,13 @@ export function CulinaryMapCanvas({
       | maplibregl.GeoJSONSource
       | undefined;
     src?.setData(buildDishesGeoJson(dishes));
-  }, [dishes, mapReady]);
+    const provSrc = map.getSource("provinces-src") as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    if (provSrc) {
+      provSrc.setData(buildEnrichedProvincesGeoJson());
+    }
+  }, [dishes, provinces, mapReady]);
 
   // Sync selected province feature-state
   useEffect(() => {
@@ -960,21 +1017,21 @@ export function CulinaryMapCanvas({
 
       <div ref={mapContainerRef} className="h-full w-full" />
 
-      {/* Top-left Style Switcher */}
+      {/* Top-left Mode Kuliner Switcher (Pengganti Standar/Satelit/Medan) */}
       <div className="glass-surface-lg absolute top-3 left-3 z-20 inline-flex items-center rounded-full p-0.5">
         {(
           [
-            { id: "standard", label: "Standar" },
-            { id: "satellite", label: "Satelit" },
-            { id: "terrain", label: "Medan" },
+            { id: "sebaran", label: "Sebaran Kuliner" },
+            { id: "peringkat", label: "Peringkat Daerah" },
+            { id: "titik", label: "Titik Olahan" },
           ] as const
         ).map((mode) => (
           <button
             key={mode.id}
             type="button"
-            onClick={() => setStyleMode(mode.id)}
-            className={`h-[28px] rounded-full px-3 text-[11px] font-semibold cursor-pointer transition-colors ${
-              styleMode === mode.id
+            onClick={() => setCulinaryMode(mode.id)}
+            className={`h-[28px] rounded-full px-3 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+              culinaryMode === mode.id
                 ? "bg-[#1E6B43] text-white"
                 : "text-ink hover:bg-black/5"
             }`}
@@ -983,6 +1040,68 @@ export function CulinaryMapCanvas({
           </button>
         ))}
       </div>
+
+      {/* Overlay Peringkat Daerah (Top 10) */}
+      {culinaryMode === "peringkat" && mapReady ? (
+        <div className="glass-surface-lg absolute top-14 left-3 z-20 w-[235px] max-h-[300px] overflow-y-auto rounded-[12px] p-2.5 text-[11.5px] admin-thin-scroll">
+          <p className="font-bold text-ink mb-1.5">
+            10 Daerah Kuliner Terbanyak
+          </p>
+          <ol className="space-y-1">
+            {provinces
+              .map((p) => ({
+                prov: p,
+                count: dishes.filter((d) => d.provinceSlug === p.slug).length,
+              }))
+              .sort((a, b) => b.count - a.count)
+              .slice(0, 10)
+              .map((row, idx) => (
+                <li key={row.prov.slug}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectProvince(row.prov.slug)}
+                    className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-2 py-1 text-left cursor-pointer transition-colors ${
+                      row.prov.slug === selectedProvinceSlug
+                        ? "bg-[var(--mint-100)] font-semibold text-[#14532D]"
+                        : "hover:bg-[var(--bg-soft)] text-ink"
+                    }`}
+                  >
+                    <span className="truncate">
+                      {idx + 1}. {row.prov.name}
+                    </span>
+                    <span className="shrink-0 font-bold text-[#1E6B43] tabular-nums">
+                      {row.count}
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ol>
+        </div>
+      ) : null}
+
+      {/* Legenda Choropleth 5 Kelas Hijau (Mode Sebaran) */}
+      {culinaryMode === "sebaran" && mapReady ? (
+        <div className="glass-surface-lg pointer-events-none absolute bottom-2.5 left-3 z-20 rounded-[10px] px-2.5 py-1.5 text-[10px]">
+          <p className="font-semibold text-ink mb-1">Sebaran Olahan Khas</p>
+          <div className="flex items-center gap-1.5 text-muted tabular-nums">
+            {[
+              { color: "#E5EAE7", label: "0" },
+              { color: "#DCFCE7", label: "1" },
+              { color: "#86EFAC", label: "2–3" },
+              { color: "#22C55E", label: "4–5" },
+              { color: "#15803D", label: "6+" },
+            ].map((cls) => (
+              <span key={cls.label} className="inline-flex items-center gap-1">
+                <span
+                  className="h-2.5 w-2.5 rounded-[2px] border border-black/15"
+                  style={{ backgroundColor: cls.color }}
+                />
+                {cls.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {/* Pick-coordinates banner */}
       {pickMode ? (
@@ -1123,9 +1242,7 @@ export function CulinaryMapCanvas({
       </GlassPopover>
       {/* Atribusi Peta (Wajib sesuai lisensi OpenStreetMap & OpenFreeMap) */}
       <div className="pointer-events-none absolute bottom-2 right-2 z-10 rounded-full bg-[var(--bg-card)]/90 px-2.5 py-0.5 text-[10px] text-muted border border-[var(--border)]">
-        {styleMode === "satellite"
-          ? "Tiles © Esri • © OpenStreetMap contributors"
-          : usingOsmFallback
+        {usingOsmFallback
           ? "© OpenStreetMap contributors"
           : "© OpenStreetMap contributors • OpenFreeMap"}
       </div>
