@@ -22,7 +22,7 @@ export type EducationAudience =
 
 export interface VideoMetadataContract {
   sourceType: VideoSourceType;
-  /** ID Blob di IndexedDB (mode demo) atau path Storage Supabase */
+  /** ID Blob di IndexedDB (mode demo) atau path Storage server */
   mediaId?: string;
   fileName?: string;
   fileSizeBytes?: number;

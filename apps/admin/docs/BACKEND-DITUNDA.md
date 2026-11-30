@@ -1,0 +1,13 @@
+# Daftar Fitur Backend yang Ditunda (Mode Demo Klien)
+
+Dokumen ini mencatat seluruh fitur yang secara alami membutuhkan server/backend dan saat ini **disimulasikan di klien** agar UI/UX admin panel dapat diuji penuh tanpa server, API key, atau layanan eksternal.
+
+| Fitur | Simulasi Mode Demo Saat Ini | Adapter Klien yang Perlu Diganti | Kebutuhan Backend Produksi |
+|---|---|---|---|
+| **Autentikasi, 2FA TOTP & Sesi** | `localStorage` + Web Crypto RFC 6238 + lockout & step-up simulasi | `lib/auth/demo-adapter.ts` (`AuthAdapter`) | Auth server, cookie `httpOnly`, verifikasi TOTP terenkripsi di server, rate limit, revokasi sesi lintas perangkat |
+| **RBAC & Penegakan Izin** | `localStorage` + `useSyncExternalStore` (penegakan UI & adapter klien) | `lib/rbac/index.ts` | Klaim JWT peran admin & kebijakan akses database (RLS) di server |
+| **Manajemen Pengguna, Verifikasi & UU PDP** | `localStorage` (42 data seed + anonimasi lokal) | `lib/users-data.ts` (`managedUsersAdapter`, `userAuditAdapter`) | Tabel PostgreSQL pengguna, berkas legalitas di Object Storage privat, log audit append-only |
+| **Kirim Email (Undangan, Reset Sandi, Notifikasi)** | Pratinjau templat Bahasa Indonesia di modal | `USER_NOTIFICATION_TEMPLATES` | Layanan email transaksional (Resend/Postmark) via endpoint server |
+| **Video Edukasi Unggahan Lokal** | Blob tersimpan di IndexedDB peramban admin + object URL | `lib/data/media.ts` (`mediaAdapter`) & `lib/education-content-data.ts` | Object Storage (`edukasi-video`) + signed URL agar video dapat ditonton pengguna di `apps/user` |
+| **Peta Kuliner & Olahan Khas** | `localStorage` + GeoJSON statis + pencarian lokal 38 provinsi | `lib/culinary-map-data.ts` (`provincesAdapter`, `dishesAdapter`) | Database wilayah & olahan + agregasi otomatis status provinsi |
+| **Database Bahan, Resep & Peralatan Dapur** | `localStorage` + state store | `lib/kitchen-equipment.ts`, `lib/admin-store.tsx` | Tabel database bahan, resep, kurasi, dan statistik emisi CO₂e agregat |

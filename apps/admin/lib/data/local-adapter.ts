@@ -1,6 +1,6 @@
 /**
  * Data Adapter Layer (Client Demo Mode)
- * Seluruh akses data admin melewati interface async agar siap diganti API/Supabase.
+ * Seluruh akses data admin melewati interface async agar siap diganti API backend.
  */
 
 export interface AdminDataAdapter<T> {

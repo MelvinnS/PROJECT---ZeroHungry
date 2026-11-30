@@ -49,7 +49,7 @@ export function RolesView() {
               Mode demo: penegakan RBAC hanya berjalan di klien.
             </p>
             <p className="text-[11px] text-muted mt-0.5">
-              Penegakan server (Supabase RLS &amp; Edge Functions) didokumentasikan di{" "}
+              Penegakan server (RLS &amp; API produksi) didokumentasikan di{" "}
               <code>docs/kontrak/panduan-auth.md</code>.
             </p>
           </div>

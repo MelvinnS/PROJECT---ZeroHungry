@@ -56,7 +56,7 @@ export function AdminSectionPlaceholder({
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted leading-relaxed">
           Halaman <strong>{title}</strong> sedang dalam tahap integrasi API
-          Supabase admin. Navigasi, tema gelap/terang, dan seluruh komponen
+          backend admin. Navigasi, tema gelap/terang, dan seluruh komponen
           glassmorphism tetap aktif.
         </p>
 

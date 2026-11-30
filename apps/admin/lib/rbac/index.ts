@@ -1,7 +1,7 @@
 /**
  * Lapisan RBAC Terpusat (Client Demo Mode).
  * CATATAN: Di mode demo penegakan hanya di klien. Di produksi wajib ditegakkan ulang
- * pada server / Supabase RLS & Edge Functions (lihat docs/kontrak/panduan-auth.md).
+ * pada server &amp; kebijakan akses database (lihat docs/kontrak/panduan-auth.md).
  */
 
 export type RbacRole =
