@@ -17,12 +17,14 @@ interface CobaCepatClientProps {
   initialNama?: string;
   isLoggedIn?: boolean;
   tipePengguna?: "rumah_tangga" | "usaha";
+  initialMode?: "single" | "multi";
 }
 
 export const CobaCepatClient: React.FC<CobaCepatClientProps> = ({
   initialNama = "",
   isLoggedIn = false,
   tipePengguna = "rumah_tangga",
+  initialMode = "single",
 }) => {
   const formattedNama = initialNama
     ? initialNama.charAt(0).toUpperCase() + initialNama.slice(1)
@@ -30,7 +32,10 @@ export const CobaCepatClient: React.FC<CobaCepatClientProps> = ({
 
   const [tampilan, setTampilan] = useState<"form" | "loading" | "hasil">("form");
   const [formValues, setFormValues] = useState<FormValues>({
-    items: [createDefaultBahanItem(formattedNama)],
+    items:
+      initialMode === "multi"
+        ? [createDefaultBahanItem(""), createDefaultBahanItem("")]
+        : [createDefaultBahanItem(formattedNama)],
     alat: ["kompor"],
   });
 

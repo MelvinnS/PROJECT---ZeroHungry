@@ -9,11 +9,10 @@ export const Footer: React.FC = () => (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
         {/* Kolom 1: Logo + Deskripsi */}
         <div className="col-span-2 md:col-span-1">
-          <div className="flex items-center gap-2.5 mb-3">
-            <Logo size={28} className="text-white" />
-            <span className="font-extrabold text-white text-base tracking-tight">
-              Dari Sisa Jadi Nilai
-            </span>
+          <div className="mb-3">
+            <div className="inline-block bg-white rounded-xl px-3 py-1.5 shadow-xs">
+              <Logo width={120} height={36} />
+            </div>
           </div>
           <p className="text-white/70 text-xs sm:text-sm leading-relaxed max-w-[200px]">
             Platform pengolahan pangan cerdas untuk mengurangi sisa makanan.

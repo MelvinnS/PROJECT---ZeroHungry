@@ -8,6 +8,7 @@ import {
   Sparkles,
   ArrowRight,
   ChevronRight,
+  ChevronLeft,
   Calculator,
   Utensils,
   Leaf,
@@ -18,19 +19,24 @@ import {
   Clock,
   Layers,
   BookOpen,
-  Sprout,
 } from "lucide-react";
 import type { Profil } from "@/lib/auth-client";
 import type { RingkasanRiwayat, RiwayatItem } from "@/lib/riwayat-types";
 import { formatRupiah, formatKg } from "@/lib/kalkulator";
 import { StatusBadge } from "./StatusBadge";
 import { AktivitasChart } from "./AktivitasChart";
+import { CobaCepatClient } from "@/components/features/coba-cepat/CobaCepatClient";
+import { KatalogClient } from "@/components/features/katalog/KatalogClient";
 
 interface DashboardViewProps {
   profil: Profil;
   ringkasan: RingkasanRiwayat;
   riwayat: RiwayatItem[];
+  initialTab?: string;
+  initialMode?: string;
 }
+
+type ActiveView = "ikhtisar" | "analisis" | "katalog";
 
 function getKategoriIcon(kategori: string) {
   const k = (kategori || "").toLowerCase();
@@ -66,7 +72,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   profil,
   ringkasan,
   riwayat,
+  initialTab,
+  initialMode,
 }) => {
+  // Tentukan view aktif awal berdasarkan query param dari server
+  const resolvedInitialView: ActiveView =
+    initialTab === "analisis"
+      ? "analisis"
+      : initialTab === "katalog"
+      ? "katalog"
+      : "ikhtisar";
+
+  const [activeView, setActiveView] = useState<ActiveView>(resolvedInitialView);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<
     "semua" | "aman" | "waspada" | "tidak_aman"
@@ -81,15 +98,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     ? (profil.tipe_usaha ? `${profil.tipe_usaha} · Dashboard Usaha` : "Dashboard Usaha")
     : "Selamat datang kembali";
 
+  const tipePengguna: "usaha" | "rumah_tangga" = isUsaha
+    ? "usaha"
+    : "rumah_tangga";
+
+  // Mode awal CobaCepat jika datang dari initialMode
+  const initialCepatMode: "single" | "multi" =
+    initialMode === "multi" ? "multi" : "single";
+
   // Filter daftar riwayat secara live
   const filteredRiwayat = useMemo(() => {
     return riwayat.filter((item) => {
-      // Filter status keamanan
       if (filterStatus !== "semua" && item.keamanan !== filterStatus) {
         return false;
       }
-
-      // Filter teks pencarian (nama bahan atau kondisi)
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const namaCocok = item.nama_bahan.toLowerCase().includes(q);
@@ -98,22 +120,67 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           return false;
         }
       }
-
       return true;
     });
   }, [riwayat, filterStatus, searchQuery]);
 
-  // Maksimal 4 kartu riwayat yang ditampilkan di dashboard
   const displayRiwayat = filteredRiwayat.slice(0, 4);
 
+  // ─── VIEW: ANALISIS (CobaCepat inline) ───────────────────────────
+  if (activeView === "analisis") {
+    return (
+      <div className="flex flex-col gap-4 pb-16 animate-fade-in">
+        {/* Tombol Kembali */}
+        <button
+          type="button"
+          onClick={() => setActiveView("ikhtisar")}
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#133E2B] hover:text-[#0F4D2E] transition-colors self-start min-h-[40px] px-1 -ml-1"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Kembali ke Dashboard</span>
+        </button>
+
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
+          <CobaCepatClient
+            isLoggedIn={true}
+            tipePengguna={tipePengguna}
+            initialMode={initialCepatMode}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // ─── VIEW: KATALOG (KatalogClient inline) ────────────────────────
+  if (activeView === "katalog") {
+    return (
+      <div className="flex flex-col gap-4 pb-16 animate-fade-in">
+        {/* Tombol Kembali */}
+        <button
+          type="button"
+          onClick={() => setActiveView("ikhtisar")}
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#133E2B] hover:text-[#0F4D2E] transition-colors self-start min-h-[40px] px-1 -ml-1"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Kembali ke Dashboard</span>
+        </button>
+
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
+          <KatalogClient />
+        </div>
+      </div>
+    );
+  }
+
+  // ─── VIEW: IKHTISAR (default) ─────────────────────────────────────
   return (
     <div className="flex flex-col gap-6 sm:gap-7 pb-16 animate-fade-in">
       {/* ─────────────────────────────────────────────────────────────
-          A) BARIS SAPAAN (SESUAI FOTO 1)
+          A) BARIS SAPAAN
          ───────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-full bg-white border border-slate-200/90 text-slate-700 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-full bg-white border border-slate-200/90 text-slate-700 flex items-center justify-center shrink-0 shadow-sm">
             <User className="w-5 h-5 stroke-[2]" aria-hidden="true" />
           </div>
           <div>
@@ -128,16 +195,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          B) HERO CARD (FOREST #133E2B DENGAN WATERMARK 2 DAUN SEPERTI FOTO 1)
+          B) HERO CARD (FOREST #133E2B)
          ───────────────────────────────────────────────────────────── */}
       <div className="w-full bg-[#133E2B] rounded-[28px] sm:rounded-[32px] p-6 sm:p-9 text-white relative overflow-hidden shadow-sm">
-        {/* Dekorasi outline sepasang daun persis seperti di foto 1 */}
+        {/* Dekorasi outline daun */}
         <div
           className="absolute right-4 -bottom-6 w-52 h-52 sm:w-64 sm:h-64 pointer-events-none select-none text-[#40916C] opacity-30"
           aria-hidden="true"
         >
           <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
-            {/* Daun kanan besar */}
             <path
               d="M75 165 C 55 110, 85 45, 165 25 C 175 80, 155 145, 75 165 Z"
               stroke="currentColor"
@@ -145,14 +211,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            {/* Tulang daun kanan */}
             <path
               d="M75 165 C 105 125, 135 90, 165 25"
               stroke="currentColor"
               strokeWidth="6"
               strokeLinecap="round"
             />
-            {/* Daun kiri kecil */}
             <path
               d="M55 175 C 20 135, 30 80, 105 65 C 110 110, 95 155, 55 175 Z"
               stroke="currentColor"
@@ -173,23 +237,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <p className="text-white/90 text-sm sm:text-base mt-2 mb-6 font-medium">
             makanan yang sudah kamu selamatkan
           </p>
-          <Link
-            href="/coba-cepat"
-            className="inline-flex items-center gap-2 bg-white text-[#133E2B] hover:bg-slate-50 font-bold px-6 py-3 rounded-full text-sm shadow-xs transition-all active:scale-95 select-none min-h-[44px]"
+          <button
+            type="button"
+            onClick={() => setActiveView("analisis")}
+            className="inline-flex items-center gap-2 bg-white text-[#133E2B] hover:bg-slate-50 font-bold px-6 py-3 rounded-full text-sm shadow-sm transition-all active:scale-95 select-none min-h-[44px]"
           >
             <span>Analisis Bahan Baru</span>
             <ArrowRight className="w-4 h-4" />
-          </Link>
+          </button>
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          C) KALKULATOR CARD (PUTIH BERSIH DENGAN TOMBOL ABU-ABU SESUAI FOTO 1)
+          C) KALKULATOR CARD (hanya usaha)
          ───────────────────────────────────────────────────────────── */}
       {isUsaha && (
         <div className="bg-white rounded-2xl sm:rounded-[24px] p-5 sm:p-6 border border-slate-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl sm:rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-11 h-11 rounded-xl sm:rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 shadow-sm">
               <Calculator className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
@@ -212,10 +277,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          D) SEARCH PILL (PUTIH BERSIH SESUAI FOTO 1)
+          D) SEARCH PILL
          ───────────────────────────────────────────────────────────── */}
       <div className="relative w-full">
-        <div className="w-full bg-white border border-slate-200/80 focus-within:border-[#133E2B]/50 focus-within:ring-2 focus-within:ring-[#133E2B]/10 rounded-full px-5 py-3.5 min-h-[48px] flex items-center gap-3 transition-all shadow-xs">
+        <div className="w-full bg-white border border-slate-200/80 focus-within:border-[#133E2B]/50 focus-within:ring-2 focus-within:ring-[#133E2B]/10 rounded-full px-5 py-3.5 min-h-[48px] flex items-center gap-3 transition-all shadow-sm">
           <Search className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />
           <input
             type="text"
@@ -229,7 +294,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          E) FITUR SHORTCUT GRID (FITUR CEPAT DI ATAS DAMPAKMU)
+          E) FITUR SHORTCUT GRID (Akses Cepat Fitur)
+             → semua navigasi tab tanpa pindah halaman
          ───────────────────────────────────────────────────────────── */}
       <div>
         <div className="flex items-center justify-between mb-3">
@@ -238,16 +304,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               Akses Cepat Fitur
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Pintasan alat bantu penyelamatan pangan & olahan dapur
+              Pintasan alat bantu penyelamatan pangan &amp; olahan dapur
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {/* Card 1: Analisis Cepat */}
-          <Link
-            href="/coba-cepat"
-            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between"
+          {/* Card 1: Analisis 1 Bahan */}
+          <button
+            type="button"
+            onClick={() => setActiveView("analisis")}
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left"
           >
             <div>
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -257,19 +324,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Analisis 1 Bahan
               </h3>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">
-                Cek keamanan & ide olahan bahan sisa dapurmu.
+                Cek keamanan &amp; ide olahan bahan sisa dapurmu.
               </p>
             </div>
             <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-emerald-700">
               <span>Mulai</span>
               <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
             </div>
-          </Link>
+          </button>
 
           {/* Card 2: Multi Bahan */}
-          <Link
-            href="/coba-cepat"
-            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between"
+          <button
+            type="button"
+            onClick={() => setActiveView("analisis")}
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left"
           >
             <div>
               <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -286,12 +354,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>Kombinasi</span>
               <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
             </div>
-          </Link>
+          </button>
 
           {/* Card 3: Katalog Resep */}
-          <Link
-            href="/katalog"
-            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between"
+          <button
+            type="button"
+            onClick={() => setActiveView("katalog")}
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left"
           >
             <div>
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -308,7 +377,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>Jelajahi</span>
               <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
             </div>
-          </Link>
+          </button>
 
           {/* Card 4: Riwayat / Kalkulator */}
           <Link
@@ -341,15 +410,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          F) DAMPAKMU (3 KARTU PUTIH BERSIH DENGAN LINGKARAN PASTEL SESUAI FOTO 1)
+          F) DAMPAKMU (3 Kartu Putih Bersih)
          ───────────────────────────────────────────────────────────── */}
       <div>
         <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-3">Dampakmu</h2>
         <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-          {/* Kartu 1: Rupiah dihemat (Lingkaran Biru Muda seperti di Foto 1) */}
+          {/* Kartu 1: Rupiah dihemat */}
           <div className="bg-white rounded-[22px] sm:rounded-[26px] p-3.5 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
-              <Sprout className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" aria-hidden="true" />
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-sm">
+              <Leaf className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
               <div className="text-xs sm:text-base md:text-lg font-black text-slate-900 tabular-nums truncate">
@@ -361,9 +430,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          {/* Kartu 2: Analisis / Porsi (Lingkaran Lilac / Ungu seperti di Foto 1) */}
+          {/* Kartu 2: Analisis / Porsi */}
           <div className="bg-white rounded-[22px] sm:rounded-[26px] p-3.5 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-sm">
               <Utensils className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
@@ -376,9 +445,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          {/* Kartu 3: Bahan diselamatkan (Lingkaran Kuning / Peach seperti di Foto 1) */}
+          {/* Kartu 3: Bahan diselamatkan */}
           <div className="bg-white rounded-[22px] sm:rounded-[26px] p-3.5 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-sm">
               <Leaf className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
@@ -394,7 +463,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          G) AKTIVITAS (TOGGLE MINGGU | BULAN & GRAFIK BATANG)
+          G) AKTIVITAS CHART
          ───────────────────────────────────────────────────────────── */}
       <AktivitasChart
         mingguan={ringkasan.mingguan}
@@ -402,10 +471,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       />
 
       {/* ─────────────────────────────────────────────────────────────
-          H) RIWAYAT TERAKHIR (KARTU PUTIH BERSIH, BEBAS KOTAK ABU-ABU)
+          H) RIWAYAT TERAKHIR
          ───────────────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-4">
-        {/* Header Bagian & Link Lihat Semua */}
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-bold text-slate-900">Riwayat Terakhir</h2>
           <Link
@@ -439,8 +507,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 onClick={() => setFilterStatus(chip.key)}
                 className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold transition-all select-none ${
                   isActive
-                    ? "bg-[#133E2B] text-white shadow-xs font-bold"
-                    : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200/80 shadow-xs"
+                    ? "bg-[#133E2B] text-white shadow-sm font-bold"
+                    : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200/80 shadow-sm"
                 }`}
               >
                 {chip.label}
@@ -449,12 +517,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           })}
         </div>
 
-        {/* Hasil Riwayat (Aria-live untuk aksesibilitas) */}
+        {/* Hasil Riwayat */}
         <div aria-live="polite">
           {riwayat.length === 0 ? (
             /* Keadaan Awal Kosong Total */
             <div className="bg-white rounded-[28px] p-8 sm:p-12 text-center flex flex-col items-center justify-center border border-slate-100 shadow-sm">
-              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3 shadow-xs">
+              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3 shadow-sm">
                 <Clock className="w-6 h-6" aria-hidden="true" />
               </div>
               <h3 className="font-bold text-base text-slate-900 mb-1">
@@ -464,13 +532,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Simpan analisis bahan sisa dapurmu untuk memantau jejak kebaikan
                 dan dampak lingkungan.
               </p>
-              <Link
-                href="/coba-cepat"
-                className="inline-flex items-center gap-2 bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all min-h-[44px] shadow-xs"
+              <button
+                type="button"
+                onClick={() => setActiveView("analisis")}
+                className="inline-flex items-center gap-2 bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all min-h-[44px] shadow-sm"
               >
                 <span>Analisis Bahan Pertama</span>
                 <ArrowRight className="w-4 h-4" />
-              </Link>
+              </button>
             </div>
           ) : displayRiwayat.length === 0 ? (
             /* Keadaan Filter / Cari Tidak Ada Hasil */
@@ -491,7 +560,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     className="bg-white hover:bg-slate-50 border border-slate-100 shadow-sm rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-3 transition-all group select-none min-h-[64px]"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-11 h-11 rounded-full bg-emerald-50 text-[#133E2B] flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="w-11 h-11 rounded-full bg-emerald-50 text-[#133E2B] flex items-center justify-center shrink-0 shadow-sm">
                         <IconKategori className="w-5 h-5" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">

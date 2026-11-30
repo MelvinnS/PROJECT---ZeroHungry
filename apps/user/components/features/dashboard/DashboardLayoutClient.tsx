@@ -1,19 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   LayoutGrid,
   BarChart2,
+  BookOpen,
   History,
   Calculator,
   LogOut,
   Menu,
   X,
-  Sprout,
   User,
 } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
 import type { RolePengguna, Profil } from "@/lib/auth-client";
 
@@ -23,45 +24,55 @@ interface DashboardLayoutClientProps {
   children: React.ReactNode;
 }
 
-export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
+// Komponen dalam yang menggunakan useSearchParams (perlu Suspense)
+function DashboardLayoutInner({
   role,
   profil,
   children,
-}) => {
+}: DashboardLayoutClientProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
+  const [prevSearch, setPrevSearch] = useState(searchParams.toString());
+
+  const currentTab = searchParams.get("tab") || "ikhtisar";
 
   // Tutup drawer saat rute berubah
-  if (prevPathname !== pathname) {
+  const currentSearch = searchParams.toString();
+  if (prevPathname !== pathname || prevSearch !== currentSearch) {
     setPrevPathname(pathname);
+    setPrevSearch(currentSearch);
     setDrawerOpen(false);
   }
 
-  // Kunci scroll body saat drawer terbuka
+  // Kunci scroll body saat drawer atau modal terbuka
   useEffect(() => {
-    if (drawerOpen) {
+    if (drawerOpen || showLogoutConfirm) {
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       return () => {
         document.body.style.overflow = originalOverflow;
       };
     }
-  }, [drawerOpen]);
+  }, [drawerOpen, showLogoutConfirm]);
 
-  // Tutup drawer dengan tombol Escape
+  // Tutup drawer / modal dengan tombol Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && drawerOpen) {
-        setDrawerOpen(false);
+      if (e.key === "Escape") {
+        if (showLogoutConfirm) setShowLogoutConfirm(false);
+        else if (drawerOpen) setDrawerOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [drawerOpen]);
+  }, [drawerOpen, showLogoutConfirm]);
 
   const handleSignOut = async () => {
+    setShowLogoutConfirm(false);
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
@@ -77,13 +88,21 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
       label: "Dashboard",
       href: "/dashboard",
       icon: LayoutGrid,
-      isActive: pathname === "/dashboard",
+      isActive:
+        pathname === "/dashboard" &&
+        (!currentTab || currentTab === "ikhtisar"),
     },
     {
       label: "Analisis Bahan",
-      href: "/coba-cepat",
+      href: "/dashboard?tab=analisis",
       icon: BarChart2,
-      isActive: pathname === "/coba-cepat",
+      isActive: pathname === "/dashboard" && currentTab === "analisis",
+    },
+    {
+      label: "Katalog Olahan",
+      href: "/dashboard?tab=katalog",
+      icon: BookOpen,
+      isActive: pathname === "/dashboard" && currentTab === "katalog",
     },
     {
       label: "Riwayat",
@@ -130,7 +149,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           1) MOBILE / TABLET TOP BAR (<1024px)
          ───────────────────────────────────────────────────────────── */}
-      <header className="lg:hidden h-16 bg-white border-b border-black/[0.06] sticky top-0 z-40 px-4 flex items-center justify-between no-print shadow-xs">
+      <header className="lg:hidden h-16 bg-white border-b border-black/[0.06] sticky top-0 z-40 px-4 flex items-center justify-between no-print shadow-sm">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -141,19 +160,14 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
           >
             <Menu className="w-6 h-6" />
           </button>
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#133E2B] text-white flex items-center justify-center shadow-xs">
-              <Sprout className="w-4 h-4" />
-            </div>
-            <span className="font-extrabold text-[#133E2B] text-sm tracking-tight">
-              Dari Sisa Jadi Nilai
-            </span>
+          <Link href="/dashboard" className="flex items-center">
+            <Logo width={110} height={34} />
           </Link>
         </div>
 
         <button
           type="button"
-          onClick={handleSignOut}
+          onClick={() => setShowLogoutConfirm(true)}
           aria-label="Keluar dari akun"
           className="w-11 h-11 flex items-center justify-center text-[#6B6B6B] hover:text-[#111111] hover:bg-black/5 rounded-full transition-colors"
         >
@@ -162,7 +176,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
       </header>
 
       {/* ─────────────────────────────────────────────────────────────
-          2) MOBILE DRAWER (<1024px)
+          2) MOBILE DRAWER OVERLAY (<1024px)
          ───────────────────────────────────────────────────────────── */}
       {drawerOpen && (
         <div
@@ -182,13 +196,8 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
         <div>
           {/* Header Drawer & Tombol Tutup */}
           <div className="flex items-center justify-between pb-5 border-b border-white/10">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-white text-[#133E2B] flex items-center justify-center shadow-xs">
-                <Sprout className="w-4 h-4" />
-              </div>
-              <span className="font-extrabold text-white text-sm tracking-tight">
-                Dari Sisa Jadi Nilai
-              </span>
+            <div className="bg-white/95 px-3 py-1.5 rounded-xl flex items-center shadow-sm">
+              <Logo width={100} height={30} />
             </div>
             <button
               type="button"
@@ -248,7 +257,10 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
         <div className="pt-4 border-t border-white/10">
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={() => {
+              setDrawerOpen(false);
+              setTimeout(() => setShowLogoutConfirm(true), 150);
+            }}
             className="w-full min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider text-white/85 hover:text-white hover:bg-white/10 transition-colors"
           >
             <LogOut className="w-5 h-5 shrink-0 text-[#F7B731]" />
@@ -258,40 +270,40 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
       </aside>
 
       {/* ─────────────────────────────────────────────────────────────
-          3) DESKTOP SIDEBAR (≥1024px) — KONSEP FOTO 2
-          Warna tema: Forest Green #133E2B
-          Header profil: Lingkaran avatar + ring aksen gold + Nama + Subtitle
-          Active item: Cutout tab melengkung (concave inverted radius)
-          Icons: Emas/Amber (#F7B731), label uppercase bold
+          3) DESKTOP SIDEBAR (≥1024px) — Konsep foto referensi
+          Warna: Forest Green #133E2B | Aksen Gold #F7B731
+          Active item: Cutout tab melengkung kanan (concave)
          ───────────────────────────────────────────────────────────── */}
       <div className="hidden lg:block w-[240px] xl:w-[260px] shrink-0 sticky top-0 h-screen no-print bg-[#133E2B]">
         <aside className="w-full h-full flex flex-col justify-between py-8">
           <div>
-            {/* Header Profil Sesuai Konsep Foto 2 */}
+            {/* Logo di atas sidebar desktop */}
+            <div className="px-5 mb-6">
+              <div className="bg-white/95 px-3 py-2 rounded-xl inline-flex items-center shadow-sm">
+                <Logo width={110} height={34} />
+              </div>
+            </div>
+
+            {/* Header Profil */}
             <Link
               href="/dashboard/profil"
-              className="flex flex-col items-center text-center px-4 mb-8 group transition-transform active:scale-95"
+              className="flex flex-col items-center text-center px-4 mb-6 group transition-transform active:scale-95"
               aria-label="Lihat Profil Saya"
             >
-              {/* Avatar dengan cincin aksen gold */}
               <div className="relative mb-3">
                 <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-lg group-hover:ring-amber-300 transition-all">
                   {initial}
                 </div>
               </div>
-
-              {/* Nama Pengguna Bold Uppercase */}
               <h2 className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2 leading-snug group-hover:text-amber-200 transition-colors">
                 {namaDisplay}
               </h2>
-
-              {/* Subtitle / Email Info */}
               <p className="text-white/60 text-[11px] font-medium tracking-tight mt-1 truncate max-w-full px-2">
                 {subDisplay}
               </p>
             </Link>
 
-            {/* Menu Navigasi Sesuai Konsep Foto 2 (Cutout Tab Melengkung) */}
+            {/* Menu Navigasi (Cutout Tab Melengkung) */}
             <nav className="flex flex-col gap-1.5 pl-4">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -299,7 +311,6 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
 
                 return (
                   <div key={item.href} className="relative">
-                    {/* SVG Kurva Cekung Atas (Hanya saat Aktif) */}
                     {isActive && (
                       <svg
                         className="absolute -top-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
@@ -311,12 +322,11 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
                       </svg>
                     )}
 
-                    {/* Tombol Item Navigasi */}
                     <Link
                       href={item.href}
                       className={`relative min-h-[50px] px-5 py-3 rounded-l-[30px] flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all select-none ${
                         isActive
-                          ? "bg-[#F8FAF9] text-[#133E2B] shadow-xs"
+                          ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm"
                           : "text-white/85 hover:text-white hover:bg-white/5"
                       }`}
                     >
@@ -330,7 +340,6 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
                       <span className="truncate">{item.label}</span>
                     </Link>
 
-                    {/* SVG Kurva Cekung Bawah (Hanya saat Aktif) */}
                     {isActive && (
                       <svg
                         className="absolute -bottom-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
@@ -351,7 +360,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
           <div className="px-6 pt-4 border-t border-white/10">
             <button
               type="button"
-              onClick={handleSignOut}
+              onClick={() => setShowLogoutConfirm(true)}
               className="w-full min-h-[44px] px-4 py-2.5 rounded-full flex items-center gap-3 text-xs font-extrabold uppercase tracking-wider text-white/80 hover:text-white hover:bg-white/10 transition-colors select-none"
             >
               <LogOut className="w-4 h-4 shrink-0 text-[#F7B731]" />
@@ -363,11 +372,71 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
 
       {/* ─────────────────────────────────────────────────────────────
           4) AREA KONTEN UTAMA (KANAN)
-          Background #F8FAF9 yang menyatu dengan active tab
          ───────────────────────────────────────────────────────────── */}
       <main className="flex-1 min-w-0 max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 pb-24 md:pb-12">
         {children}
       </main>
+
+      {/* ─────────────────────────────────────────────────────────────
+          5) MODAL KONFIRMASI KELUAR
+         ───────────────────────────────────────────────────────────── */}
+      {showLogoutConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-dialog-title"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowLogoutConfirm(false);
+          }}
+        >
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl border border-slate-100 text-center">
+            {/* Icon */}
+            <div className="w-14 h-14 mx-auto rounded-full bg-amber-50 flex items-center justify-center mb-4 ring-8 ring-amber-50/50">
+              <LogOut className="w-7 h-7 text-amber-500 stroke-[2.2]" />
+            </div>
+
+            <h3
+              id="logout-dialog-title"
+              className="text-lg font-extrabold text-slate-900 mb-2"
+            >
+              Anda yakin ingin keluar?
+            </h3>
+            <p className="text-sm text-slate-500 mb-7 leading-relaxed">
+              Sesi Anda akan diakhiri. Anda perlu masuk kembali untuk mengakses
+              dashboard.
+            </p>
+
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="flex-1 min-h-[44px] py-2.5 px-4 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="flex-1 min-h-[44px] py-2.5 px-4 rounded-full bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-bold text-sm transition-colors shadow-sm"
+              >
+                Ya, Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+// Wrapper dengan Suspense untuk useSearchParams
+export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = (
+  props
+) => {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAF9]" />}>
+      <DashboardLayoutInner {...props} />
+    </Suspense>
   );
 };

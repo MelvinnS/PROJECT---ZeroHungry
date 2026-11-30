@@ -1,10 +1,11 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUserProfile } from "@/server/services/auth";
 import { DashboardLayoutClient } from "@/components/features/dashboard/DashboardLayoutClient";
 
 export const metadata: Metadata = {
-  title: "Dashboard | Dari Sisa Jadi Nilai",
+  title: "Dashboard | Sirkula",
   description: "Dashboard pemantauan penyelamatan pangan dan dampak dapurmu.",
 };
 
@@ -20,8 +21,11 @@ export default async function DashboardLayout({
   }
 
   return (
-    <DashboardLayoutClient role={user.role} profil={user}>
-      {children}
-    </DashboardLayoutClient>
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAF9]" />}>
+      <DashboardLayoutClient role={user.role} profil={user}>
+        {children}
+      </DashboardLayoutClient>
+    </Suspense>
   );
 }
+

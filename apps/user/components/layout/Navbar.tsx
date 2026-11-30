@@ -104,17 +104,14 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
         }`}
       >
         <div className="max-w-[1240px] mx-auto h-full px-5 sm:px-8 flex items-center justify-between">
-          {/* Kiri: Logo + Nama Brand */}
+          {/* Kiri: Logo Sirkula Tunggal */}
           <Link
             href="/"
-            className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl p-1"
+            className="flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl p-1"
             onClick={() => setIsOpen(false)}
+            aria-label="Beranda Sirkula"
           >
-            <Logo size={40} />
-            <span className="font-bold text-ink text-[17px] min-[380px]:text-[20px] tracking-[-0.5px] group-hover:text-primary transition-colors">
-              <span className="hidden min-[380px]:inline">Dari Sisa Jadi Nilai</span>
-              <span className="inline min-[380px]:hidden">Sisa Jadi Nilai</span>
-            </span>
+            <Logo width={150} height={44} />
           </Link>
 
           {/* Tengah (Desktop >= 768px): Wadah Pill Abu Muda Berisi Tepat 3 Item */}

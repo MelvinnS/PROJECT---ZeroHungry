@@ -5,18 +5,29 @@ import { getRingkasan, getRiwayat } from "@/server/services/riwayat";
 import { DashboardView } from "@/components/features/dashboard/DashboardView";
 
 export const metadata: Metadata = {
-  title: "Dashboard | Dari Sisa Jadi Nilai",
-  description: "Pantau analitik penyelamatan pangan, skor dampak, dan riwayat analisis dapurmu.",
+  title: "Dashboard | Sirkula",
+  description:
+    "Pantau analitik penyelamatan pangan, skor dampak, dan riwayat analisis dapurmu.",
 };
 
-export default async function DashboardPage() {
+interface DashboardPageProps {
+  searchParams?: Promise<{
+    tab?: string;
+    mode?: string;
+  }>;
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: DashboardPageProps) {
   const user = await getCurrentUserProfile();
 
   if (!user) {
     redirect("/masuk?next=/dashboard");
   }
 
-  const [ringkasan, riwayat] = await Promise.all([
+  const [resolvedParams, ringkasan, riwayat] = await Promise.all([
+    searchParams ? searchParams : Promise.resolve({} as { tab?: string; mode?: string }),
     getRingkasan(),
     getRiwayat({ limit: 20 }),
   ]);
@@ -26,6 +37,8 @@ export default async function DashboardPage() {
       profil={user}
       ringkasan={ringkasan}
       riwayat={riwayat}
+      initialTab={resolvedParams?.tab}
+      initialMode={resolvedParams?.mode}
     />
   );
 }
