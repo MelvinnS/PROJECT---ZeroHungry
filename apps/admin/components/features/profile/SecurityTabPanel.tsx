@@ -122,7 +122,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
   };
 
   const handleStartEnroll2FA = async () => {
-    const res = await demoAuthAdapter.daftarkan2FA(email || "admin@zerohungry.id");
+    const res = await demoAuthAdapter.daftarkan2FA(email || "admin@sirkula.id");
     setEnrollData(res);
     setVerifyCode("");
     setFreshRecoveryCodes(null);
@@ -166,7 +166,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
 
   const downloadRecoveryTxt = (codes: string[]) => {
     const content = [
-      "ZeroHungry Admin — Kode Pemulihan 2FA (Sekali Pakai)",
+      "Sirkula Admin — Kode Pemulihan 2FA (Sekali Pakai)",
       `Akun: ${email}`,
       "",
       ...codes,

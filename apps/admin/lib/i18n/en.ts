@@ -2,11 +2,11 @@ import type { I18nDict } from "./id";
 
 export const enDict = {
   app: {
-    brand: "Food Rescue",
+    brand: "Sirkula",
     subtitle: "Admin Panel",
-    metaTitle: "Food Rescue Admin Panel | Turning Surplus into Value",
+    metaTitle: "Sirkula Admin Panel | Turning Surplus into Value",
     metaDescription:
-      "Food Rescue administration panel to monitor national food rescue ecosystem, users, recipes, and partners.",
+      "Sirkula administration panel to monitor national Sirkula ecosystem, users, recipes, and partners.",
     demoBanner: "Demo mode: data is stored in this browser",
     simulationTag: "Simulation",
   },

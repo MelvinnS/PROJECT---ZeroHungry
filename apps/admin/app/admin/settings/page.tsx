@@ -34,8 +34,8 @@ export default function AdminSettingsPage() {
   const { showToast } = useToast();
 
   const [tab, setTab] = useState<SettingsTab>("organisasi");
-  const [orgName, setOrgName] = useState("Food Rescue Nusantara");
-  const [orgEmail, setOrgEmail] = useState("operasional@zerohungry.id");
+  const [orgName, setOrgName] = useState("Sirkula");
+  const [orgEmail, setOrgEmail] = useState("operasional@sirkula.id");
   const [timezone, setTimezone] = useState("Asia/Jakarta (WIB)");
   const [require2fa, setRequire2fa] = useState(true);
   const [idleMinutes, setIdleMinutes] = useState("30");
@@ -297,7 +297,7 @@ export default function AdminSettingsPage() {
             <dl className="space-y-1.5 text-[12px]">
               <div className="flex justify-between">
                 <dt className="text-muted">Aplikasi</dt>
-                <dd className="font-semibold text-ink">Food Rescue Panel Admin</dd>
+                <dd className="font-semibold text-ink">Sirkula Panel Admin</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Versi</dt>

@@ -27,7 +27,7 @@ export default function AdminAnalyticsPage() {
 
   const [selectedProvinces, setSelectedProvinces] = useState<string[]>([]);
   const [scheduleFreq, setScheduleFreq] = useState<"mingguan" | "bulanan">("mingguan");
-  const [scheduleEmail, setScheduleEmail] = useState("laporan@zerohungry.id");
+  const [scheduleEmail, setScheduleEmail] = useState("laporan@sirkula.id");
 
   const periodCfg = PERIOD_CONFIGS[globalPeriod] ?? PERIOD_CONFIGS["30d"];
 

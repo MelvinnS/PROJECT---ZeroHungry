@@ -1,4 +1,4 @@
-# Laporan Audit Final — Panel Admin Food Rescue (ZeroHungry)
+# Laporan Audit Final — Panel Admin Sirkula (Sirkula)
 
 **Tanggal:** 30 November 2026  
 **Branch:** `wahyu/itdev` (`apps/admin/**`)  
@@ -9,7 +9,7 @@
 
 ## 1. Ringkasan Eksekutif & Skor per Kategori
 
-Panel admin Food Rescue telah ditingkatkan dari kondisi awal pada [AUDIT-TAHAP-0.md](file:///d:/PROJECT---ZeroHungry-dev-melvin/apps/admin/docs/AUDIT-TAHAP-0.md) (yang memiliki duplikasi rute Inggris/Indonesia, placeholder pengguna, `<select>` bawaan, peta kotak persegi panjang, 2FA/sesi palsu, serta tanpa kontrak data) menjadi aplikasi klien terpadu yang siap dihubungkan ke backend produksi.
+Panel admin Sirkula telah ditingkatkan dari kondisi awal pada [AUDIT-TAHAP-0.md](file:///d:/PROJECT---ZeroHungry-dev-melvin/apps/admin/docs/AUDIT-TAHAP-0.md) (yang memiliki duplikasi rute Inggris/Indonesia, placeholder pengguna, `<select>` bawaan, peta kotak persegi panjang, 2FA/sesi palsu, serta tanpa kontrak data) menjadi aplikasi klien terpadu yang siap dihubungkan ke backend produksi.
 
 | Kategori | Bobot | Skor Awal (Tahap 0) | Skor Akhir (Tahap 7) | Sumber Nilai & Bukti Nyata |
 |---|---:|---:|---:|---|

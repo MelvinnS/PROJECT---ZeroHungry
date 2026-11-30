@@ -12,9 +12,12 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Panel Admin Food Rescue | Dari Sisa Jadi Nilai",
+  title: {
+    default: "Dasbor · Sirkula",
+    template: "%s · Sirkula",
+  },
   description:
-    "Panel administrasi Food Rescue untuk memantau ekosistem penyelamatan pangan nasional, pengguna, resep, dan mitra usaha.",
+    "Panel administrasi Sirkula untuk memantau ekosistem penyelamatan pangan nasional, pengguna, resep, dan mitra usaha.",
 };
 
 export default function RootLayout({

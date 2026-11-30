@@ -22,7 +22,7 @@ export function AdminLoginFlow() {
   const { showToast } = useToast();
 
   const [step, setStep] = useState<AuthLoginStep>("credentials");
-  const [email, setEmail] = useState("siti.rahmawati@zerohungry.id");
+  const [email, setEmail] = useState("siti.rahmawati@sirkula.id");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [totpCode, setTotpCode] = useState("");
@@ -96,7 +96,7 @@ export function AdminLoginFlow() {
               Mode demo: autentikasi simulasi, bukan keamanan sungguhan
             </p>
             <p className="mt-0.5 opacity-90">
-              Email demo: <code>siti.rahmawati@zerohungry.id</code> &bull; Sandi:{" "}
+              Email demo: <code>siti.rahmawati@sirkula.id</code> &bull; Sandi:{" "}
               <code>zerohungry-demo-2026</code>
             </p>
           </div>
@@ -109,7 +109,7 @@ export function AdminLoginFlow() {
           </p>
           <h1 className="mt-0.5 text-[18px] font-bold text-ink">
             {step === "credentials"
-              ? "Masuk Panel Admin Food Rescue"
+              ? "Masuk Panel Admin Sirkula"
               : step === "totp"
               ? "Verifikasi Kode 2FA (TOTP)"
               : "Gunakan Kode Pemulihan"}

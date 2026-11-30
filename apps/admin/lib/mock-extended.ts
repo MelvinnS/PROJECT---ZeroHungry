@@ -298,7 +298,7 @@ export const INITIAL_BADGES: LencanaItem[] = [
     id: "BDG-01",
     nama: "Pahlawan Pangan Pemula",
     deskripsi: "Menyelamatkan 5 kg bahan pangan pertama tanpa terbuang.",
-    syarat: "Total Food Rescue >= 5 kg",
+    syarat: "Total Sirkula >= 5 kg",
     warna: "emerald",
     penerima: 4820,
   },

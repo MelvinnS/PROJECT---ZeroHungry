@@ -359,7 +359,7 @@ export function EducationManagerPage() {
     const cleanHtml = sanitizeEditorHtml(
       editorRef.current?.innerHTML ?? draftHtml
     );
-    const actor = profile.displayName || "Admin ZeroHungry";
+    const actor = profile.displayName || "Admin Sirkula";
     const historyEntry: EducationStatusHistoryEntry = {
       status: targetStatus,
       changedBy: actor,

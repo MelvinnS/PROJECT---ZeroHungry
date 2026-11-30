@@ -109,7 +109,7 @@ export function AddUserModal({
         email: email.trim(),
         telepon: telepon.trim(),
         peran,
-        organisasi: organisasi.trim() || "Komunitas Food Rescue",
+        organisasi: organisasi.trim() || "Komunitas Sirkula",
         wilayah: formatWilayahLabel(wilayahSel),
         provinceCode: wilayahSel.provinceCode,
         regencyCode: wilayahSel.regencyCode,
@@ -292,7 +292,7 @@ export function AddUserModal({
               <p className="mt-1">
                 {inviteTemplate.isi
                   .replace("{{nama}}", nama || "Pengguna")
-                  .replace("{{organisasi}}", organisasi || "Komunitas Food Rescue")}
+                  .replace("{{organisasi}}", organisasi || "Komunitas Sirkula")}
               </p>
             </div>
           ) : generatedPass ? (

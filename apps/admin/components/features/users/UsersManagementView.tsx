@@ -218,7 +218,7 @@ export function UsersManagementView() {
     if (audit) {
       const entry: ImmutableUserAuditEntry = {
         id: `AUD-U-${Date.now()}`,
-        siapa: profile.displayName || "Admin ZeroHungry",
+        siapa: profile.displayName || "Admin Sirkula",
         waktu: formatWibTimeNow(),
         ...audit,
       };

@@ -1,4 +1,4 @@
-# AUDIT TAHAP 0 — AUDIT AWAL ADMIN PANEL FOOD RESCUE
+# AUDIT TAHAP 0 — AUDIT AWAL ADMIN PANEL Sirkula
 
 **Tanggal Audit:** 29 November 2026  
 **Branch:** `wahyu/itdev` (`apps/admin`)  
@@ -60,7 +60,7 @@
 | ID | Temuan Non-Indonesia | Lokasi | Contoh Nyata | Perbaikan & Tahap | Keparahan |
 |---|---|---|---|---|---|
 | **A-22** | **Belum ada kamus i18n terpusat (`id.ts` / `en.ts`) & hook `useT()`** | Seluruh `apps/admin/components/**` | String UI hardcode langsung di JSX | Buat fondasi i18n ringan (`lib/i18n/id.ts`, `en.ts`, `useT()`) + skrip pemeriksa string Inggris di JSX (**Tahap 1**) | **Kritis** |
-| **A-23** | **Campuran istilah Inggris di UI, header CSV, & label** | `UsersManagementView.tsx`, `Topbar.tsx`, `AdminLayout.tsx`, `IngredientsPage.tsx` | `"SDG 12.3 Initiative Tracker"`, `"Dashboard"`, `"Role"`, `"Ctrl K"`, `"Food Rescue Admin Panel"`, `"kg CO2eq"`, `"Draft"` | Terjemahkan seluruh teks UI, `aria-label`, placeholder, error, toast, metadata judul tab, dan 403/404 ke Bahasa Indonesia baku sesuai glosarium (**Tahap 1**) | **Tinggi** |
+| **A-23** | **Campuran istilah Inggris di UI, header CSV, & label** | `UsersManagementView.tsx`, `Topbar.tsx`, `AdminLayout.tsx`, `IngredientsPage.tsx` | `"SDG 12.3 Initiative Tracker"`, `"Dashboard"`, `"Role"`, `"Ctrl K"`, `"Sirkula Admin Panel"`, `"kg CO2eq"`, `"Draft"` | Terjemahkan seluruh teks UI, `aria-label`, placeholder, error, toast, metadata judul tab, dan 403/404 ke Bahasa Indonesia baku sesuai glosarium (**Tahap 1**) | **Tinggi** |
 | **A-24** | **Format angka/tanggal/mata uang belum seragam `Intl` `id-ID`** | `RecipeCreatePage.tsx`, `EducationManagerPage.tsx`, `UsersManagementView.tsx` | Beberapa tempat masih format manual atau campuran titik/koma (`2.84 kg`) | Gunakan helper `Intl.NumberFormat('id-ID')` & `Intl.DateTimeFormat('id-ID')` di seluruh modul (**Tahap 1**) | **Sedang** |
 
 ---

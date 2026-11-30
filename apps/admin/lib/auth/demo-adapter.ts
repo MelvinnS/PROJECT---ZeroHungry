@@ -78,7 +78,7 @@ function createInitialState(): StoredDemoAuth {
   };
   return {
     isAuthenticated: true,
-    email: "siti.rahmawati@zerohungry.id",
+    email: "siti.rahmawati@sirkula.id",
     displayName: "Siti Rahmawati",
     role: "Super Admin",
     twoFactorEnabled: false,
@@ -244,7 +244,7 @@ export const demoAuthAdapter: AuthAdapter = {
   async daftarkan2FA(email): Promise<Enroll2FAResult> {
     const secret = generateBase32Secret(20);
     const otpauthUri = buildOtpAuthUri({
-      issuer: "ZeroHungry Admin",
+      issuer: "Sirkula Admin",
       accountName: email,
       secret,
     });
