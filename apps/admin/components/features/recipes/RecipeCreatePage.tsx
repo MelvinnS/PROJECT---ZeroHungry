@@ -6,6 +6,7 @@ import {
   ArrowUp,
   Check,
   Clock,
+  Eye,
   GripVertical,
   ImagePlus,
   Info,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassSelect } from "@/components/ui/GlassSelect";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EquipmentPicker } from "@/components/features/recipes/EquipmentPicker";
@@ -79,8 +81,11 @@ export function RecipeCreatePage() {
   const [errors, setErrors] = useState<RecipeCreateErrors>({});
   const [shakeKey, setShakeKey] = useState(0);
   const [photoZoom, setPhotoZoom] = useState(1);
+  const [openIngMenuId, setOpenIngMenuId] = useState<string | null>(null);
   const [openStepMenuId, setOpenStepMenuId] = useState<string | null>(null);
   const [showFormulaInfo, setShowFormulaInfo] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [publishMissing, setPublishMissing] = useState<string[]>([]);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -94,7 +99,7 @@ export function RecipeCreatePage() {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
 
-  const { co2Saved, co2Label } = useMemo(() => {
+  const { co2Saved, co2Label, surplusKgLabel } = useMemo(() => {
     const unitToKg = (amt: number, unit: RecipeUnit) => {
       if (unit === "Kg" || unit === "Liter") return amt;
       if (unit === "Gram" || unit === "Ml") return amt / 1000;
@@ -103,23 +108,37 @@ export function RecipeCreatePage() {
       if (unit === "Buah") return (amt * 60) / 1000;
       return amt / 1000;
     };
-    let total = 0;
+    let totalCo2 = 0;
+    let totalKg = 0;
     for (const row of form.ingredients) {
       if (!row.isSurplus) continue;
       const num = parseFloat(row.amount.replace(",", "."));
       if (!Number.isFinite(num) || num <= 0) continue;
       const kg = unitToKg(num, row.unit);
+      totalKg += kg;
       const dbMatch = dbIngredients.find(
         (d) => d.name.trim().toLowerCase() === row.name.trim().toLowerCase()
       );
       const factor = dbMatch ? dbMatch.carbonFactor : 1.8;
-      total += kg * factor;
+      totalCo2 += kg * factor;
     }
     return {
-      co2Saved: total,
-      co2Label: formatNumberID(Number(total.toFixed(2)), 2),
+      co2Saved: totalCo2,
+      co2Label: formatNumberID(Number(totalCo2.toFixed(2)), 2),
+      surplusKgLabel: formatNumberID(Number(totalKg.toFixed(2)), 2),
     };
   }, [form.ingredients, dbIngredients]);
+
+  const completedSectionsCount = useMemo(() => {
+    let count = 0;
+    if (form.photoUrl) count++;
+    if (form.title.trim().length >= 3 && form.description.trim().length >= 10) count++;
+    if (form.tools.length > 0) count++;
+    if (Number(form.durationMinutes) > 0 && form.shelfLife.trim().length > 0) count++;
+    if (form.ingredients.some((i) => i.name.trim().length > 0 && Number(i.amount) > 0)) count++;
+    if (form.steps.some((s) => s.title.trim().length > 0 && s.instruction.trim().length > 0)) count++;
+    return count;
+  }, [form]);
 
   const provinceOptions = useMemo(
     () => [
@@ -198,13 +217,15 @@ export function RecipeCreatePage() {
   const handleSubmit = (mode: "draft" | "publish") => {
     const validation = validateRecipeCreateForm(form, mode);
     setErrors(validation);
-    if (Object.keys(validation).length > 0) {
+    const missingList = Object.values(validation).filter(Boolean) as string[];
+    setPublishMissing(mode === "publish" ? missingList : []);
+    if (missingList.length > 0) {
       setShakeKey((k) => k + 1);
       if (validation.title) {
         titleInputRef.current?.focus();
       }
       showToast({
-        message: "Periksa kembali kolom yang masih wajib diisi.",
+        message: `Masih ada ${missingList.length} bagian yang perlu dilengkapi.`,
         tone: "warning",
       });
       return;
@@ -238,32 +259,81 @@ export function RecipeCreatePage() {
     <div className="space-y-4 pb-20">
       <PageHeader
         breadcrumb="Resep & Olahan › Tambah Resep Baru"
-        sdgBadge="Target SDG 12.3: Reduksi Food Loss & Waste"
+        sdgBadge="Target SDG 12.3: Reduksi Limbah Pangan"
         title="Tambah Resep Penyelamatan Baru"
         description="Buat panduan olahan bahan pangan surplus atau hampir kedaluwarsa dengan standar keamanan pangan yang jelas."
         rightSlot={
-          <div className="flex items-center gap-2.5 rounded-[14px] bg-[var(--mint-50)] border border-[var(--border)] px-3.5 py-2">
-            <Leaf className="h-4 w-4 text-[#1E6B43]" aria-hidden="true" />
-            <div className="leading-tight">
-              <p className="text-[10px] font-medium text-muted">
-                Potensi Limbah Tercegah
-              </p>
-              <p className="text-[13px] font-bold text-[#1E6B43] tabular-nums">
-                {co2Label} kg CO₂e / Resep
-              </p>
-            </div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-[32px] items-center rounded-full bg-[var(--mint-100)] px-3 text-[12px] font-semibold text-[#14532D] dark:text-[#9BF5A8] tabular-nums">
+              {completedSectionsCount} dari 6 bagian lengkap
+            </span>
+            <GlassButton
+              variant="outline"
+              onClick={() => setPreviewOpen(true)}
+              className="h-[32px] px-3 text-[12px]"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              Pratinjau Resep
+            </GlassButton>
           </div>
         }
       />
 
+      {/* Sticky Section Anchor Bar */}
+      <nav
+        aria-label="Navigasi bagian formulir resep"
+        className="sticky top-[56px] z-20 flex items-center justify-between gap-2 overflow-x-auto rounded-[12px] border border-[var(--border)] bg-[var(--bg-card)]/95 backdrop-blur-md px-3 py-1.5 text-[12px] admin-thin-scroll"
+      >
+        <div className="flex items-center gap-1">
+          {[
+            { href: "#sec-foto", label: "Foto" },
+            { href: "#sec-info", label: "Informasi" },
+            { href: "#sec-bahan", label: "Bahan" },
+            { href: "#sec-langkah", label: "Langkah" },
+            { href: "#sec-tinjau", label: "Tinjau" },
+          ].map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="inline-flex h-[28px] shrink-0 items-center rounded-full px-2.5 font-semibold text-muted hover:bg-[var(--bg-soft)] hover:text-ink transition-colors"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#1E6B43] whitespace-nowrap tabular-nums">
+          <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
+          &plusmn;{co2Label} kg CO₂e tercegah
+        </span>
+      </nav>
+
+      {publishMissing.length > 0 ? (
+        <div
+          role="alert"
+          className="rounded-[12px] border border-[#D92D20]/40 bg-[#FEE4E2]/40 px-3.5 py-2.5 text-[12px] text-[#B42318] dark:text-[#FCA5A5]"
+        >
+          <p className="font-semibold">
+            Lengkapi bagian berikut sebelum menerbitkan resep:
+          </p>
+          <ul className="mt-1 list-disc pl-4 space-y-0.5 text-[11.5px]">
+            {publishMissing.map((msg) => (
+              <li key={msg}>{msg}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       <div
-        className="admin-enter grid grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-4 items-start"
+        className="admin-enter grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
         style={{ "--enter-index": 1 } as React.CSSProperties}
       >
-        {/* Left Column: Photo + General Info + Difficulty */}
-        <div className="space-y-4">
-          {/* Photo Card (4:3) */}
-          <section className="rounded-[18px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3">
+        {/* Left Column (5/12): Photo + General Info + Difficulty */}
+        <div className="lg:col-span-5 space-y-4">
+          {/* Photo Card (maks tinggi 240px) */}
+          <section
+            id="sec-foto"
+            className="scroll-mt-28 rounded-[16px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3"
+          >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-ink">
                 Foto Masakan / Hasil Olahan
@@ -279,8 +349,8 @@ export function RecipeCreatePage() {
                 e.preventDefault();
                 handlePhotoFile(e.dataTransfer.files[0]);
               }}
-              className={`relative w-full overflow-hidden rounded-[14px] bg-[var(--bg-soft)] border border-dashed flex flex-col items-center justify-center text-center p-4 transition-all ${
-                form.photoUrl ? "aspect-[4/3]" : "h-[160px]"
+              className={`relative w-full max-h-[240px] overflow-hidden rounded-[12px] bg-[var(--bg-soft)] border border-dashed flex flex-col items-center justify-center text-center p-4 transition-all ${
+                form.photoUrl ? "h-[240px]" : "h-[168px]"
               } ${
                 errors.photoUrl ? "border-[#D92D20]" : "border-[var(--border)]"
               }`}
@@ -290,13 +360,13 @@ export function RecipeCreatePage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={form.photoUrl}
-                    alt="Preview foto masakan"
+                    alt="Pratinjau foto masakan"
                     style={{ transform: `scale(${photoZoom})` }}
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-150"
                   />
                   <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
                     <label className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] text-white">
-                      <span>Crop</span>
+                      <span>Pangkas</span>
                       <input
                         type="range"
                         min={1}
@@ -377,7 +447,10 @@ export function RecipeCreatePage() {
           </section>
 
           {/* General Info Card */}
-          <section className="rounded-[18px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3.5">
+          <section
+            id="sec-info"
+            className="scroll-mt-28 rounded-[16px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3.5"
+          >
             <h2 className="text-[15px] font-semibold text-ink">
               Informasi Umum Resep
             </h2>
@@ -588,10 +661,13 @@ export function RecipeCreatePage() {
           </section>
         </div>
 
-        {/* Right Column: Ingredients Builder + Steps Builder */}
-        <div className="space-y-4">
+        {/* Right Column (7/12): Ingredients Builder + Steps Builder */}
+        <div className="lg:col-span-7 space-y-4">
           {/* Surplus Ingredients Builder */}
-          <section className="rounded-[18px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3">
+          <section
+            id="sec-bahan"
+            className="scroll-mt-28 rounded-[16px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-[15px] font-semibold text-ink">
@@ -657,46 +733,17 @@ export function RecipeCreatePage() {
                     }
                     setDragIngIdx(null);
                   }}
-                  className={`rounded-[12px] bg-[var(--bg-soft)] border border-[var(--border)] p-2.5 flex flex-wrap items-center gap-2 transition-transform ${
+                  className={`rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] p-2 flex flex-wrap sm:flex-nowrap items-center gap-1.5 transition-transform ${
                     dragIngIdx === idx ? "scale-[1.01] shadow-md" : ""
                   }`}
                 >
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    <span
-                      className="cursor-grab text-muted p-1"
-                      aria-hidden="true"
-                    >
-                      <GripVertical className="h-4 w-4" />
-                    </span>
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      aria-label={`Geser bahan ${idx + 1} ke atas`}
-                      onClick={() =>
-                        updateForm((p) => ({
-                          ...p,
-                          ingredients: reorderArray(p.ingredients, idx, idx - 1),
-                        }))
-                      }
-                      className="p-1 text-muted hover:text-ink disabled:opacity-30 cursor-pointer"
-                    >
-                      <ArrowUp className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === form.ingredients.length - 1}
-                      aria-label={`Geser bahan ${idx + 1} ke bawah`}
-                      onClick={() =>
-                        updateForm((p) => ({
-                          ...p,
-                          ingredients: reorderArray(p.ingredients, idx, idx + 1),
-                        }))
-                      }
-                      className="p-1 text-muted hover:text-ink disabled:opacity-30 cursor-pointer"
-                    >
-                      <ArrowDown className="h-3 w-3" />
-                    </button>
-                  </div>
+                  <span
+                    className="cursor-grab text-muted p-1 shrink-0"
+                    title="Seret untuk mengubah urutan"
+                    aria-hidden="true"
+                  >
+                    <GripVertical className="h-4 w-4" />
+                  </span>
 
                   <input
                     type="text"
@@ -710,9 +757,43 @@ export function RecipeCreatePage() {
                         ),
                       }))
                     }
-                    placeholder="Nama bahan..."
+                    placeholder="Nama bahan (autocomplete DB)..."
                     aria-label={`Nama bahan ke-${idx + 1}`}
-                    className="h-[34px] min-w-[140px] flex-1 rounded-[8px] bg-bg-inner border border-[var(--border)] px-2.5 text-[12px] text-ink"
+                    className="h-[34px] min-w-[130px] flex-1 rounded-[8px] bg-bg-inner border border-[var(--border)] px-2.5 text-[12px] text-ink"
+                  />
+
+                  <input
+                    type="number"
+                    min="0.1"
+                    step="0.1"
+                    value={row.amount}
+                    onChange={(e) =>
+                      updateForm((p) => ({
+                        ...p,
+                        ingredients: p.ingredients.map((r) =>
+                          r.id === row.id ? { ...r, amount: e.target.value } : r
+                        ),
+                      }))
+                    }
+                    aria-label={`Jumlah bahan ke-${idx + 1}`}
+                    className="h-[34px] w-[72px] shrink-0 rounded-[8px] bg-bg-inner border border-[var(--border)] px-2 text-[12px] text-ink tabular-nums"
+                  />
+
+                  <GlassSelect
+                    value={row.unit}
+                    onChange={(u) =>
+                      updateForm((p) => ({
+                        ...p,
+                        ingredients: p.ingredients.map((r) =>
+                          r.id === row.id
+                            ? { ...r, unit: u as RecipeUnit }
+                            : r
+                        ),
+                      }))
+                    }
+                    options={RECIPE_UNITS.map((u) => ({ value: u, label: u }))}
+                    ariaLabel={`Satuan bahan ke-${idx + 1}`}
+                    className="h-[34px] w-[112px] shrink-0 bg-bg-inner text-[12px]"
                   />
 
                   <button
@@ -736,96 +817,111 @@ export function RecipeCreatePage() {
                     {row.isSurplus ? "✓ Surplus" : "Tambahan"}
                   </button>
 
-                  <input
-                    type="number"
-                    min="0.1"
-                    step="0.1"
-                    value={row.amount}
-                    onChange={(e) =>
-                      updateForm((p) => ({
-                        ...p,
-                        ingredients: p.ingredients.map((r) =>
-                          r.id === row.id ? { ...r, amount: e.target.value } : r
-                        ),
-                      }))
-                    }
-                    aria-label={`Jumlah bahan ke-${idx + 1}`}
-                    className="h-[34px] w-20 rounded-[8px] bg-bg-inner border border-[var(--border)] px-2 text-[12px] text-ink tabular-nums"
-                  />
-
-                  <GlassSelect
-                    value={row.unit}
-                    onChange={(u) =>
-                      updateForm((p) => ({
-                        ...p,
-                        ingredients: p.ingredients.map((r) =>
-                          r.id === row.id
-                            ? { ...r, unit: u as RecipeUnit }
-                            : r
-                        ),
-                      }))
-                    }
-                    options={RECIPE_UNITS.map((u) => ({ value: u, label: u }))}
-                    ariaLabel={`Satuan bahan ke-${idx + 1}`}
-                    className="h-[34px] min-w-[116px] bg-bg-inner text-[12px]"
-                  />
-
-                  <GlassButton
-                    variant="icon"
-                    disabled={form.ingredients.length <= 1}
-                    onClick={() =>
-                      updateForm((p) => ({
-                        ...p,
-                        ingredients: p.ingredients.filter(
-                          (r) => r.id !== row.id
-                        ),
-                      }))
-                    }
-                    aria-label={`Hapus bahan ${idx + 1}`}
-                    className="h-[32px] w-[32px] text-[#D92D20]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </GlassButton>
+                  <div className="relative shrink-0">
+                    <GlassButton
+                      variant="icon"
+                      onClick={() =>
+                        setOpenIngMenuId((prev) =>
+                          prev === row.id ? null : row.id
+                        )
+                      }
+                      aria-label={`Menu bahan ke-${idx + 1}`}
+                      className="h-[30px] w-[30px]"
+                    >
+                      <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                    </GlassButton>
+                    {openIngMenuId === row.id ? (
+                      <div className="absolute right-0 top-full mt-1 z-30 w-40 rounded-[10px] bg-[var(--bg-card)] border border-[var(--border)] p-1 shadow-[0_10px_24px_rgba(16,24,20,0.14)] space-y-0.5">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => {
+                            updateForm((p) => ({
+                              ...p,
+                              ingredients: reorderArray(p.ingredients, idx, idx - 1),
+                            }));
+                            setOpenIngMenuId(null);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[12px] text-ink hover:bg-[var(--bg-soft)] disabled:opacity-40 cursor-pointer"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          Geser ke Atas
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === form.ingredients.length - 1}
+                          onClick={() => {
+                            updateForm((p) => ({
+                              ...p,
+                              ingredients: reorderArray(p.ingredients, idx, idx + 1),
+                            }));
+                            setOpenIngMenuId(null);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[12px] text-ink hover:bg-[var(--bg-soft)] disabled:opacity-40 cursor-pointer"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          Geser ke Bawah
+                        </button>
+                        <button
+                          type="button"
+                          disabled={form.ingredients.length <= 1}
+                          onClick={() => {
+                            updateForm((p) => ({
+                              ...p,
+                              ingredients: p.ingredients.filter(
+                                (r) => r.id !== row.id
+                              ),
+                            }));
+                            setOpenIngMenuId(null);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[12px] text-[#D92D20] hover:bg-[#FEE4E2]/50 disabled:opacity-40 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Hapus Bahan
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
                 </li>
               ))}
             </ul>
 
-            <div className="rounded-[12px] bg-[var(--mint-50)] border border-[var(--border)] px-3.5 py-3 space-y-1.5 text-[12px]">
-              <div className="flex items-start justify-between gap-2">
-                <div className="space-y-0.5 text-[var(--text-2)]">
-                  <p className="flex items-center gap-1.5 font-medium text-ink">
-                    <Sparkles className="h-4 w-4 text-[#1E6B43] shrink-0" aria-hidden="true" />
-                    <span>
-                      <strong>Bahan surplus</strong> adalah bahan sisa layak olah yang hampir terbuang.
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowFormulaInfo((v) => !v)}
-                      aria-label="Lihat rumus perhitungan emisi CO2e"
-                      title="Estimasi emisi tercegah = Σ(berat surplus kg × faktor CO₂e bahan)"
-                      className="rounded-full p-0.5 text-[#1E6B43] hover:bg-[var(--mint-100)] cursor-pointer"
-                    >
-                      <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </p>
-                  <p className="text-[11px] text-muted">
-                    Rumus: Estimasi emisi tercegah = &Sigma;(berat surplus kg &times; faktor CO₂e bahan) &bull; Sumber: Database Bahan
-                  </p>
-                  {showFormulaInfo ? (
-                    <p className="text-[11px] text-[#1E6B43]">
-                      Setiap bahan bertanda <strong>Surplus</strong> dicocokkan dengan faktor karbon (CO₂e/kg) di Database Bahan; bahan kustom memakai faktor standar 1,8 kg CO₂e/kg.
-                    </p>
-                  ) : null}
-                </div>
-                <span className="font-bold text-[#1E6B43] whitespace-nowrap tabular-nums">
-                  {co2Saved > 0 ? `${co2Label} kg CO₂e` : "0 kg CO₂e"}
+            {/* Ringkasan satu baris + tooltip rumus */}
+            <div className="rounded-[10px] bg-[var(--mint-50)] border border-[var(--border)] px-3 py-2 text-[12px]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-medium text-ink tabular-nums">
+                  <Sparkles className="h-3.5 w-3.5 text-[#1E6B43] shrink-0" aria-hidden="true" />
+                  <span>
+                    {form.ingredients.length} bahan &bull; {surplusKgLabel} kg surplus &bull;{" "}
+                    <strong className="text-[#1E6B43]">
+                      &plusmn;{co2Saved > 0 ? co2Label : "0"} kg CO₂e tercegah
+                    </strong>
+                  </span>
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setShowFormulaInfo((v) => !v)}
+                  aria-label="Lihat rumus dan sumber emisi CO2e"
+                  title="Rumus: Σ(berat surplus kg × faktor CO₂e Database Bahan)"
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-[#1E6B43] hover:bg-[var(--mint-100)] cursor-pointer"
+                >
+                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                  Rumus
+                </button>
               </div>
+              {showFormulaInfo ? (
+                <p className="mt-1.5 text-[11px] text-muted">
+                  Rumus: &Sigma;(berat bahan bertanda Surplus dalam kg &times; faktor CO₂e/kg dari Database Bahan; bawaan 1,8 kg CO₂e/kg untuk bahan kustom).
+                </p>
+              ) : null}
             </div>
           </section>
 
           {/* Cooking Steps Builder */}
-          <section className="rounded-[18px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3">
+          <section
+            id="sec-langkah"
+            className="scroll-mt-28 rounded-[16px] bg-[var(--bg-card)] border border-[var(--border)] p-4 space-y-3"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-[15px] font-semibold text-ink">
@@ -989,7 +1085,7 @@ export function RecipeCreatePage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex h-[24px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2.5 text-[10px] font-semibold text-[#1E6B43] whitespace-nowrap">
                       <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                      Standar Food Safety
+                      Standar Keamanan Pangan
                     </span>
 
                     <input
@@ -1031,34 +1127,70 @@ export function RecipeCreatePage() {
                 </li>
               ))}
             </ol>
+
+            <div className="pt-1">
+              <GlassButton
+                variant="outline"
+                onClick={() =>
+                  updateForm((p) => ({
+                    ...p,
+                    steps: [
+                      ...p.steps,
+                      {
+                        id: `step-row-${Date.now()}`,
+                        title: "",
+                        instruction: "",
+                        durationMinutes: "",
+                        safetyNote: "",
+                      },
+                    ],
+                  }))
+                }
+                className="h-[34px] w-full text-[12px] text-[#1E6B43]"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Tambah Langkah Baru
+              </GlassButton>
+            </div>
           </section>
         </div>
       </div>
 
       {/* Sticky Glass Footer Bar */}
-      <div className="glass-surface-lg sticky bottom-3 z-[35] rounded-[16px] px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div
+        id="sec-tinjau"
+        className="glass-surface-lg sticky bottom-3 z-[35] rounded-[16px] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+      >
         <p className="text-[12px] text-muted">
           {lastSavedAt
-            ? `Draf tersimpan • diperbarui ${savedMinutesLabel}`
+            ? `Draf tersimpan otomatis • diperbarui ${savedMinutesLabel}`
             : isDirty
             ? "Menyimpan perubahan draf otomatis..."
-            : "Siap membuat resep penyelamatan baru"}
+            : `${completedSectionsCount} dari 6 bagian lengkap`}
         </p>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           <GlassButton
             variant="outline"
+            onClick={() => setPreviewOpen(true)}
+            className="h-[34px] px-3 text-[12px] whitespace-nowrap"
+          >
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+            Pratinjau Resep
+          </GlassButton>
+          <GlassButton
+            variant="outline"
             onClick={() =>
               isDirty ? setCancelConfirmOpen(true) : navigate("resep")
             }
-            className="h-[40px] sm:h-[34px] px-4 text-[13px] whitespace-nowrap"
+            className="h-[34px] px-3.5 text-[12.5px] whitespace-nowrap"
           >
             Batal
           </GlassButton>
           <GlassButton
             variant="outline"
             onClick={() => handleSubmit("draft")}
-            className="h-[40px] sm:h-[34px] px-4 text-[13px] whitespace-nowrap"
+            className="h-[34px] px-3.5 text-[12.5px] whitespace-nowrap"
           >
             Simpan Draf
           </GlassButton>
@@ -1066,7 +1198,7 @@ export function RecipeCreatePage() {
             variant="primary"
             disabled={isPublishing}
             onClick={() => handleSubmit("publish")}
-            className="h-[40px] sm:h-[34px] px-4 text-[13px] whitespace-nowrap"
+            className="h-[34px] px-4 text-[12.5px] whitespace-nowrap"
           >
             {isPublishing ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -1079,6 +1211,71 @@ export function RecipeCreatePage() {
           </GlassButton>
         </div>
       </div>
+
+      {/* Modal Pratinjau Versi Pengguna */}
+      <GlassModal
+        isOpen={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        maxWidthClass="max-w-lg"
+        title="Pratinjau Resep (Tampilan Pengguna)"
+        description="Simulasi kartu dan detail resep yang akan dilihat komunitas."
+      >
+        <div className="space-y-3 text-[12.5px]">
+          {form.photoUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={form.photoUrl}
+              alt={form.title || "Foto resep"}
+              className="h-44 w-full rounded-[12px] object-cover border border-[var(--border)]"
+            />
+          ) : (
+            <div className="flex h-36 w-full items-center justify-center rounded-[12px] bg-[var(--bg-soft)] text-muted border border-dashed border-[var(--border)]">
+              Belum ada foto masakan
+            </div>
+          )}
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="rounded-full bg-[var(--mint-100)] px-2.5 py-0.5 font-semibold text-[#14532D]">
+                {form.originProvince}
+              </span>
+              <span className="rounded-full bg-[var(--bg-soft)] px-2.5 py-0.5 font-medium text-ink">
+                {form.difficulty} &bull; {form.durationMinutes || "0"} mnt
+              </span>
+              <span className="rounded-full bg-[var(--mint-50)] px-2.5 py-0.5 font-semibold text-[#1E6B43]">
+                &plusmn;{co2Label} kg CO₂e tercegah
+              </span>
+            </div>
+            <h3 className="mt-2 text-[17px] font-bold text-ink">
+              {form.title || "Judul Resep Belum Diisi"}
+            </h3>
+            <p className="mt-1 text-muted">
+              {form.description || "Deskripsi penyelamatan pangan belum diisi."}
+            </p>
+          </div>
+          <div className="rounded-[10px] bg-[var(--bg-soft)] p-3 space-y-1">
+            <p className="font-semibold text-ink">Bahan ({form.ingredients.length})</p>
+            <ul className="list-disc pl-4 space-y-0.5 text-[12px] text-[var(--text-2)]">
+              {form.ingredients.map((i) => (
+                <li key={i.id}>
+                  {i.name || "(Kosong)"} — {i.amount} {i.unit}
+                  {i.isSurplus ? " (Surplus)" : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-[10px] bg-[var(--bg-soft)] p-3 space-y-1">
+            <p className="font-semibold text-ink">Langkah ({form.steps.length})</p>
+            <ol className="list-decimal pl-4 space-y-1 text-[12px] text-[var(--text-2)]">
+              {form.steps.map((s) => (
+                <li key={s.id}>
+                  <strong className="text-ink">{s.title || "Langkah"}</strong>:{" "}
+                  {s.instruction || "-"}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </GlassModal>
 
       <ConfirmDialog
         isOpen={cancelConfirmOpen}
