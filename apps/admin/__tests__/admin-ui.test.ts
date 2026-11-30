@@ -462,3 +462,34 @@ test("NIST 800-63B password policy accepts passphrase without forced symbols and
   });
   assert.ok(identityErr.newPassword);
 });
+
+import {
+  assertPermission,
+  hasPermission,
+  maskEmail,
+  maskPhone,
+} from "../lib/rbac";
+import {
+  INITIAL_MANAGED_USERS,
+  generateTemporaryPassword,
+} from "../lib/users-data";
+
+test("RBAC matrix enforces permissions per role and masks PII properly", () => {
+  assert.equal(hasPermission("Super Admin", "pengguna:hapus_permanen"), true);
+  assert.equal(hasPermission("Hanya-Lihat", "pengguna:hapus_permanen"), false);
+  assert.equal(hasPermission("Verifikator Mitra", "mitra:verifikasi"), true);
+  assert.equal(hasPermission("Editor Konten", "edukasi:kelola"), true);
+  assert.throws(() => assertPermission("Hanya-Lihat", "pengguna:ubah"));
+
+  assert.equal(maskEmail("siti.rahmawati@zerohungry.id").startsWith("si"), true);
+  assert.ok(maskEmail("siti.rahmawati@zerohungry.id").includes("***@zerohungry.id"));
+  assert.ok(maskPhone("+6281234567890").includes("••••"));
+});
+
+test("managed users dataset has >=40 records and temporary password uses CSPRNG", () => {
+  assert.ok(INITIAL_MANAGED_USERS.length >= 40);
+  const p1 = generateTemporaryPassword(14);
+  const p2 = generateTemporaryPassword(14);
+  assert.equal(p1.length, 14);
+  assert.notEqual(p1, p2);
+});

@@ -24,6 +24,17 @@ import { GlassRippleLayer } from "@/components/ui/GlassRippleLayer";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassDrawer } from "@/components/ui/GlassDrawer";
 import { GlassPopover } from "@/components/ui/GlassPopover";
+import { useRbac } from "@/lib/rbac/use-rbac";
+import type { RbacPermission } from "@/lib/rbac";
+
+const MENU_PERMISSION: Partial<Record<SidebarMenuId, RbacPermission[]>> = {
+  dashboard: ["dasbor:lihat"],
+  pengguna: ["pengguna:lihat"],
+  resep: ["resep:moderasi", "resep:buat"],
+  edukasi: ["edukasi:kelola"],
+  peta: ["peta:kelola"],
+  pengaturan: ["peran:kelola"],
+};
 
 const MENU_ICONS: Record<
   SidebarMenuId,
@@ -102,6 +113,12 @@ function SidebarContent({
   const [sdgAnchor, setSdgAnchor] = useState<DOMRect | null>(null);
   const { ripples, isBlurring, removeRipple, onPointerDown, onKeyDown } =
     useGlassRipple({ tone: "light" });
+  const { can } = useRbac();
+  const visibleItems = SIDEBAR_MENU_ITEMS.filter((item) => {
+    const reqs = MENU_PERMISSION[item.id];
+    if (!reqs) return true;
+    return reqs.some((p) => can(p));
+  });
 
   const normalizedActiveMenu =
     activeMenu === "resep-baru" ? "resep" : activeMenu;
@@ -152,7 +169,7 @@ function SidebarContent({
             />
           ) : null}
 
-          {SIDEBAR_MENU_ITEMS.map((item) => (
+          {visibleItems.map((item) => (
             <SidebarNavItem
               key={item.id}
               item={item}
