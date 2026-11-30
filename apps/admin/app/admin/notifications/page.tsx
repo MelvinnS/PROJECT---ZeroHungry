@@ -23,7 +23,7 @@ export default function AdminNotificationsPage() {
   const [title, setTitle] = useState("Pekan Penyelamatan Pangan Nusantara");
   const [segment, setSegment] = useState("Semua Relawan & Mitra");
   const [body, setBody] = useState(
-    "Halo Sahabat Pangan! Unggah kreasi olahan surplus minggu ini dan raih lencana Pelopor ZeroWaste."
+    "Halo Sahabat Pangan! Unggah kreasi olahan surplus minggu ini dan bantu selamatkan lebih banyak bahan pangan bersama Sirkula."
   );
   const [history, setHistory] = useState<BroadcastHistory[]>([
     {

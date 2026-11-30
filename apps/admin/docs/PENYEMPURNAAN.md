@@ -70,3 +70,8 @@ Ringkas: 7 file / 711 baris kode mati & duplikat dihapus; utilitas format disatu
 - Audit overflow produksi penuh 1x (12 rute × 360/768/1440 × terang/gelap = 72 cek): **0 overflow, 0 page error, semua HTTP 200**.
 - `tsc --noEmit`: **0 error** | `eslint`: **0 error** | `lint:i18n`: **0 string non-Indonesia (84 file JSX)** | `npm test`: **39/39 lolos** | `next build`: **24/24 rute statis sukses**.
 - Grep `CommandPalette|Ctrl K|cmdk|global-search`: **0** | Grep `food rescue` (kode & UI): **0** | Kepatuhan tanpa backend: `app/api` tidak ada, `server/` tidak ada, `.env*` 0 berkas; seluruh perubahan hanya di `apps/admin/**`.
+
+
+## Penghapusan Modul (2026-11-30)
+- Modul **Tantangan & Lencana** (`/admin/gamification`) dan **Laporan & Analitik** (`/admin/analytics`) beserta seluruh item sidebar, tipe, mock data, kamus i18n, dan blok lencana di profil pengguna telah **dihapus total** pada 2026-11-30.
+- Rute lama (`/admin/gamification`, `/admin/analytics`, `/admin/tantangan`, `/admin/laporan`) kini dialihkan permanen (`308`) ke `/` (Dasbor) melalui `next.config.ts`.

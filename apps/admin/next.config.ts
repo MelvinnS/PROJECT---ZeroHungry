@@ -37,6 +37,36 @@ const nextConfig: NextConfig = {
         destination: "/admin/pengguna",
         permanent: true,
       },
+      {
+        source: "/admin/gamification",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/admin/gamification/:path*",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/admin/analytics",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/admin/analytics/:path*",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/admin/tantangan",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/admin/laporan",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };

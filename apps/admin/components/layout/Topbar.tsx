@@ -29,8 +29,6 @@ const ROUTE_BREADCRUMB_LABELS: Record<AdminRoute, string> = {
   "resep-baru": "Tambah Resep",
   edukasi: "Konten Edukasi",
   peta: "Peta Kuliner",
-  tantangan: "Tantangan & Lencana",
-  laporan: "Laporan & Analitik",
   pengaturan: "Pengaturan",
   login: "Masuk",
 };
@@ -323,11 +321,11 @@ export function Topbar({
             variant="primary"
             onClick={() => {
               setRescuePopoverOpen(false);
-              navigate("laporan");
+              navigate("dashboard");
             }}
             className="h-[34px] w-full text-xs"
           >
-            Lihat detail laporan
+            Buka Dasbor Ringkasan
           </GlassButton>
         </div>
       </GlassPopover>

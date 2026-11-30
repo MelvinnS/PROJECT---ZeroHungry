@@ -74,7 +74,7 @@ const ROLE_EFFECTIVE_PERMS: Record<UserRoleLabel, string[]> = {
   ],
   Relawan: [
     "Kirim resep penyelamatan pangan",
-    "Ikut tantangan & kumpulkan lencana",
+    "Simpan & bagikan resep olahan surplus",
   ],
 };
 
@@ -929,21 +929,6 @@ export function UserProfileDrawer({
                   <p className="mt-0.5 text-[19px] font-bold text-ink tabular-nums">
                     {(user.penyelamatanKg ?? 24.5).toLocaleString("id-ID")} kg
                   </p>
-                </div>
-              </div>
-
-              <div className="rounded-[12px] border border-[var(--border)] bg-[var(--bg-card)] p-3.5 space-y-2">
-                <p className="font-semibold text-ink">Lencana Aktif</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {(user.lencana ?? ["Sahabat Pangan"]).map((badge) => (
-                    <span
-                      key={badge}
-                      className="inline-flex h-[24px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2.5 text-[11px] font-semibold text-[#14532D] dark:text-[#9BF5A8]"
-                    >
-                      <Award className="h-3 w-3" />
-                      {badge}
-                    </span>
-                  ))}
                 </div>
               </div>
 

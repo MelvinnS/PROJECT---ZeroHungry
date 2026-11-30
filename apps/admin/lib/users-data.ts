@@ -43,7 +43,6 @@ export interface ManagedUserRecord {
   emailTerverifikasi?: boolean;
   twoFaAktif?: boolean;
   penyelamatanKg?: number;
-  lencana?: string[];
   catatanAdmin?: { id: string; waktu: string; oleh: string; isi: string }[];
   avatarUrl?: string;
   resepDikirim: number;
@@ -160,10 +159,6 @@ export const INITIAL_MANAGED_USERS: ManagedUserRecord[] = Array.from(
       provinceCode: provObj.code,
       regencyCode: regObj?.code ?? "",
       penyelamatanKg: Number(((idx * 7.5 + 12) % 180).toFixed(1)),
-      lencana:
-        resepDisetujui >= 10
-          ? ["Pelopor ZeroWaste", "Kontributor Aktif"]
-          : ["Sahabat Pangan"],
       bio: `Penggerak penyelamatan pangan di ${regObj?.name ?? provObj.name}.`,
       catatanAdmin: [],
       resepDikirim,
