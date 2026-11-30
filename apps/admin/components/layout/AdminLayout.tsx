@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
-import { CommandPalette } from "@/components/features/dashboard/CommandPalette";
 import { ProfileModal } from "@/components/features/profile/ProfileModal";
 import { IdleSessionWatcher } from "@/components/features/auth/IdleSessionWatcher";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -23,7 +22,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const { activeRoute, navigate, auditLogs, preferences } = useAdminStore();
   const { showToast } = useToast();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isAuditOpen, setIsAuditOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
@@ -32,10 +30,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setIsPaletteOpen((prev) => !prev);
-      } else if (
+      if (
         e.key === "?" &&
         !["INPUT", "TEXTAREA", "SELECT"].includes(
           (e.target as HTMLElement)?.tagName
@@ -94,7 +89,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           onOpenMobileMenu={() => setIsDrawerOpen(true)}
-          onOpenCommandPalette={() => setIsPaletteOpen(true)}
           onOpenProfileModal={() => setIsProfileOpen(true)}
           onOpenAuditLog={() => setIsAuditOpen(true)}
           onRequestLogout={() => setLogoutConfirmOpen(true)}
@@ -102,28 +96,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
         <main className="flex-1 w-full">
           <div className="mx-auto w-full max-w-[var(--content-max)] px-4 py-4 sm:px-6 space-y-[var(--gap)]">
-            <div
-              role="status"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[var(--mint-50)] border border-[var(--border)] px-3.5 py-2 text-[12px] text-[var(--text-2)]"
-            >
-              <span>
-                <strong className="font-semibold text-[#1E6B43]">
-                  Mode demo:
-                </strong>{" "}
-                data tersimpan di peramban ini (belum tersambung ke server).
-              </span>
-            </div>
             {children}
           </div>
           <IdleSessionWatcher />
         </main>
       </div>
-
-      <CommandPalette
-        isOpen={isPaletteOpen}
-        onClose={() => setIsPaletteOpen(false)}
-        onSelectRoute={navigate}
-      />
 
       <ProfileModal
         isOpen={isProfileOpen}
@@ -192,7 +169,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       >
         <ul className="space-y-2 text-[12px]">
           {[
-            { key: "Ctrl / Cmd + K", desc: "Buka pencarian global lintas modul" },
             { key: "?", desc: "Tampilkan daftar pintasan keyboard" },
             { key: "Esc", desc: "Tutup modal, drawer, atau popover aktif" },
             { key: "Panah Kiri / Kanan", desc: "Navigasi titik grafik & tab" },

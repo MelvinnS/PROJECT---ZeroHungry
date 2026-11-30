@@ -5,25 +5,38 @@ import {
   BadgeCheck,
   Bell,
   CheckCheck,
+  ChevronRight,
   History,
   Leaf,
   LogOut,
   Menu,
   Moon,
-  Search,
   Sun,
   User,
 } from "lucide-react";
-import { ADMIN_PROFILE, formatNumberID } from "@/lib/dashboard-data";
+import { ADMIN_PROFILE, formatNumberID, type AdminRoute } from "@/lib/dashboard-data";
 import { useAdminStore } from "@/lib/admin-store";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassPopover } from "@/components/ui/GlassPopover";
 import { useGlassRipple } from "@/hooks/useGlassRipple";
 import { GlassRippleLayer } from "@/components/ui/GlassRippleLayer";
 
+const ROUTE_BREADCRUMB_LABELS: Record<AdminRoute, string> = {
+  dashboard: "Dasbor",
+  pengguna: "Manajemen Pengguna",
+  bahan: "Database Bahan",
+  resep: "Moderasi Resep",
+  "resep-baru": "Tambah Resep",
+  edukasi: "Konten Edukasi",
+  peta: "Peta Kuliner",
+  tantangan: "Tantangan & Lencana",
+  laporan: "Laporan & Analitik",
+  pengaturan: "Pengaturan",
+  login: "Masuk",
+};
+
 interface TopbarProps {
   onOpenMobileMenu: () => void;
-  onOpenCommandPalette: () => void;
   onOpenProfileModal: () => void;
   onOpenAuditLog: () => void;
   onRequestLogout: () => void;
@@ -31,7 +44,6 @@ interface TopbarProps {
 
 export function Topbar({
   onOpenMobileMenu,
-  onOpenCommandPalette,
   onOpenProfileModal,
   onOpenAuditLog,
   onRequestLogout,
@@ -48,16 +60,7 @@ export function Topbar({
     navigate,
   } = useAdminStore();
 
-  const searchPlaceholder =
-    activeRoute === "resep" || activeRoute === "resep-baru"
-      ? "Cari judul resep, bahan surplus, atau kontributor..."
-      : activeRoute === "edukasi"
-      ? "Cari judul, topik, atau penulis edukasi..."
-      : activeRoute === "peta"
-      ? "Cari provinsi, kota, atau olahan khas..."
-      : activeRoute === "bahan"
-      ? "Cari komoditas, SKU, atau kategori..."
-      : "Cari bahan, resep, pengguna, atau laporan...";
+  const currentPageLabel = ROUTE_BREADCRUMB_LABELS[activeRoute] ?? "Dasbor";
 
   const [rescuePopoverOpen, setRescuePopoverOpen] = useState(false);
   const [rescueAnchor, setRescueAnchor] = useState<DOMRect | null>(null);
@@ -97,8 +100,8 @@ export function Topbar({
   return (
     <header className="theme-transition sticky top-0 z-[50] h-[var(--topbar-h)] w-full border-b border-[var(--border)] bg-bg-inner/95 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[var(--content-max)] items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Left: Hamburger + Search */}
-        <div className="flex flex-1 items-center gap-2.5 min-w-0">
+        {/* Left: Hamburger (mobile) + Breadcrumb Ringkas */}
+        <div className="flex flex-1 items-center gap-2 min-w-0">
           <GlassButton
             variant="icon"
             onClick={onOpenMobileMenu}
@@ -108,32 +111,32 @@ export function Topbar({
             <Menu className="h-4 w-4" aria-hidden="true" />
           </GlassButton>
 
-          <button
-            type="button"
-            onClick={onOpenCommandPalette}
-            aria-label="Buka pencarian cepat (Ctrl+K)"
-            className="hidden md:flex min-w-0 relative h-[34px] w-full max-w-[360px] items-center justify-between gap-2 rounded-full bg-[var(--bg-soft)] pl-3.5 pr-2 text-[13px] text-muted border border-transparent hover:border-[#1E6B43]/30 cursor-pointer transition-colors"
+          <nav
+            aria-label="Lokasi halaman"
+            className="flex items-center gap-1.5 min-w-0 text-[13px]"
           >
-            <span className="flex items-center gap-2 min-w-0">
-              <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{searchPlaceholder}</span>
+            <span className="hidden sm:inline text-muted font-medium whitespace-nowrap">
+              Panel Admin
             </span>
-            <kbd className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-bg-inner px-2 py-0.5 text-[10px] font-semibold leading-none text-muted border border-[var(--border)]">
-              Ctrl K
-            </kbd>
-          </button>
+            <ChevronRight
+              className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-muted/70"
+              aria-hidden="true"
+            />
+            <span className="font-semibold text-ink truncate">
+              {currentPageLabel}
+            </span>
+          </nav>
         </div>
 
-        {/* Right: Actions + Profile */}
+        {/* Right: Mode Demo + Chip Dampak + Actions + Profile */}
         <div className="flex items-center gap-2 shrink-0">
-          <GlassButton
-            variant="icon"
-            onClick={onOpenCommandPalette}
-            aria-label="Cari data"
-            className="h-10 w-10 md:hidden"
+          <span
+            title="Mode demo: data tersimpan di peramban ini dan belum tersambung ke server."
+            className="hidden md:inline-flex h-[26px] items-center gap-1.5 rounded-full bg-[var(--mint-50)] border border-[var(--border)] px-2.5 text-[11px] font-semibold text-[#1E6B43] dark:text-[#9BF5A8] whitespace-nowrap cursor-help"
           >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </GlassButton>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#1E6B43] dark:bg-[#9BF5A8]" aria-hidden="true" />
+            Mode demo
+          </span>
 
           {/* Chip Penyelamatan */}
           <button
@@ -175,18 +178,18 @@ export function Topbar({
             </span>
           </button>
 
-          {/* Audit Log Button */}
+          {/* Audit Log Button (desktop/tablet) */}
           <GlassButton
             variant="icon"
             onClick={onOpenAuditLog}
             aria-label="Log Aktivitas Admin"
             title="Log Aktivitas Admin"
-            className="h-10 w-10 md:h-8 md:w-8"
+            className="hidden sm:inline-flex h-10 w-10 md:h-8 md:w-8"
           >
             <History className="h-4 w-4 text-ink" aria-hidden="true" />
           </GlassButton>
 
-          {/* Theme Toggle */}
+          {/* Theme Toggle (desktop/tablet) */}
           <GlassButton
             variant="icon"
             onClick={toggleTheme}
@@ -195,7 +198,7 @@ export function Topbar({
                 ? "Aktifkan mode terang"
                 : "Aktifkan mode gelap"
             }
-            className="h-10 w-10 md:h-8 md:w-8"
+            className="hidden sm:inline-flex h-10 w-10 md:h-8 md:w-8"
           >
             <span className="relative flex h-4 w-4 items-center justify-center">
               <Sun

@@ -318,7 +318,6 @@ export default function AdminSettingsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px]">
             <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] p-3 space-y-1.5">
               <p className="font-semibold text-ink">Pintasan Keyboard</p>
-              <p className="text-muted"><kbd className="rounded border px-1.5 py-0.5 text-[11px] text-ink">Ctrl / Cmd + K</kbd> Buka pencarian lintas modul</p>
               <p className="text-muted"><kbd className="rounded border px-1.5 py-0.5 text-[11px] text-ink">?</kbd> Tampilkan daftar pintasan</p>
               <p className="text-muted"><kbd className="rounded border px-1.5 py-0.5 text-[11px] text-ink">Esc</kbd> Tutup modal, drawer, atau popover</p>
             </div>
