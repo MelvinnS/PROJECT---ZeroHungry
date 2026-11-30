@@ -544,7 +544,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                     }
                     className="h-[36px] w-full rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] px-3 text-[13px] text-ink"
                   >
-                    <option value="compact">Ringkas (Standar)</option>
+                    <option value="compact">Kompak (Standar)</option>
                     <option value="comfortable">Nyaman</option>
                   </select>
                 </div>

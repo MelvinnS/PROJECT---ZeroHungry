@@ -77,7 +77,7 @@ function SidebarNavItem({ item, isActive, onSelect }: SidebarNavItemProps) {
       aria-current={isActive ? "page" : undefined}
       className={`admin-nav-item glass-interactive ${
         isBlurring ? "glass-interactive--blurring" : ""
-      } relative z-10 w-full h-[36px] flex items-center gap-2.5 px-2.5 rounded-[10px] text-left text-[13px] leading-none cursor-pointer transition-colors duration-150 ${
+      } relative z-10 w-full h-[var(--menu-h)] flex items-center gap-2.5 px-2.5 rounded-[10px] text-left text-[13px] leading-none cursor-pointer transition-colors duration-150 ${
         isActive
           ? "text-[#14532D] font-semibold"
           : "text-[var(--text-2)] font-medium hover:bg-[var(--mint-50)] hover:text-[#14532D]"
@@ -163,9 +163,9 @@ function SidebarContent({
             <span
               aria-hidden="true"
               style={{
-                transform: `translateY(${activeIndex * 38}px)`,
+                transform: `translateY(calc(${activeIndex} * (var(--menu-h) + 2px)))`,
               }}
-              className="admin-nav-indicator pointer-events-none absolute top-0 left-0 right-0 h-[36px] rounded-[10px] bg-[var(--mint-100)]"
+              className="admin-nav-indicator pointer-events-none absolute top-0 left-0 right-0 h-[var(--menu-h)] rounded-[10px] bg-[var(--mint-100)]"
             />
           ) : null}
 
@@ -255,7 +255,7 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="hidden lg:block lg:w-[232px] lg:shrink-0 border-r border-[var(--border)] bg-bg-inner z-[40]">
+      <aside className="hidden lg:block lg:w-[var(--sidebar-w)] lg:shrink-0 border-r border-[var(--border)] bg-bg-inner z-[40]">
         <div className="sticky top-0 h-screen overflow-y-auto">
           <SidebarContent
             activeMenu={activeMenu}
@@ -268,7 +268,7 @@ export function Sidebar({
         isOpen={isDrawerOpen}
         onClose={onCloseDrawer}
         side="left"
-        widthClass="w-[232px] max-w-[85vw]"
+        widthClass="w-[var(--sidebar-w)] max-w-[85vw]"
         hideHeader
       >
         <SidebarContent

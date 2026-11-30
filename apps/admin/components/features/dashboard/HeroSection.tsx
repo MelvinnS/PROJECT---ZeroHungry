@@ -19,8 +19,8 @@ export function HeroSection({
       className="admin-enter flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
       style={{ "--enter-index": 0 } as React.CSSProperties}
     >
-      <div className="max-w-[540px]">
-        <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full bg-[var(--mint-100)] px-2.5 text-[11px] font-semibold text-[#1E6B43]">
+      <div className="max-w-[640px]">
+        <span className="inline-flex h-[24px] items-center gap-1.5 rounded-full bg-[var(--mint-100)] px-2.5 text-[11px] font-semibold text-[#1E6B43]">
           <span
             className="h-1.5 w-1.5 rounded-full bg-[#1E6B43]"
             aria-hidden="true"
@@ -30,13 +30,13 @@ export function HeroSection({
 
         <h1
           id="admin-hero-heading"
-          className="mt-1.5 text-[clamp(20px,6vw,26px)] md:text-[length:var(--fs-title)] font-bold leading-[1.18] tracking-[-0.01em] text-ink"
+          className="mt-1.5 text-[22px] md:text-[length:var(--fs-title)] font-bold leading-[1.2] tracking-[-0.01em] text-ink"
         >
           Halo, Admin. Ini{" "}
           <span className="text-[#1E6B43]">dampak hari ini.</span>
         </h1>
 
-        <p className="mt-1.5 max-w-[520px] text-[13px] leading-relaxed text-[var(--text-2)]">
+        <p className="mt-1 max-w-[640px] text-[13px] leading-relaxed text-[var(--text-2)]">
           Pantau pertumbuhan ekosistem, aktivitas komunitas, dan akumulasi
           penyelamatan pangan nasional.
         </p>

@@ -95,8 +95,8 @@ export function Topbar({
       : notifications;
 
   return (
-    <header className="theme-transition sticky top-0 z-[50] h-[52px] w-full border-b border-[var(--border)] bg-bg-inner/95 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-[1180px] items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="theme-transition sticky top-0 z-[50] h-[var(--topbar-h)] w-full border-b border-[var(--border)] bg-bg-inner/95 backdrop-blur-md">
+      <div className="mx-auto flex h-full max-w-[var(--content-max)] items-center justify-between gap-3 px-4 sm:px-6">
         {/* Left: Hamburger + Search */}
         <div className="flex flex-1 items-center gap-2.5 min-w-0">
           <GlassButton

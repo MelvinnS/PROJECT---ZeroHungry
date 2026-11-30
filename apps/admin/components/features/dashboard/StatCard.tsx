@@ -121,38 +121,41 @@ export function StatCard({ stat, onClick }: StatCardProps) {
       aria-label={`${stat.title}: ${formatNumberID(stat.value)}, tren ${stat.trend}. ${stat.description}`}
       className={`glass-interactive ${
         isBlurring ? "glass-interactive--blurring" : ""
-      } group w-full rounded-[14px] bg-[var(--bg-card)] border border-[var(--border)] p-4 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:-translate-y-[3px] hover:shadow-[0_8px_20px_rgba(16,24,40,0.06)] transition-[transform,box-shadow] duration-200 cursor-pointer`}
+      } group w-full min-h-[76px] rounded-[14px] bg-[var(--bg-card)] border border-[var(--border)] p-[var(--pad-card)] text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(16,24,40,0.06)] transition-[transform,box-shadow] duration-200 cursor-pointer`}
     >
       <GlassRippleLayer ripples={ripples} onRemoveRipple={removeRipple} />
-      <div className="glass-interactive-content relative z-10 flex flex-col">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-[var(--mint-50)]">
-            <Icon
-              className="h-4 w-4 text-[#1E6B43] dark:text-[#9BF5A8]"
-              aria-hidden={true}
-            />
+      <div className="glass-interactive-content relative z-10 flex items-center justify-between gap-2.5">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-[11.5px] font-medium leading-[1.2] text-muted">
+              {stat.title}
+            </p>
+            <span className="admin-pop inline-flex h-[20px] shrink-0 items-center gap-0.5 rounded-full bg-[var(--mint-100)] px-2 text-[10.5px] font-semibold text-[#1E6B43] whitespace-nowrap">
+              <TrendingUp className="h-2.5 w-2.5" aria-hidden="true" />
+              {stat.trend}
+            </span>
           </div>
 
-          <span className="admin-pop inline-flex h-[20px] items-center gap-1 rounded-full bg-[var(--mint-100)] px-2 text-[11px] font-semibold text-[#1E6B43] whitespace-nowrap">
-            <TrendingUp className="h-3 w-3" aria-hidden="true" />
-            {stat.trend}
-          </span>
+          <div className="mt-1 flex items-center gap-2">
+            <div className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[8px] bg-[var(--mint-50)]">
+              <Icon
+                className="h-3.5 w-3.5 text-[#1E6B43] dark:text-[#9BF5A8]"
+                aria-hidden={true}
+              />
+            </div>
+            <div className="min-w-0 flex-1 flex items-baseline justify-between gap-2">
+              <p
+                data-stat-value="true"
+                className="text-[length:var(--fs-stat)] font-bold leading-[1.1] tracking-[-0.01em] text-ink tabular-nums"
+              >
+                {formatNumberID(displayValue)}
+              </p>
+              <p className="truncate text-[11px] leading-[1.2] text-muted">
+                {stat.description}
+              </p>
+            </div>
+          </div>
         </div>
-
-        <p className="mt-2.5 text-[12px] font-medium leading-[1.2] text-muted">
-          {stat.title}
-        </p>
-
-        <p
-          data-stat-value="true"
-          className="mt-0.5 text-[26px] font-bold leading-[1.1] tracking-[-0.01em] text-ink tabular-nums"
-        >
-          {formatNumberID(displayValue)}
-        </p>
-
-        <p className="mt-1 truncate text-[11px] leading-[1.3] text-muted">
-          {stat.description}
-        </p>
       </div>
     </button>
   );

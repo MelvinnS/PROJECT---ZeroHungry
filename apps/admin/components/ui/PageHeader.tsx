@@ -38,11 +38,11 @@ export function PageHeader({
           ) : null}
         </div>
 
-        <h1 className="mt-1.5 text-[clamp(20px,5vw,26px)] md:text-[length:var(--fs-title)] font-bold leading-[1.18] tracking-[-0.01em] text-ink">
+        <h1 className="mt-1.5 text-[22px] md:text-[length:var(--fs-title)] font-bold leading-[1.2] tracking-[-0.01em] text-ink">
           {title}
         </h1>
 
-        <p className="mt-1.5 max-w-[560px] text-[13px] leading-relaxed text-[var(--text-2)]">
+        <p className="mt-1 max-w-[640px] text-[13px] leading-relaxed text-[var(--text-2)]">
           {description}
         </p>
       </div>

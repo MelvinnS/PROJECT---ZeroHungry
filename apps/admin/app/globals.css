@@ -62,27 +62,30 @@
   -moz-osx-font-smoothing: grayscale;
   color: var(--text);
 
-  --fs-title: clamp(22px, 1.8vw, 26px);
+  --fs-title: 23px;
   --fs-h2: 15px;
   --fs-body: 13px;
   --fs-small: 12px;
   --fs-caption: 11px;
-  --fs-stat: 26px;
+  --fs-stat: 21px;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
 
-  --sidebar-w: 232px;
+  --sidebar-w: 224px;
   --topbar-h: 52px;
-  --content-max: 1180px;
-  --h-control: 34px;
-  --h-control-sm: 28px;
+  --menu-h: 34px;
+  --content-max: 1200px;
+  --h-control: 33px;
+  --h-control-sm: 26px;
+  --row-h: 46px;
+  --chip-h: 25px;
   --radius-control: 10px;
   --radius-card: 14px;
   --radius-panel: 18px;
   --gap: 14px;
-  --pad-card: 16px;
+  --pad-card: 13px;
 
   --green-900: #14532D;
   --green-700: #1E6B43;
@@ -103,6 +106,15 @@
   --dur-fast: 140ms;
   --dur-base: 240ms;
   --dur-slow: 420ms;
+}
+
+.admin-root[data-density="comfortable"] {
+  --menu-h: 38px;
+  --h-control: 38px;
+  --row-h: 52px;
+  --pad-card: 18px;
+  --gap: 18px;
+  --fs-stat: 24px;
 }
 
 .dark,
