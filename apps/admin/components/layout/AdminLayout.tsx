@@ -12,13 +12,17 @@ import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassSelect } from "@/components/ui/GlassSelect";
 import { useAdminStore } from "@/lib/admin-store";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useRouter } from "next/navigation";
 import { Download } from "lucide-react";
+import { authAdapter } from "@/lib/auth";
+import { isSupabaseDataMode } from "@/lib/data";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
 export function AdminLayout({ children }: AdminLayoutProps) {
+  const router = useRouter();
   const { activeRoute, navigate, auditLogs, preferences } = useAdminStore();
   const { showToast } = useToast();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -189,10 +193,15 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <ConfirmDialog
         isOpen={logoutConfirmOpen}
         onCancel={() => setLogoutConfirmOpen(false)}
-        onConfirm={() => {
+        onConfirm={async () => {
           setLogoutConfirmOpen(false);
+          await authAdapter.keluar();
           showToast({ message: "Berhasil keluar", tone: "info" });
-          navigate("login");
+          if (isSupabaseDataMode()) {
+            router.push("/admin/masuk");
+          } else {
+            navigate("login");
+          }
         }}
         title="Keluar dari Panel Admin?"
         description="Sesi admin Anda akan diakhiri. Anda dapat masuk kembali kapan saja."

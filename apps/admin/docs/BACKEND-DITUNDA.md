@@ -4,8 +4,8 @@ Dokumen ini mencatat seluruh fitur yang secara alami membutuhkan server/backend 
 
 | Fitur | Simulasi Mode Demo Saat Ini | Adapter Klien yang Perlu Diganti | Kebutuhan Backend Produksi |
 |---|---|---|---|
-| **Autentikasi, 2FA TOTP & Sesi** | `localStorage` + Web Crypto RFC 6238 + lockout & step-up simulasi | `lib/auth/demo-adapter.ts` (`AuthAdapter`) | Auth server, cookie `httpOnly`, verifikasi TOTP terenkripsi di server, rate limit, revokasi sesi lintas perangkat |
-| **RBAC & Penegakan Izin** | `localStorage` + `useSyncExternalStore` (penegakan UI & adapter klien) | `lib/rbac/index.ts` | Klaim JWT peran admin & kebijakan akses database (RLS) di server |
+| ~~**Autentikasi, 2FA TOTP & Sesi**~~ *(Selesai Tahap B2)* | ~~`localStorage` + Web Crypto RFC 6238 + lockout & step-up simulasi~~ | `lib/auth/supabase-adapter.ts` + `/api/admin/auth/*` | Selesai di Tahap B2 (tinggal jalankan migrasi `001`–`003b` & isi `.env.local`; rate-limit produksi serverless disarankan Redis terpusat) |
+| ~~**RBAC & Penegakan Izin**~~ *(Selesai Tahap B2)* | ~~`localStorage` + `useSyncExternalStore` (penegakan UI & adapter klien)~~ | `lib/rbac/use-rbac.ts` + `/api/admin/me` + `/api/admin/roles` + RLS `has_admin_permission()` | Selesai di Tahap B2 (6 peran × 19 izin ditegakkan di guard server & RLS database) |
 | **Manajemen Pengguna, Verifikasi & UU PDP** | `localStorage` (42 data seed + anonimasi lokal) | `lib/users-data.ts` (`managedUsersAdapter`, `userAuditAdapter`) | Tabel PostgreSQL pengguna, berkas legalitas di Object Storage privat, log audit append-only |
 | **Kirim Email (Undangan, Reset Sandi, Notifikasi)** | Pratinjau templat Bahasa Indonesia di modal | `USER_NOTIFICATION_TEMPLATES` | Layanan email transaksional (Resend/Postmark) via endpoint server |
 | **Video Edukasi Unggahan Lokal** | Blob tersimpan di IndexedDB peramban admin + object URL | `lib/data/media.ts` (`mediaAdapter`) & `lib/education-content-data.ts` | Object Storage (`edukasi-video`) + signed URL agar video dapat ditonton pengguna di `apps/user` |

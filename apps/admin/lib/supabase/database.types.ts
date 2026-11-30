@@ -146,6 +146,26 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["admin_role_permissions"]["Insert"]>;
         Relationships: [];
       };
+      admin_recovery_codes: {
+        Row: {
+          id: string;
+          user_id: string;
+          salt: string;
+          code_hash: string;
+          used_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          salt: string;
+          code_hash: string;
+          used_at?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["admin_recovery_codes"]["Insert"]>;
+        Relationships: [];
+      };
       admin_security_settings: {
         Row: {
           id: number;

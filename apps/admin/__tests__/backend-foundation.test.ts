@@ -168,3 +168,70 @@ test("HTTP wrapper: validasi Zod, format {ok,data|error}, dan tidak membocorkan 
   assert.equal(json500.error.code, "INTERNAL_ERROR");
   assert.equal(json500.error.message.includes("secret_table"), false);
 });
+
+
+test("Tahap B2 Crypto: 10 kode pemulihan acak, hash SHA-256+salt, dan verifikasi konstan", async () => {
+  const {
+    generatePlainRecoveryCodes,
+    hashRecoveryCode,
+    verifyRecoveryCodeHash,
+  } = await import("../server/auth/crypto");
+
+  const codes = generatePlainRecoveryCodes(10);
+  assert.equal(codes.length, 10);
+  assert.equal(new Set(codes).size, 10);
+  assert.match(codes[0], /^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+
+  const { salt, codeHash } = hashRecoveryCode("abcd-efgh");
+  assert.equal(salt.length, 32);
+  assert.equal(codeHash.includes("ABCD"), false);
+  assert.equal(verifyRecoveryCodeHash("ABCD EFGH", salt, codeHash), true);
+  assert.equal(verifyRecoveryCodeHash("XXXX-YYYY", salt, codeHash), false);
+});
+
+test("Tahap B2 Step-Up & Rate Limit: token HMAC 5 menit dan penguncian percobaan gagal", async () => {
+  const { createSignedStepUpToken, verifySignedStepUpToken } = await import(
+    "../server/auth/crypto"
+  );
+  const { requireStepUp } = await import("../server/auth/guard");
+  const {
+    checkLoginRateLimit,
+    clearLoginFailures,
+    recordLoginFailure,
+    resetAllRateLimitBucketsForTest,
+  } = await import("../server/auth/rate-limit");
+
+  const secret = "test-signing-secret-sirkula-b2-min-32";
+  const now = 1_700_000_000_000;
+  const validToken = createSignedStepUpToken("uid-1", now + 300_000, secret);
+
+  assert.equal(verifySignedStepUpToken(validToken, "uid-1", secret, now), now + 300_000);
+  // Beda userId ditolak
+  assert.equal(verifySignedStepUpToken(validToken, "uid-lain", secret, now), null);
+  // Kedaluwarsa ditolak
+  assert.equal(verifySignedStepUpToken(validToken, "uid-1", secret, now + 300_001), null);
+  // Dipalsukan ditolak
+  assert.equal(verifySignedStepUpToken(`${validToken}x`, "uid-1", secret, now), null);
+
+  await assert.rejects(
+    () => requireStepUp(undefined, secret, createMockGuard()),
+    (err: unknown) =>
+      err instanceof AdminAuthError &&
+      err.status === 403 &&
+      err.code === "STEP_UP_REQUIRED"
+  );
+
+  // Rate limiter per email+IP
+  resetAllRateLimitBucketsForTest();
+  const cfg = { maxAttempts: 3, windowMs: 60_000, lockoutMs: 120_000 };
+  assert.equal(checkLoginRateLimit("a@sirkula.id", "1.2.3.4", now, cfg).allowed, true);
+  recordLoginFailure("a@sirkula.id", "1.2.3.4", now, cfg);
+  recordLoginFailure("a@sirkula.id", "1.2.3.4", now + 1000, cfg);
+  const third = recordLoginFailure("a@sirkula.id", "1.2.3.4", now + 2000, cfg);
+  assert.equal(third.locked, true);
+  assert.equal(checkLoginRateLimit("a@sirkula.id", "1.2.3.4", now + 3000, cfg).allowed, false);
+  // IP berbeda tidak ikut terkunci
+  assert.equal(checkLoginRateLimit("a@sirkula.id", "9.9.9.9", now + 3000, cfg).allowed, true);
+  clearLoginFailures("a@sirkula.id", "1.2.3.4");
+  assert.equal(checkLoginRateLimit("a@sirkula.id", "1.2.3.4", now + 4000, cfg).allowed, true);
+});

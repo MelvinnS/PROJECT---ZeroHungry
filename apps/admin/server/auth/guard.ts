@@ -174,3 +174,29 @@ export async function requireAal2(
   }
   return ctx;
 }
+
+
+/**
+ * Memastikan sesi admin memiliki token verifikasi ulang (step-up) yang masih aktif.
+ */
+export async function requireStepUp(
+  stepUpCookieValue: string | undefined | null,
+  signingSecret: string,
+  deps?: GuardSupabaseLike
+): Promise<AuthenticatedAdminContext> {
+  const { verifySignedStepUpToken } = await import("@/server/auth/crypto");
+  const ctx = await requireAdmin(deps);
+  const exp = verifySignedStepUpToken(
+    stepUpCookieValue,
+    ctx.userId,
+    signingSecret
+  );
+  if (!exp) {
+    throw new AdminAuthError(
+      403,
+      "STEP_UP_REQUIRED",
+      "Verifikasi ulang (step-up) telah kedaluwarsa atau belum dilakukan."
+    );
+  }
+  return ctx;
+}

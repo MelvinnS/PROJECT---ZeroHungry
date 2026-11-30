@@ -40,7 +40,7 @@ import { UserProfileDrawer } from "@/components/features/users/UserProfileDrawer
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAdminStore } from "@/lib/admin-store";
-import { demoAuthAdapter, isStepUpValid } from "@/lib/auth/demo-adapter";
+import { authAdapter, isStepUpValid } from "@/lib/auth";
 import { StepUpModal } from "@/components/features/auth/StepUpModal";
 import { maskEmail, maskPhone } from "@/lib/rbac";
 import { useRbac } from "@/lib/rbac/use-rbac";
@@ -283,7 +283,7 @@ export function UsersManagementView() {
   };
 
   const runWithStepUp = async (label: string, fn: () => void) => {
-    const snap = await demoAuthAdapter.sesi();
+    const snap = await authAdapter.sesi();
     if (isStepUpValid(snap)) {
       fn();
       return;

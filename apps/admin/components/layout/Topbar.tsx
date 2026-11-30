@@ -15,6 +15,7 @@ import {
   User,
 } from "lucide-react";
 import { ADMIN_PROFILE, formatNumberID, type AdminRoute } from "@/lib/dashboard-data";
+import { isSupabaseDataMode } from "@/lib/data";
 import { useAdminStore } from "@/lib/admin-store";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassPopover } from "@/components/ui/GlassPopover";
@@ -128,13 +129,15 @@ export function Topbar({
 
         {/* Right: Mode Demo + Chip Dampak + Actions + Profile */}
         <div className="flex items-center gap-2 shrink-0">
-          <span
-            title="Mode demo: data tersimpan di peramban ini dan belum tersambung ke server."
-            className="hidden md:inline-flex h-[26px] items-center gap-1.5 rounded-full bg-[var(--mint-50)] border border-[var(--border)] px-2.5 text-[11px] font-semibold text-[#1E6B43] dark:text-[#9BF5A8] whitespace-nowrap cursor-help"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#1E6B43] dark:bg-[#9BF5A8]" aria-hidden="true" />
-            Mode demo
-          </span>
+          {!isSupabaseDataMode() ? (
+            <span
+              title="Mode demo: data tersimpan di peramban ini dan belum tersambung ke server."
+              className="hidden md:inline-flex h-[26px] items-center gap-1.5 rounded-full bg-[var(--mint-50)] border border-[var(--border)] px-2.5 text-[11px] font-semibold text-[#1E6B43] dark:text-[#9BF5A8] whitespace-nowrap cursor-help"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1E6B43] dark:bg-[#9BF5A8]" aria-hidden="true" />
+              Mode demo
+            </span>
+          ) : null}
 
           {/* Chip Penyelamatan */}
           <button

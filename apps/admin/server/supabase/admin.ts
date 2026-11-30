@@ -110,3 +110,73 @@ export async function adminWriteAuditLog(entry: ServerAuditLogInput) {
     user_agent: entry.userAgent ?? null,
   });
 }
+
+
+export async function adminTryWriteAuditLog(entry: ServerAuditLogInput): Promise<void> {
+  try {
+    await adminWriteAuditLog(entry);
+  } catch {
+    // Jika tabel admin_audit_logs belum dimigrasi (sebelum Tahap B3), jangan memutus aksi utama
+  }
+}
+
+export function getDerivedStepUpSigningSecret(): string {
+  const raw = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!raw || raw.length < 20) {
+    throw new Error(
+      "Konfigurasi layanan admin server belum lengkap. Hubungi administrator sistem."
+    );
+  }
+  // Turunkan kunci khusus penanda tangan cookie step-up tanpa mengekspos kunci asli
+  return `sirkula-step-up-v1:${raw.slice(0, 12)}:${raw.length}:${raw.slice(-12)}`;
+}
+
+export async function adminReplaceRecoveryCodes(
+  userId: string,
+  rows: Array<{ salt: string; code_hash: string }>
+): Promise<void> {
+  const client = getInternalAdminClient();
+  const { error: delErr } = await client
+    .from("admin_recovery_codes")
+    .delete()
+    .eq("user_id", userId);
+  if (delErr) {
+    throw new Error("Gagal memperbarui kode pemulihan.");
+  }
+  const payload = rows.map((r) => ({
+    user_id: userId,
+    salt: r.salt,
+    code_hash: r.code_hash,
+  }));
+  const { error: insErr } = await client
+    .from("admin_recovery_codes")
+    .insert(payload);
+  if (insErr) {
+    throw new Error("Gagal menyimpan kode pemulihan.");
+  }
+}
+
+export async function adminGetUnusedRecoveryCodes(userId: string) {
+  const client = getInternalAdminClient();
+  const { data, error } = await client
+    .from("admin_recovery_codes")
+    .select("id, salt, code_hash")
+    .eq("user_id", userId)
+    .is("used_at", null);
+  if (error) {
+    throw new Error("Gagal memeriksa kode pemulihan.");
+  }
+  return data ?? [];
+}
+
+export async function adminMarkRecoveryCodeUsed(codeId: string): Promise<void> {
+  const client = getInternalAdminClient();
+  const { error } = await client
+    .from("admin_recovery_codes")
+    .update({ used_at: new Date().toISOString() })
+    .eq("id", codeId)
+    .is("used_at", null);
+  if (error) {
+    throw new Error("Gagal mencatat pemakaian kode pemulihan.");
+  }
+}

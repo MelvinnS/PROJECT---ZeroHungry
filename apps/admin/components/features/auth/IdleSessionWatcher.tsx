@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Clock } from "lucide-react";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
-import { demoAuthAdapter } from "@/lib/auth/demo-adapter";
+import { authAdapter } from "@/lib/auth";
 
 const IDLE_LIMIT_MS = 30 * 60 * 1000; // 30 menit
 const WARNING_BEFORE_MS = 2 * 60 * 1000; // Peringatan 2 menit sebelum timeout
@@ -34,7 +34,7 @@ export function IdleSessionWatcher() {
       const remaining = IDLE_LIMIT_MS - elapsed;
       if (remaining <= 0) {
         setWarningOpen(false);
-        void demoAuthAdapter.keluar().then(() => {
+        void authAdapter.keluar().then(() => {
           router.push("/admin/masuk?alasan=idle");
         });
         return;
@@ -72,7 +72,7 @@ export function IdleSessionWatcher() {
             variant="outline"
             onClick={async () => {
               setWarningOpen(false);
-              await demoAuthAdapter.keluar();
+              await authAdapter.keluar();
               router.push("/admin/masuk");
             }}
             className="h-[34px] px-3 text-[12px]"
@@ -84,7 +84,7 @@ export function IdleSessionWatcher() {
             onClick={async () => {
               lastActiveRef.current = Date.now();
               setWarningOpen(false);
-              await demoAuthAdapter.perpanjangSesi();
+              await authAdapter.perpanjangSesi();
             }}
             className="h-[34px] px-4 text-[12px]"
           >

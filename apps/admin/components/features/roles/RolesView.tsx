@@ -1,11 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Minus, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassSelect } from "@/components/ui/GlassSelect";
+import { StepUpModal } from "@/components/features/auth/StepUpModal";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAdminStore } from "@/lib/admin-store";
+import { authAdapter, isStepUpValid } from "@/lib/auth";
+import { isSupabaseDataMode } from "@/lib/data";
 import {
   RBAC_PERMISSION_LABELS,
   RBAC_ROLES,
@@ -24,12 +27,117 @@ const ROLE_DESCRIPTIONS: Record<RbacRole, string> = {
   "Hanya-Lihat": "Akses baca terbatas pada dasbor dan daftar pengguna tersamar.",
 };
 
+interface ManagedAdminRow {
+  userId: string;
+  nama: string;
+  email: string;
+  rbacRole: RbacRole;
+  unit: string;
+  isActive: boolean;
+  require2fa: boolean;
+}
+
 export function RolesView() {
   const { role, setRole, can } = useRbac();
   const { showToast } = useToast();
   const { addAuditLog } = useAdminStore();
+  const supabaseMode = isSupabaseDataMode();
+
+  const [adminAccounts, setAdminAccounts] = useState<ManagedAdminRow[]>([]);
+  const [loadingAdmins, setLoadingAdmins] = useState(false);
+  const [pendingRoleChange, setPendingRoleChange] = useState<{
+    targetUserId: string;
+    targetName: string;
+    nextRole: RbacRole;
+  } | null>(null);
+  const [stepUpOpen, setStepUpOpen] = useState(false);
 
   const permissions = Object.keys(RBAC_PERMISSION_LABELS) as RbacPermission[];
+
+  const loadAdminAccounts = async () => {
+    if (!supabaseMode || !can("peran:kelola")) return;
+    setLoadingAdmins(true);
+    try {
+      const res = await fetch("/api/admin/roles", {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const body = await res.json();
+      if (body?.ok && Array.isArray(body.data?.items)) {
+        setAdminAccounts(body.data.items);
+      }
+    } catch {
+      // Abaikan bila belum tersambung
+    } finally {
+      setLoadingAdmins(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!supabaseMode || !can("peran:kelola")) return;
+    let active = true;
+    fetch("/api/admin/roles", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => r.json())
+      .then((body) => {
+        if (active && body?.ok && Array.isArray(body.data?.items)) {
+          setAdminAccounts(body.data.items);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [supabaseMode, can]);
+
+  const applyServerRoleChange = async (change: {
+    targetUserId: string;
+    targetName: string;
+    nextRole: RbacRole;
+  }) => {
+    try {
+      const res = await fetch("/api/admin/roles", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          targetUserId: change.targetUserId,
+          rbacRole: change.nextRole,
+        }),
+      });
+      const body = await res.json();
+      if (!res.ok || !body?.ok) {
+        showToast({
+          message: body?.error?.message ?? "Gagal memperbarui peran akun admin.",
+          tone: "warning",
+        });
+        return;
+      }
+      showToast({
+        message: `Peran ${change.targetName} diperbarui menjadi ${change.nextRole}.`,
+        tone: "success",
+      });
+      await loadAdminAccounts();
+    } catch {
+      showToast({
+        message: "Gagal menghubungi server saat mengubah peran.",
+        tone: "warning",
+      });
+    }
+  };
+
+  const requestServerRoleChange = async (change: {
+    targetUserId: string;
+    targetName: string;
+    nextRole: RbacRole;
+  }) => {
+    const snap = await authAdapter.sesi();
+    if (isStepUpValid(snap)) {
+      await applyServerRoleChange(change);
+      return;
+    }
+    setPendingRoleChange(change);
+    setStepUpOpen(true);
+  };
 
   return (
     <div className="space-y-4">
@@ -37,57 +145,130 @@ export function RolesView() {
         breadcrumb="Pengaturan › Peran & Hak Akses"
         sdgBadge="RBAC Terpusat (6 Peran)"
         title="Peran & Izin Admin"
-        description="Matriks kontrol akses berbasis peran (RBAC) yang terhubung ke menu sidebar, tombol aksi, dan adapter data."
+        description="Matriks kontrol akses berbasis peran (RBAC) yang terhubung ke menu sidebar, tombol aksi, guard server, dan RLS database."
       />
 
-      {/* Catatan Mode Demo & Simulasi Peran */}
-      <div className="rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-start gap-2.5 text-[12px] text-[#92400E] dark:text-[#FDE68A]">
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <div>
-            <p className="font-semibold">
-              Mode demo: penegakan RBAC hanya berjalan di klien.
-            </p>
-            <p className="text-[11px] text-muted mt-0.5">
-              Penegakan server (RLS &amp; API produksi) didokumentasikan di{" "}
-              <code>docs/kontrak/panduan-auth.md</code>.
-            </p>
+      {!supabaseMode ? (
+        <div className="rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-[12px] text-[#92400E] dark:text-[#FDE68A]">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">
+                Mode demo: penegakan RBAC berjalan di peramban.
+              </p>
+              <p className="text-[11px] text-muted mt-0.5">
+                Pada mode Supabase, peran dan izin ditegakkan oleh guard server
+                dan Row Level Security (RLS).
+              </p>
+            </div>
+          </div>
+
+          <div className="w-full md:w-[240px] shrink-0">
+            <label
+              htmlFor="rbac-role-sim"
+              className="block text-[11px] font-semibold text-ink mb-1"
+            >
+              Simulasi Peran Aktif
+            </label>
+            <GlassSelect
+              id="rbac-role-sim"
+              ariaLabel="Simulasi peran aktif"
+              value={role}
+              onChange={(val) => {
+                const next = val as RbacRole;
+                setRole(next);
+                addAuditLog("Menguji peran RBAC (demo)", next, "system");
+                showToast({
+                  message: `Peran aktif diubah ke ${next}.`,
+                  tone: "info",
+                });
+              }}
+              options={RBAC_ROLES.map((r) => ({ value: r, label: r }))}
+            />
           </div>
         </div>
-
-        <div className="w-full md:w-[240px] shrink-0">
-          <label
-            htmlFor="rbac-role-sim"
-            className="block text-[11px] font-semibold text-ink mb-1"
-          >
-            Simulasi Peran Aktif
-          </label>
-          <GlassSelect
-            id="rbac-role-sim"
-            ariaLabel="Simulasi peran aktif"
-            value={role}
-            onChange={(val) => {
-              const next = val as RbacRole;
-              setRole(next);
-              addAuditLog("Menguji peran RBAC (demo)", next, "system");
-              showToast({
-                message: `Peran aktif diubah ke ${next}.`,
-                tone: "info",
-              });
-            }}
-            options={RBAC_ROLES.map((r) => ({ value: r, label: r }))}
-          />
+      ) : (
+        <div className="rounded-[16px] border border-[#1E6B43]/30 bg-[var(--mint-50)] p-4 flex items-center justify-between gap-3 text-[12.5px]">
+          <div className="flex items-center gap-2.5 text-ink">
+            <ShieldCheck className="h-4 w-4 text-[#1E6B43]" aria-hidden="true" />
+            <span>
+              Penegakan RBAC Server &amp; RLS Aktif &bull; Peran Anda saat ini:{" "}
+              <strong>{role}</strong>
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {!can("peran:kelola") ? (
         <div
           role="alert"
           className="rounded-[14px] border border-[#F59E0B]/40 bg-[#FEF3C7]/60 p-4 text-[13px] text-[#92400E] dark:bg-[#78350F]/30 dark:text-[#FDE68A]"
         >
-          Peran saat ini (<strong>{role}</strong>) hanya dapat melihat ringkasan
-          matriks. Ubah simulasi peran kembali ke <strong>Super Admin</strong>{" "}
-          di atas untuk akses penuh.
+          Peran saat ini (<strong>{role}</strong>) hanya memiliki akses baca pada
+          ringkasan matriks izin.
+        </div>
+      ) : null}
+
+      {/* Daftar Akun Admin (Mode Supabase + izin peran:kelola) */}
+      {supabaseMode && can("peran:kelola") ? (
+        <div className="rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden">
+          <div className="border-b border-[var(--border)] px-4 py-3 flex items-center justify-between">
+            <h2 className="text-[14px] font-bold text-ink">
+              Daftar Akun Admin Terdaftar ({adminAccounts.length})
+            </h2>
+            {loadingAdmins ? (
+              <span className="text-[11px] text-muted">Memuat...</span>
+            ) : null}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[12px]">
+              <thead>
+                <tr className="border-b border-[var(--border)] bg-[var(--bg-soft)] text-muted">
+                  <th className="py-2.5 px-4 font-semibold">Nama &amp; Email</th>
+                  <th className="py-2.5 px-3 font-semibold">Unit</th>
+                  <th className="py-2.5 px-3 font-semibold">Status</th>
+                  <th className="py-2.5 px-4 font-semibold w-[220px]">Peran RBAC</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)]">
+                {adminAccounts.map((acc) => (
+                  <tr key={acc.userId}>
+                    <td className="py-2.5 px-4">
+                      <p className="font-semibold text-ink">{acc.nama}</p>
+                      <p className="text-[11px] text-muted">{acc.email}</p>
+                    </td>
+                    <td className="py-2.5 px-3 text-muted">{acc.unit}</td>
+                    <td className="py-2.5 px-3">
+                      <span
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
+                          acc.isActive
+                            ? "bg-[#E6F4EA] text-[#14532D]"
+                            : "bg-[var(--bg-soft)] text-muted"
+                        }`}
+                      >
+                        {acc.isActive ? "Aktif" : "Nonaktif"}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-4">
+                      <GlassSelect
+                        ariaLabel={`Ubah peran ${acc.nama}`}
+                        value={acc.rbacRole}
+                        onChange={(val) => {
+                          void requestServerRoleChange({
+                            targetUserId: acc.userId,
+                            targetName: acc.nama,
+                            nextRole: val as RbacRole,
+                          });
+                        }}
+                        options={RBAC_ROLES.map((r) => ({ value: r, label: r }))}
+                        className="h-[34px]"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : null}
 
@@ -173,6 +354,22 @@ export function RolesView() {
           </table>
         </div>
       </div>
+
+      <StepUpModal
+        isOpen={stepUpOpen}
+        actionLabel="Ubah Peran Akun Admin"
+        onCancel={() => {
+          setStepUpOpen(false);
+          setPendingRoleChange(null);
+        }}
+        onVerified={() => {
+          setStepUpOpen(false);
+          if (pendingRoleChange) {
+            void applyServerRoleChange(pendingRoleChange);
+            setPendingRoleChange(null);
+          }
+        }}
+      />
     </div>
   );
 }
