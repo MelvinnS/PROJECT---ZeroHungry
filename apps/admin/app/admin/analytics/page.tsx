@@ -157,10 +157,14 @@ export default function AdminAnalyticsPage() {
         />
         <MetricCard
           label="Nilai Ekonomi Dihemat"
-          value={formatRupiah(totals.rupiah)}
+          value={
+            totals.rupiah >= 1_000_000_000
+              ? `Rp ${formatDecimalID(totals.rupiah / 1_000_000_000, 2)} M`
+              : `Rp ${formatDecimalID(totals.rupiah / 1_000_000, 1)} Jt`
+          }
           trend="+14,8%"
           periodLabel={periodCfg.compareLabel}
-          tooltip="Estimasi nilai ekonomi pangan terselamatkan berdasarkan harga rata-rata pasar (Data contoh)."
+          tooltip={`Estimasi nilai ekonomi pangan terselamatkan (${formatRupiah(totals.rupiah)}) berdasarkan harga rata-rata pasar (Data contoh).`}
         />
         <MetricCard
           label="Porsi Tersaji"
