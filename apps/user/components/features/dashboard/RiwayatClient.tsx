@@ -191,7 +191,7 @@ export const RiwayatClient: React.FC<RiwayatClientProps> = ({ riwayat }) => {
          ───────────────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3">
         {/* Search Pill */}
-        <div className="w-full bg-[#F3F7F4] border border-black/[0.04] focus-within:border-[#1B6B3A]/40 focus-within:bg-white rounded-full px-5 py-3 min-h-[48px] flex items-center gap-3 transition-all shadow-xs">
+        <div className="w-full bg-white border border-slate-100 shadow-sm border border-black/[0.04] focus-within:border-[#1B6B3A]/40 focus-within:bg-white rounded-full px-5 py-3 min-h-[48px] flex items-center gap-3 transition-all shadow-xs">
           <Search className="w-5 h-5 text-[#6B6B6B] shrink-0" aria-hidden="true" />
           <input
             type="text"
@@ -226,7 +226,7 @@ export const RiwayatClient: React.FC<RiwayatClientProps> = ({ riwayat }) => {
                 className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold transition-all select-none ${
                   isActive
                     ? "bg-[#1B6B3A] text-white shadow-xs font-bold"
-                    : "bg-[#F3F7F4] text-[#6B6B6B] hover:text-[#111111] border border-black/[0.04]"
+                    : "bg-white border border-slate-100 shadow-sm text-[#6B6B6B] hover:text-[#111111] border border-black/[0.04]"
                 }`}
               >
                 {chip.label}
@@ -242,7 +242,7 @@ export const RiwayatClient: React.FC<RiwayatClientProps> = ({ riwayat }) => {
       <div aria-live="polite" className="mt-2 flex flex-col gap-8">
         {riwayat.length === 0 ? (
           /* Keadaan Kosong Total */
-          <div className="bg-[#F3F7F4] rounded-[32px] p-8 sm:p-14 text-center flex flex-col items-center justify-center border border-black/[0.04]">
+          <div className="bg-white border border-slate-100 shadow-sm rounded-[32px] p-8 sm:p-14 text-center flex flex-col items-center justify-center border border-black/[0.04]">
             <div className="w-16 h-16 rounded-full bg-[#E8F5EC] text-[#1B6B3A] flex items-center justify-center mb-4 shadow-xs">
               <Clock className="w-8 h-8 stroke-[2.2]" aria-hidden="true" />
             </div>
@@ -263,7 +263,7 @@ export const RiwayatClient: React.FC<RiwayatClientProps> = ({ riwayat }) => {
           </div>
         ) : filteredList.length === 0 ? (
           /* Keadaan Filter Kosong */
-          <div className="bg-[#F3F7F4] rounded-[24px] p-8 text-center text-[#6B6B6B] text-sm font-semibold border border-black/[0.04]">
+          <div className="bg-white border border-slate-100 shadow-sm rounded-[24px] p-8 text-center text-[#6B6B6B] text-sm font-semibold border border-black/[0.04]">
             Tidak ada yang cocok.
           </div>
         ) : (
@@ -293,7 +293,7 @@ export const RiwayatClient: React.FC<RiwayatClientProps> = ({ riwayat }) => {
                     <Link
                       key={item.id}
                       href={`/dashboard/riwayat/${item.id}`}
-                      className="bg-[#F3F7F4] hover:bg-[#E8F5EC]/60 border border-black/[0.04] rounded-[24px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-all group select-none min-h-[72px]"
+                      className="bg-white border border-slate-100 shadow-sm hover:bg-slate-50 border border-black/[0.04] rounded-[24px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-all group select-none min-h-[72px]"
                     >
                       {/* Bagian Kiri: Ikon, Nama Bahan & Subtitle Tanggal */}
                       <div className="flex items-center gap-3.5 min-w-0">

@@ -16,6 +16,9 @@ import {
   Bean,
   Wheat,
   Clock,
+  Layers,
+  BookOpen,
+  Sprout,
 } from "lucide-react";
 import type { Profil } from "@/lib/auth-client";
 import type { RingkasanRiwayat, RiwayatItem } from "@/lib/riwayat-types";
@@ -104,20 +107,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const displayRiwayat = filteredRiwayat.slice(0, 4);
 
   return (
-    <div className="flex flex-col gap-8 pb-16 animate-fade-in">
+    <div className="flex flex-col gap-6 sm:gap-7 pb-16 animate-fade-in">
       {/* ─────────────────────────────────────────────────────────────
-          A) BARIS SAPAAN
+          A) BARIS SAPAAN (SESUAI FOTO 1)
          ───────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-full bg-[#E8F5EC] text-[#1B6B3A] flex items-center justify-center shrink-0 shadow-xs">
-            <User className="w-6 h-6 stroke-[2.2]" aria-hidden="true" />
+          <div className="w-11 h-11 rounded-full bg-white border border-slate-200/90 text-slate-700 flex items-center justify-center shrink-0 shadow-xs">
+            <User className="w-5 h-5 stroke-[2]" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
               Halo, {sapaanNama}!
             </h1>
-            <p className="text-xs sm:text-sm text-[#6B6B6B] mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-400 font-medium mt-0.5">
               {subtitleSapaan}
             </p>
           </div>
@@ -125,36 +128,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          B) HERO CARD (FOREST #0F4D2E, ROUNDED 32PX, POLA DAUN SAMAR)
+          B) HERO CARD (FOREST #133E2B DENGAN WATERMARK 2 DAUN SEPERTI FOTO 1)
          ───────────────────────────────────────────────────────────── */}
-      <div className="w-full bg-[#0F4D2E] rounded-[32px] p-6 sm:p-9 text-white relative overflow-hidden shadow-sm">
-        {/* Dekorasi siluet daun sangat samar dekoratif */}
+      <div className="w-full bg-[#133E2B] rounded-[28px] sm:rounded-[32px] p-6 sm:p-9 text-white relative overflow-hidden shadow-sm">
+        {/* Dekorasi outline sepasang daun persis seperti di foto 1 */}
         <div
-          className="absolute right-0 bottom-0 translate-x-1/6 translate-y-1/6 opacity-10 pointer-events-none"
+          className="absolute right-4 -bottom-6 w-52 h-52 sm:w-64 sm:h-64 pointer-events-none select-none text-[#40916C] opacity-30"
           aria-hidden="true"
         >
-          <svg
-            width="320"
-            height="320"
-            viewBox="0 0 200 200"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
+          <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
+            {/* Daun kanan besar */}
             <path
-              d="M100 20C60 20 20 60 20 100C20 140 60 180 100 180C140 180 180 140 180 100C180 60 140 20 100 20Z"
-              stroke="white"
-              strokeWidth="4"
+              d="M75 165 C 55 110, 85 45, 165 25 C 175 80, 155 145, 75 165 Z"
+              stroke="currentColor"
+              strokeWidth="9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
+            {/* Tulang daun kanan */}
             <path
-              d="M100 40C70 40 40 70 40 100C40 130 70 160 100 160C130 160 160 130 160 100C160 70 130 40 100 40Z"
-              stroke="white"
-              strokeWidth="4"
-            />
-            <path
-              d="M60 140C90 110 110 90 140 60"
-              stroke="white"
+              d="M75 165 C 105 125, 135 90, 165 25"
+              stroke="currentColor"
               strokeWidth="6"
               strokeLinecap="round"
+            />
+            {/* Daun kiri kecil */}
+            <path
+              d="M55 175 C 20 135, 30 80, 105 65 C 110 110, 95 155, 55 175 Z"
+              stroke="currentColor"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </svg>
         </div>
@@ -171,7 +175,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
           <Link
             href="/coba-cepat"
-            className="inline-flex items-center gap-2 bg-white text-[#0F4D2E] hover:bg-zinc-100 font-extrabold px-6 py-3.5 rounded-full text-sm shadow-xs transition-all active:scale-95 select-none min-h-[44px]"
+            className="inline-flex items-center gap-2 bg-white text-[#133E2B] hover:bg-slate-50 font-bold px-6 py-3 rounded-full text-sm shadow-xs transition-all active:scale-95 select-none min-h-[44px]"
           >
             <span>Analisis Bahan Baru</span>
             <ArrowRight className="w-4 h-4" />
@@ -180,26 +184,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          C) KALKULATOR CARD (khusus usaha/admin, langsung di bawah hero)
+          C) KALKULATOR CARD (PUTIH BERSIH DENGAN TOMBOL ABU-ABU SESUAI FOTO 1)
          ───────────────────────────────────────────────────────────── */}
       {isUsaha && (
-        <div className="bg-[#E8F5EC] rounded-[28px] p-5 sm:p-6 border-2 border-[#1B6B3A]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl sm:rounded-[24px] p-5 sm:p-6 border border-slate-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-white text-[#1B6B3A] flex items-center justify-center shrink-0 shadow-xs">
-              <Calculator className="w-5 h-5" aria-hidden="true" />
+            <div className="w-11 h-11 rounded-xl sm:rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 shadow-xs">
+              <Calculator className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#0F4D2E]">
+              <h3 className="font-bold text-sm sm:text-base text-slate-800">
                 Kalkulator Mentah vs Olahan
               </h3>
-              <p className="text-xs text-[#1B6B3A]/80 mt-0.5">
-                Bandingkan untung jual mentah dan olah dulu.
+              <p className="text-xs text-slate-500 mt-0.5">
+                Bandingkan untung jual mentah dan olahan dulu.
               </p>
             </div>
           </div>
           <Link
             href="/dashboard/kalkulator"
-            className="inline-flex items-center justify-center gap-2 bg-[#1B6B3A] hover:bg-[#0F4D2E] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full transition-all shrink-0 min-h-[44px]"
+            className="inline-flex items-center justify-center gap-1.5 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-800 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full transition-all shrink-0 min-h-[44px]"
           >
             <span>Buka Kalkulator</span>
             <ArrowRight className="w-4 h-4" />
@@ -208,78 +212,189 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          D) SEARCH PILL
+          D) SEARCH PILL (PUTIH BERSIH SESUAI FOTO 1)
          ───────────────────────────────────────────────────────────── */}
       <div className="relative w-full">
-        <div className="w-full bg-[#F3F7F4] border border-black/[0.04] focus-within:border-[#1B6B3A]/40 focus-within:bg-white rounded-full px-5 py-3 min-h-[48px] flex items-center gap-3 transition-all shadow-xs">
-          <Search className="w-5 h-5 text-[#6B6B6B] shrink-0" aria-hidden="true" />
+        <div className="w-full bg-white border border-slate-200/80 focus-within:border-[#133E2B]/50 focus-within:ring-2 focus-within:ring-[#133E2B]/10 rounded-full px-5 py-3.5 min-h-[48px] flex items-center gap-3 transition-all shadow-xs">
+          <Search className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari riwayat bahan…"
             aria-label="Cari riwayat bahan"
-            className="w-full bg-transparent text-[#111111] placeholder:text-[#6B6B6B] text-sm sm:text-base focus:outline-none"
+            className="w-full bg-transparent text-slate-800 placeholder:text-slate-400 text-sm sm:text-base focus:outline-none"
           />
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          D) DAMPAKMU (3 KARTU SAMA BESAR, 3 KOLOM DI MOBILE)
+          E) FITUR SHORTCUT GRID (FITUR CEPAT DI ATAS DAMPAKMU)
          ───────────────────────────────────────────────────────────── */}
       <div>
-        <h2 className="text-lg font-bold text-[#111111] mb-3">Dampakmu</h2>
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              Akses Cepat Fitur
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Pintasan alat bantu penyelamatan pangan & olahan dapur
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* Card 1: Analisis Cepat */}
+          <Link
+            href="/coba-cepat"
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between"
+          >
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                <Sparkles className="w-5 h-5 stroke-[2.2]" />
+              </div>
+              <h3 className="font-bold text-sm sm:text-base text-slate-800 group-hover:text-[#133E2B] transition-colors">
+                Analisis 1 Bahan
+              </h3>
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                Cek keamanan & ide olahan bahan sisa dapurmu.
+              </p>
+            </div>
+            <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+              <span>Mulai</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </Link>
+
+          {/* Card 2: Multi Bahan */}
+          <Link
+            href="/coba-cepat"
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between"
+          >
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                <Layers className="w-5 h-5 stroke-[2.2]" />
+              </div>
+              <h3 className="font-bold text-sm sm:text-base text-slate-800 group-hover:text-[#133E2B] transition-colors">
+                Multi-Bahan
+              </h3>
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                Racik hingga 5 bahan sisa jadi menu masakan.
+              </p>
+            </div>
+            <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-indigo-700">
+              <span>Kombinasi</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </Link>
+
+          {/* Card 3: Katalog Resep */}
+          <Link
+            href="/katalog"
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between"
+          >
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                <BookOpen className="w-5 h-5 stroke-[2.2]" />
+              </div>
+              <h3 className="font-bold text-sm sm:text-base text-slate-800 group-hover:text-[#133E2B] transition-colors">
+                Katalog Resep
+              </h3>
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                Inspirasi olahan zero-waste nusantara lengkap.
+              </p>
+            </div>
+            <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-amber-700">
+              <span>Jelajahi</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </Link>
+
+          {/* Card 4: Riwayat / Kalkulator */}
+          <Link
+            href={isUsaha ? "/dashboard/kalkulator" : "/dashboard/riwayat"}
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between"
+          >
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                {isUsaha ? (
+                  <Calculator className="w-5 h-5 stroke-[2.2]" />
+                ) : (
+                  <Clock className="w-5 h-5 stroke-[2.2]" />
+                )}
+              </div>
+              <h3 className="font-bold text-sm sm:text-base text-slate-800 group-hover:text-[#133E2B] transition-colors">
+                {isUsaha ? "Kalkulator Usaha" : "Riwayat Dapur"}
+              </h3>
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                {isUsaha
+                  ? "Hitung margin laba jual mentah vs olahan."
+                  : "Pantau catatan penyelamatan bahan sisa."}
+              </p>
+            </div>
+            <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-purple-700">
+              <span>Buka</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </Link>
+        </div>
+      </div>
+
+      {/* ─────────────────────────────────────────────────────────────
+          F) DAMPAKMU (3 KARTU PUTIH BERSIH DENGAN LINGKARAN PASTEL SESUAI FOTO 1)
+         ───────────────────────────────────────────────────────────── */}
+      <div>
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-3">Dampakmu</h2>
         <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-          {/* Kartu 1: Rupiah dihemat */}
-          <div className="bg-[#F3F7F4] rounded-[24px] sm:rounded-[28px] p-3.5 sm:p-5 border border-black/[0.04] flex flex-col justify-between">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#E8F5EC] text-[#1B6B3A] flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
-              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+          {/* Kartu 1: Rupiah dihemat (Lingkaran Biru Muda seperti di Foto 1) */}
+          <div className="bg-white rounded-[22px] sm:rounded-[26px] p-3.5 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
+              <Sprout className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
-              <div className="text-xs sm:text-base md:text-lg font-black text-[#111111] tabular-nums truncate">
+              <div className="text-xs sm:text-base md:text-lg font-black text-slate-900 tabular-nums truncate">
                 {formatRupiah(ringkasan.totalRupiah)}
               </div>
-              <div className="text-[11px] sm:text-xs text-[#6B6B6B] font-medium mt-0.5">
-                dihemat
+              <div className="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
+                nilai hemat
               </div>
             </div>
           </div>
 
-          {/* Kartu 2: Porsi setara */}
-          <div className="bg-[#F3F7F4] rounded-[24px] sm:rounded-[28px] p-3.5 sm:p-5 border border-black/[0.04] flex flex-col justify-between">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#E8F5EC] text-[#1B6B3A] flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
-              <Utensils className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+          {/* Kartu 2: Analisis / Porsi (Lingkaran Lilac / Ungu seperti di Foto 1) */}
+          <div className="bg-white rounded-[22px] sm:rounded-[26px] p-3.5 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
+              <Utensils className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
-              <div className="text-xs sm:text-base md:text-lg font-black text-[#111111] tabular-nums truncate">
+              <div className="text-xs sm:text-base md:text-lg font-black text-slate-900 tabular-nums truncate">
                 {isUsaha ? `${riwayat.length} analisis` : `${ringkasan.totalPorsi} porsi`}
               </div>
-              <div className="text-[11px] sm:text-xs text-[#6B6B6B] font-medium mt-0.5">
+              <div className="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
                 {isUsaha ? "tersimpan" : "setara"}
               </div>
             </div>
           </div>
 
-          {/* Kartu 3: Bahan diselamatkan */}
-          <div className="bg-[#F3F7F4] rounded-[24px] sm:rounded-[28px] p-3.5 sm:p-5 border border-black/[0.04] flex flex-col justify-between">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#E8F5EC] text-[#1B6B3A] flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
-              <Leaf className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+          {/* Kartu 3: Bahan diselamatkan (Lingkaran Kuning / Peach seperti di Foto 1) */}
+          <div className="bg-white rounded-[22px] sm:rounded-[26px] p-3.5 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-2.5 sm:mb-4 shrink-0 shadow-xs">
+              <Leaf className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
-              <div className="text-xs sm:text-base md:text-lg font-black text-[#111111] tabular-nums truncate">
+              <div className="text-xs sm:text-base md:text-lg font-black text-slate-900 tabular-nums truncate">
                 {ringkasan.jumlahBahan} bahan
               </div>
-              <div className="text-[11px] sm:text-xs text-[#6B6B6B] font-medium mt-0.5">
+              <div className="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
                 diselamatkan
               </div>
             </div>
           </div>
         </div>
-
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          E) AKTIVITAS (TOGGLE MINGGU | BULAN & GRAFIK BATANG)
+          G) AKTIVITAS (TOGGLE MINGGU | BULAN & GRAFIK BATANG)
          ───────────────────────────────────────────────────────────── */}
       <AktivitasChart
         mingguan={ringkasan.mingguan}
@@ -287,15 +402,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       />
 
       {/* ─────────────────────────────────────────────────────────────
-          F) RIWAYAT TERAKHIR
+          H) RIWAYAT TERAKHIR (KARTU PUTIH BERSIH, BEBAS KOTAK ABU-ABU)
          ───────────────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-4">
         {/* Header Bagian & Link Lihat Semua */}
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[#111111]">Riwayat Terakhir</h2>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">Riwayat Terakhir</h2>
           <Link
             href="/dashboard/riwayat"
-            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#1B6B3A] hover:text-[#0F4D2E] transition-colors"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#133E2B] hover:text-[#0F4D2E] transition-colors"
           >
             <span>Lihat semua</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -322,10 +437,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 key={chip.key}
                 type="button"
                 onClick={() => setFilterStatus(chip.key)}
-                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold transition-all select-none ${
+                className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold transition-all select-none ${
                   isActive
-                    ? "bg-[#1B6B3A] text-white shadow-xs font-bold"
-                    : "bg-[#F3F7F4] text-[#6B6B6B] hover:text-[#111111] border border-black/[0.04]"
+                    ? "bg-[#133E2B] text-white shadow-xs font-bold"
+                    : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200/80 shadow-xs"
                 }`}
               >
                 {chip.label}
@@ -338,20 +453,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div aria-live="polite">
           {riwayat.length === 0 ? (
             /* Keadaan Awal Kosong Total */
-            <div className="bg-[#F3F7F4] rounded-[32px] p-8 sm:p-12 text-center flex flex-col items-center justify-center border border-black/[0.04]">
-              <div className="w-12 h-12 rounded-full bg-[#E8F5EC] text-[#1B6B3A] flex items-center justify-center mb-3 shadow-xs">
+            <div className="bg-white rounded-[28px] p-8 sm:p-12 text-center flex flex-col items-center justify-center border border-slate-100 shadow-sm">
+              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3 shadow-xs">
                 <Clock className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 className="font-bold text-base text-[#111111] mb-1">
+              <h3 className="font-bold text-base text-slate-900 mb-1">
                 Belum ada riwayat
               </h3>
-              <p className="text-xs sm:text-sm text-[#6B6B6B] max-w-sm mb-5">
+              <p className="text-xs sm:text-sm text-slate-400 max-w-sm mb-5">
                 Simpan analisis bahan sisa dapurmu untuk memantau jejak kebaikan
                 dan dampak lingkungan.
               </p>
               <Link
                 href="/coba-cepat"
-                className="inline-flex items-center gap-2 bg-[#1B6B3A] hover:bg-[#0F4D2E] text-white font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all min-h-[44px]"
+                className="inline-flex items-center gap-2 bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all min-h-[44px] shadow-xs"
               >
                 <span>Analisis Bahan Pertama</span>
                 <ArrowRight className="w-4 h-4" />
@@ -359,7 +474,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           ) : displayRiwayat.length === 0 ? (
             /* Keadaan Filter / Cari Tidak Ada Hasil */
-            <div className="bg-[#F3F7F4] rounded-[24px] p-8 text-center text-[#6B6B6B] text-sm font-semibold border border-black/[0.04]">
+            <div className="bg-white rounded-[22px] p-8 text-center text-slate-500 text-sm font-semibold border border-slate-100 shadow-sm">
               Tidak ada yang cocok.
             </div>
           ) : (
@@ -373,17 +488,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <Link
                     key={item.id}
                     href={`/dashboard/riwayat/${item.id}`}
-                    className="bg-[#F3F7F4] hover:bg-[#E8F5EC]/60 border border-black/[0.04] rounded-[24px] p-4 sm:p-5 flex items-center justify-between gap-3 transition-all group select-none min-h-[64px]"
+                    className="bg-white hover:bg-slate-50 border border-slate-100 shadow-sm rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-3 transition-all group select-none min-h-[64px]"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-11 h-11 rounded-full bg-[#E8F5EC] text-[#1B6B3A] flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="w-11 h-11 rounded-full bg-emerald-50 text-[#133E2B] flex items-center justify-center shrink-0 shadow-xs">
                         <IconKategori className="w-5 h-5" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-bold text-sm sm:text-base text-[#111111] group-hover:text-[#0F4D2E] transition-colors truncate">
+                        <div className="font-bold text-sm sm:text-base text-slate-900 group-hover:text-[#133E2B] transition-colors truncate">
                           {item.nama_bahan}
                         </div>
-                        <div className="text-xs text-[#6B6B6B] mt-0.5 truncate">
+                        <div className="text-xs text-slate-400 mt-0.5 truncate">
                           {item.jumlah} {item.satuan} · {tglSingkat}
                         </div>
                       </div>
@@ -391,7 +506,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                     <div className="flex items-center gap-2 shrink-0">
                       <StatusBadge status={item.keamanan} />
-                      <ChevronRight className="w-4 h-4 text-[#6B6B6B] group-hover:text-[#111111] group-hover:translate-x-0.5 transition-transform" />
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </Link>
                 );

@@ -85,7 +85,7 @@ export const AktivitasChart: React.FC<AktivitasChartProps> = ({
 
       {/* Kartu Grafik */}
       <div
-        className="w-full bg-[#F3F7F4] rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 border border-black/[0.04] relative overflow-hidden"
+        className="w-full bg-white rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 border border-slate-100 shadow-sm relative overflow-hidden"
         role="img"
         aria-label={ariaChartLabel}
       >

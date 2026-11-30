@@ -196,7 +196,7 @@ export const DetailRiwayatClient: React.FC<DetailRiwayatClientProps> = ({
 
         {/* Catatan Tambahan (jika ada) */}
         {hasil.keamanan.catatan && (
-          <div className="p-3.5 rounded-2xl bg-[#F3F7F4] border border-black/[0.04] flex items-start gap-2.5 text-xs sm:text-sm text-[#6B6B6B]">
+          <div className="p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm border border-black/[0.04] flex items-start gap-2.5 text-xs sm:text-sm text-[#6B6B6B]">
             <Info className="w-4 h-4 text-[#1B6B3A] shrink-0 mt-0.5" />
             <span className="leading-relaxed">{hasil.keamanan.catatan}</span>
           </div>
@@ -223,7 +223,7 @@ export const DetailRiwayatClient: React.FC<DetailRiwayatClientProps> = ({
           3) JIKA TIDAK AMAN: KOTAK OUTLINE HITAM (LEWATI IDE OLAHAN)
          ───────────────────────────────────────────────────────────── */}
       {isTidakAman ? (
-        <div className="rounded-[28px] bg-[#F3F7F4] border-2 border-[#111111] p-6 sm:p-7 flex items-start gap-3.5 text-left">
+        <div className="rounded-[28px] bg-white border border-slate-100 shadow-sm border-2 border-[#111111] p-6 sm:p-7 flex items-start gap-3.5 text-left">
           <AlertOctagon className="w-6 h-6 text-[#111111] shrink-0 mt-0.5" />
           <p className="text-sm sm:text-base text-[#111111] font-semibold leading-relaxed">
             Sebaiknya jangan diolah atau dikonsumsi. Buang dengan aman dan cuci
@@ -239,7 +239,7 @@ export const DetailRiwayatClient: React.FC<DetailRiwayatClientProps> = ({
             <h2 className="font-extrabold text-xl sm:text-2xl text-[#111111]">
               Ide Olahan
             </h2>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6B6B6B] bg-[#F3F7F4] px-3 py-1 rounded-full border border-black/[0.04]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#6B6B6B] bg-white border border-slate-100 shadow-sm px-3 py-1 rounded-full border border-black/[0.04]">
               {hasil.ide_olahan.length} pilihan
             </span>
           </div>
@@ -262,7 +262,7 @@ export const DetailRiwayatClient: React.FC<DetailRiwayatClientProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           5) FOOTER KARTU: WAKTU SIMPAN & HAPUS DARI RIWAYAT
          ───────────────────────────────────────────────────────────── */}
-      <div className="mt-4 bg-[#F3F7F4] rounded-[28px] p-5 sm:p-6 border border-black/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="mt-4 bg-white border border-slate-100 shadow-sm rounded-[28px] p-5 sm:p-6 border border-black/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <span className="text-xs sm:text-sm font-semibold text-[#6B6B6B]">
           Disimpan pada {waktuSimpanFormatted}
         </span>

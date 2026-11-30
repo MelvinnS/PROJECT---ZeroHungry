@@ -20,7 +20,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <DashboardLayoutClient role={user.role}>
+    <DashboardLayoutClient role={user.role} profil={user}>
       {children}
     </DashboardLayoutClient>
   );

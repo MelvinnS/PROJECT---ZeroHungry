@@ -14,15 +14,17 @@ import {
   Sprout,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import type { RolePengguna } from "@/lib/auth-client";
+import type { RolePengguna, Profil } from "@/lib/auth-client";
 
 interface DashboardLayoutClientProps {
   role: RolePengguna;
+  profil?: Profil | null;
   children: React.ReactNode;
 }
 
 export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
   role,
+  profil,
   children,
 }) => {
   const pathname = usePathname();
@@ -30,7 +32,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
 
-  // Tutup drawer saat rute berubah (pola resmi React untuk menyelaraskan state saat prop/rute berubah)
+  // Tutup drawer saat rute berubah
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setDrawerOpen(false);
@@ -99,13 +101,28 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
     });
   }
 
+  // Identitas tampilan profil di header sidebar
+  const namaDisplay = (
+    profil?.nama_usaha?.trim() ||
+    profil?.nama?.trim() ||
+    "Pengguna"
+  ).toUpperCase();
+
+  const subDisplay =
+    profil?.tipe_usaha
+      ? `${profil.tipe_usaha} · Dashboard Usaha`
+      : role === "usaha"
+      ? "UMKM · Usaha"
+      : "Rumah Tangga";
+
+  const initial = (namaDisplay || "U")[0];
+
   return (
-    <div className="min-h-screen bg-white text-[#111111] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F8FAF9] text-[#111111] flex flex-col lg:flex-row">
       {/* ─────────────────────────────────────────────────────────────
           1) MOBILE / TABLET TOP BAR (<1024px)
-          Tinggi 64px, putih solid (bukan blur)
          ───────────────────────────────────────────────────────────── */}
-      <header className="lg:hidden h-16 bg-white border-b border-black/[0.06] sticky top-0 z-40 px-4 flex items-center justify-between no-print">
+      <header className="lg:hidden h-16 bg-white border-b border-black/[0.06] sticky top-0 z-40 px-4 flex items-center justify-between no-print shadow-xs">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -117,10 +134,10 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
             <Menu className="w-6 h-6" />
           </button>
           <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#0F4D2E] text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-[#133E2B] text-white flex items-center justify-center shadow-xs">
               <Sprout className="w-4 h-4" />
             </div>
-            <span className="font-extrabold text-[#0F4D2E] text-sm tracking-tight">
+            <span className="font-extrabold text-[#133E2B] text-sm tracking-tight">
               Dari Sisa Jadi Nilai
             </span>
           </Link>
@@ -132,13 +149,12 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
           aria-label="Keluar dari akun"
           className="w-11 h-11 flex items-center justify-center text-[#6B6B6B] hover:text-[#111111] hover:bg-black/5 rounded-full transition-colors"
         >
-          <LogOut className="w-5 h-5" />
+          <LogOut className="w-5 h-5 text-[#F7B731]" />
         </button>
       </header>
 
       {/* ─────────────────────────────────────────────────────────────
           2) MOBILE DRAWER (<1024px)
-          Overlay semi-transparan + drawer meluncur dari kiri (100dvh, rounded-r 32px)
          ───────────────────────────────────────────────────────────── */}
       {drawerOpen && (
         <div
@@ -150,19 +166,19 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
 
       <aside
         id="mobile-drawer"
-        className={`fixed top-0 left-0 bottom-0 z-50 w-[80%] max-w-[320px] h-[100dvh] bg-[#0F4D2E] rounded-r-[32px] p-6 flex flex-col justify-between shadow-2xl transition-transform duration-300 ease-out lg:hidden no-print ${
+        className={`fixed top-0 left-0 bottom-0 z-50 w-[80%] max-w-[320px] h-[100dvh] bg-[#133E2B] rounded-r-[32px] p-6 flex flex-col justify-between shadow-2xl transition-transform duration-300 ease-out lg:hidden no-print ${
           drawerOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
         }`}
         aria-label="Menu navigasi samping"
       >
         <div>
-          {/* Header Drawer: Logo & Tombol Tutup */}
-          <div className="flex items-center justify-between pb-6 border-b border-white/10">
+          {/* Header Drawer & Tombol Tutup */}
+          <div className="flex items-center justify-between pb-5 border-b border-white/10">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-white text-[#0F4D2E] flex items-center justify-center shadow-xs">
-                <Sprout className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-full bg-white text-[#133E2B] flex items-center justify-center shadow-xs">
+                <Sprout className="w-4 h-4" />
               </div>
-              <span className="font-extrabold text-white text-base tracking-tight">
+              <span className="font-extrabold text-white text-sm tracking-tight">
                 Dari Sisa Jadi Nilai
               </span>
             </div>
@@ -170,14 +186,27 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Tutup menu"
-              className="w-10 h-10 flex items-center justify-center text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors"
+              className="w-9 h-9 flex items-center justify-center text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
+          {/* Profil Ringkas Mobile */}
+          <div className="pt-6 pb-6 flex flex-col items-center text-center">
+            <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-md mb-3">
+              {initial}
+            </div>
+            <div className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2">
+              {namaDisplay}
+            </div>
+            <div className="text-white/60 text-xs mt-0.5 truncate max-w-full px-2">
+              {subDisplay}
+            </div>
+          </div>
+
           {/* Navigasi Mobile */}
-          <nav className="mt-6 flex flex-col gap-2">
+          <nav className="mt-2 flex flex-col gap-2">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -185,13 +214,17 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
                   key={item.href}
                   href={item.href}
                   onClick={() => setDrawerOpen(false)}
-                  className={`min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-sm font-semibold transition-all ${
+                  className={`min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all ${
                     item.isActive
-                      ? "bg-white text-[#1B6B3A] shadow-xs"
+                      ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm font-black"
                       : "text-white/85 hover:text-white hover:bg-white/10"
                   }`}
                 >
-                  <Icon className="w-5 h-5 shrink-0" />
+                  <Icon
+                    className={`w-5 h-5 shrink-0 ${
+                      item.isActive ? "text-[#133E2B]" : "text-[#F7B731]"
+                    }`}
+                  />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -204,61 +237,108 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
           <button
             type="button"
             onClick={handleSignOut}
-            className="w-full min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-sm font-semibold text-white/85 hover:text-white hover:bg-white/10 transition-colors"
+            className="w-full min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider text-white/85 hover:text-white hover:bg-white/10 transition-colors"
           >
-            <LogOut className="w-5 h-5 shrink-0" />
+            <LogOut className="w-5 h-5 shrink-0 text-[#F7B731]" />
             <span>Keluar</span>
           </button>
         </div>
       </aside>
 
       {/* ─────────────────────────────────────────────────────────────
-          3) DESKTOP SIDEBAR MELAYANG (≥1024px)
-          Lebar 240px, forest #0F4D2E, rounded 32px, sticky tinggi layar
+          3) DESKTOP SIDEBAR (≥1024px) — KONSEP FOTO 2
+          Warna tema: Forest Green #133E2B
+          Header profil: Lingkaran avatar + ring aksen gold + Nama + Subtitle
+          Active item: Cutout tab melengkung (concave inverted radius)
+          Icons: Emas/Amber (#F7B731), label uppercase bold
          ───────────────────────────────────────────────────────────── */}
-      <div className="hidden lg:block w-[260px] shrink-0 p-4 sticky top-0 h-screen no-print">
-        <aside className="w-[240px] h-full bg-[#0F4D2E] rounded-[32px] p-5 flex flex-col justify-between shadow-sm">
+      <div className="hidden lg:block w-[240px] xl:w-[260px] shrink-0 sticky top-0 h-screen no-print bg-[#133E2B]">
+        <aside className="w-full h-full flex flex-col justify-between py-8">
           <div>
-            {/* Logo Brand */}
-            <div className="flex items-center gap-3 px-1 pt-1 mb-8">
-              <div className="w-9 h-9 rounded-full bg-white text-[#0F4D2E] flex items-center justify-center shrink-0 shadow-xs">
-                <Sprout className="w-5 h-5" />
+            {/* Header Profil Sesuai Konsep Foto 2 */}
+            <div className="flex flex-col items-center text-center px-4 mb-8">
+              {/* Avatar dengan cincin aksen gold */}
+              <div className="relative mb-3">
+                <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-lg">
+                  {initial}
+                </div>
               </div>
-              <span className="font-extrabold text-white text-sm tracking-tight leading-tight">
-                Dari Sisa Jadi Nilai
-              </span>
+
+              {/* Nama Pengguna Bold Uppercase */}
+              <h2 className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2 leading-snug">
+                {namaDisplay}
+              </h2>
+
+              {/* Subtitle / Email Info */}
+              <p className="text-white/60 text-[11px] font-medium tracking-tight mt-1 truncate max-w-full px-2">
+                {subDisplay}
+              </p>
             </div>
 
-            {/* Menu Navigasi Desktop */}
-            <nav className="flex flex-col gap-2">
+            {/* Menu Navigasi Sesuai Konsep Foto 2 (Cutout Tab Melengkung) */}
+            <nav className="flex flex-col gap-1.5 pl-4">
               {navItems.map((item) => {
                 const Icon = item.icon;
+                const isActive = item.isActive;
+
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`min-h-[44px] px-4 py-2.5 rounded-full flex items-center gap-3 text-sm font-semibold transition-all select-none ${
-                      item.isActive
-                        ? "bg-white text-[#1B6B3A] shadow-xs"
-                        : "text-white/85 hover:text-white hover:bg-white/10"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
+                  <div key={item.href} className="relative">
+                    {/* SVG Kurva Cekung Atas (Hanya saat Aktif) */}
+                    {isActive && (
+                      <svg
+                        className="absolute -top-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M16 0 A 16 16 0 0 0 0 16 H 16 V 0 Z" />
+                      </svg>
+                    )}
+
+                    {/* Tombol Item Navigasi */}
+                    <Link
+                      href={item.href}
+                      className={`relative min-h-[50px] px-5 py-3 rounded-l-[30px] flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all select-none ${
+                        isActive
+                          ? "bg-[#F8FAF9] text-[#133E2B] shadow-xs"
+                          : "text-white/85 hover:text-white hover:bg-white/5"
+                      }`}
+                    >
+                      <Icon
+                        className={`w-5 h-5 shrink-0 transition-colors ${
+                          isActive
+                            ? "text-[#133E2B] stroke-[2.4]"
+                            : "text-[#F7B731] stroke-[2]"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+
+                    {/* SVG Kurva Cekung Bawah (Hanya saat Aktif) */}
+                    {isActive && (
+                      <svg
+                        className="absolute -bottom-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M16 16 A 16 16 0 0 1 0 0 H 16 V 16 Z" />
+                      </svg>
+                    )}
+                  </div>
                 );
               })}
             </nav>
           </div>
 
           {/* Tombol Keluar di Bawah */}
-          <div className="pt-4 border-t border-white/10">
+          <div className="px-6 pt-4 border-t border-white/10">
             <button
               type="button"
               onClick={handleSignOut}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-full flex items-center gap-3 text-sm font-semibold text-white/85 hover:text-white hover:bg-white/10 transition-colors select-none"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-full flex items-center gap-3 text-xs font-extrabold uppercase tracking-wider text-white/80 hover:text-white hover:bg-white/10 transition-colors select-none"
             >
-              <LogOut className="w-4 h-4 shrink-0" />
+              <LogOut className="w-4 h-4 shrink-0 text-[#F7B731]" />
               <span>Keluar</span>
             </button>
           </div>
@@ -267,7 +347,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
 
       {/* ─────────────────────────────────────────────────────────────
           4) AREA KONTEN UTAMA (KANAN)
-          Latar putih, max-w-5xl
+          Background #F8FAF9 yang menyatu dengan active tab
          ───────────────────────────────────────────────────────────── */}
       <main className="flex-1 min-w-0 max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 pb-24 md:pb-12">
         {children}
