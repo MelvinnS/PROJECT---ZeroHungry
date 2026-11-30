@@ -191,7 +191,7 @@ export function CulinaryMapPage() {
     }
   }, [provinces]);
 
-  const selectProvince = (slug: string, openDetailTab = true) => {
+  const selectProvince = (slug: string, openDetailTab = false) => {
     setSelectedSlug(slug);
     setVisibleDishesCount(5);
     if (openDetailTab) setRightTab("daerah");
@@ -357,7 +357,7 @@ export function CulinaryMapPage() {
               className="h-[34px] px-3.5 text-[12px] whitespace-nowrap"
             >
               <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Edit Daerah</span>
+              <span>Ubah Daerah</span>
             </GlassButton>
             <GlassButton
               variant="primary"

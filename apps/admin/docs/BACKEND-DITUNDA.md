@@ -18,6 +18,6 @@ Dokumen ini mencatat seluruh fitur yang secara alami membutuhkan server/backend 
 - Penyimpanan dokumen legalitas mitra (NIB, sertifikat laik higiene) di object storage terenkripsi dengan signed URL.
 - Pengiriman notifikasi massal ke aplikasi pengguna (push/email) dan penyimpanan audit log append-only di server.
 
-## Berita Kuliner & Pangan (Tahap 8)
-- Di Mode Demo, panel `"Berita Terkini"` mengambil RSS publik ANTARA News langsung dari browser melalui `api.rss2json.com` (CORS aktif, tanpa kunci rahasia, cache localStorage 5 menit).
-- Untuk produksi, agregasi multi-sumber berita (RSS nasional & daerah, GDELT, deduplikasi, rate limiting, dan cache CDN) harus dipindahkan ke layanan agregator server.
+## Berita Kuliner & Pangan (Bagian 6)
+- Di Mode Demo, panel `"Berita Kuliner & Pangan"` mengambil umpan RSS kuliner publik (Detik Food RSS, Google News RSS Kuliner Indonesia, ANTARA Lifestyle) langsung dari peramban melalui `api.rss2json.com` (CORS aktif, tanpa kunci rahasia), dengan penyaring relevansi positif/negatif, tabel alias 38 provinsi (`lib/data/province-aliases.ts`), deduplikasi, cache terpisah per provinsi TTL 5 menit, dan fallback kurasi daerah transparan saat RSS provinsi dibatasi rate-limit.
+- Untuk produksi, agregasi multi-sumber berita (RSS nasional & 38 provinsi, GDELT, deduplikasi, rate limiting, dan cache CDN) harus dipindahkan ke layanan agregator server.

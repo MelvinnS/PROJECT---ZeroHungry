@@ -59,3 +59,9 @@ Ringkas: 7 file / 711 baris kode mati & duplikat dihapus; utilitas format disatu
 - Merapikan toolbar filter menjadi 1 baris lega (`Cari judul atau kontributor` lebar 326px tidak terpotong + `Kategori Surplus` + `Urutkan`).
 - Mengubah tab ke gaya garis-bawah (`Semua Resep | Moderasi Kiriman [aktif] | Pedoman Kurasi`) yang sinkron dengan rute aktif.
 - Verifikasi screenshot 1440: 0 cacat visual, 0 overflow, 0 error.
+
+### Bagian 6 — Peta Kuliner: Berita Nasional vs Provinsi Terpilih (`/admin/peta-kuliner`)
+- Menguji nyata sumber RSS/GDELT dari peramban: Detik Food RSS & Google News RSS Kuliner Indonesia (HTTP 200, CORS aktif, 100% kuliner), ANTARA Lifestyle (HTTP 200, disaring ketat).
+- Menambahkan tabel alias 38 provinsi (`lib/data/province-aliases.ts`), penyaring relevansi positif/negatif (`scoreCulinaryRelevance`), deduplikasi (`deduplicateNews`), cache terpisah per provinsi TTL 5 menit (`getNewsCacheKey`), dan fallback kurasi daerah transparan.
+- Memperbarui `CulinaryNewsPanel.tsx` (2 tab `"Nasional"` vs `"<Provinsi Terpilih>"`, crossfade 200ms, lencana `Kuliner`/`Pangan`/`Limbah Pangan`, thumbnail 72px) dan menjaga tab berita aktif saat klik provinsi di peta; mencatat agregator server di `docs/BACKEND-DITUNDA.md`.
+- Verifikasi screenshot 1440 Jawa Timur vs Jawa Tengah: berita berbeda & 100% kuliner, 0 overflow, 0 error.
