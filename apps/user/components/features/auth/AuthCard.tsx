@@ -3,7 +3,6 @@
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Sprout,
   ArrowRight,
   Eye,
   EyeOff,
@@ -12,6 +11,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
 import { terjemahAuthError } from "@/lib/auth-client";
 import { Button } from "@/components/ui/Button";
@@ -208,14 +208,11 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   return (
     <div className="w-full max-w-md mx-auto">
       <div className="bg-surface rounded-[28px] border border-black/[0.06] p-6 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
-        {/* Logo Bulat & Identitas Aplikasi */}
+        {/* Logo & Identitas Aplikasi */}
         <div className="flex flex-col items-center mb-6 text-center">
-          <div className="w-12 h-12 rounded-full bg-primary-soft text-primary flex items-center justify-center mb-2.5 shadow-xs">
-            <Sprout className="w-6 h-6 stroke-[2]" />
+          <div className="mb-3">
+            <Logo width={160} height={50} />
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-primary mb-1">
-            Dari Sisa Jadi Nilai
-          </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight mb-1.5">
             Selamat Datang
           </h1>

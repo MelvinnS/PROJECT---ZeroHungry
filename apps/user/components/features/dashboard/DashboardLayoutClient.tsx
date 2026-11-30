@@ -196,9 +196,7 @@ function DashboardLayoutInner({
         <div>
           {/* Header Drawer & Tombol Tutup */}
           <div className="flex items-center justify-between pb-5 border-b border-white/10">
-            <div className="bg-white/95 px-3 py-1.5 rounded-xl flex items-center shadow-sm">
-              <Logo width={100} height={30} />
-            </div>
+            <Logo width={110} height={34} />
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
@@ -279,9 +277,7 @@ function DashboardLayoutInner({
           <div>
             {/* Logo di atas sidebar desktop */}
             <div className="px-5 mb-6">
-              <div className="bg-white/95 px-3 py-2 rounded-xl inline-flex items-center shadow-sm">
-                <Logo width={110} height={34} />
-              </div>
+              <Logo width={120} height={38} />
             </div>
 
             {/* Header Profil */}

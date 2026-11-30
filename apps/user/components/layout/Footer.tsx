@@ -10,9 +10,7 @@ export const Footer: React.FC = () => (
         {/* Kolom 1: Logo + Deskripsi */}
         <div className="col-span-2 md:col-span-1">
           <div className="mb-3">
-            <div className="inline-block bg-white rounded-xl px-3 py-1.5 shadow-xs">
-              <Logo width={120} height={36} />
-            </div>
+            <Logo width={130} height={40} />
           </div>
           <p className="text-white/70 text-xs sm:text-sm leading-relaxed max-w-[200px]">
             Platform pengolahan pangan cerdas untuk mengurangi sisa makanan.

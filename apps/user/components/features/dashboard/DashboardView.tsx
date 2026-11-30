@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   User,
   Search,
@@ -75,15 +76,49 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   initialTab,
   initialMode,
 }) => {
-  // Tentukan view aktif awal berdasarkan query param dari server
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentTabFromUrl = searchParams.get("tab");
+  const currentModeFromUrl = searchParams.get("mode");
+
+  // Tentukan view aktif awal berdasarkan URL search params atau initialTab
   const resolvedInitialView: ActiveView =
-    initialTab === "analisis"
+    (currentTabFromUrl === "analisis" || initialTab === "analisis")
       ? "analisis"
-      : initialTab === "katalog"
+      : (currentTabFromUrl === "katalog" || initialTab === "katalog")
       ? "katalog"
       : "ikhtisar";
 
   const [activeView, setActiveView] = useState<ActiveView>(resolvedInitialView);
+  const [cepatMode, setCepatMode] = useState<"single" | "multi">(
+    currentModeFromUrl === "multi" || initialMode === "multi" ? "multi" : "single"
+  );
+
+  // Selalu sinkronkan activeView saat tab di searchParams berubah (misal dari sidebar click)
+  useEffect(() => {
+    if (currentTabFromUrl === "analisis") {
+      setActiveView("analisis");
+      if (currentModeFromUrl === "multi") setCepatMode("multi");
+      else if (currentModeFromUrl === "single") setCepatMode("single");
+    } else if (currentTabFromUrl === "katalog") {
+      setActiveView("katalog");
+    } else if (!currentTabFromUrl || currentTabFromUrl === "ikhtisar") {
+      setActiveView("ikhtisar");
+    }
+  }, [currentTabFromUrl, currentModeFromUrl]);
+
+  const handleSwitchView = (view: ActiveView, mode: "single" | "multi" = "single") => {
+    setActiveView(view);
+    setCepatMode(mode);
+    if (view === "analisis") {
+      router.push(`/dashboard?tab=analisis${mode === "multi" ? "&mode=multi" : ""}`);
+    } else if (view === "katalog") {
+      router.push(`/dashboard?tab=katalog`);
+    } else {
+      router.push(`/dashboard`);
+    }
+  };
+
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<
     "semua" | "aman" | "waspada" | "tidak_aman"
@@ -101,10 +136,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const tipePengguna: "usaha" | "rumah_tangga" = isUsaha
     ? "usaha"
     : "rumah_tangga";
-
-  // Mode awal CobaCepat jika datang dari initialMode
-  const initialCepatMode: "single" | "multi" =
-    initialMode === "multi" ? "multi" : "single";
 
   // Filter daftar riwayat secara live
   const filteredRiwayat = useMemo(() => {
@@ -133,8 +164,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Tombol Kembali */}
         <button
           type="button"
-          onClick={() => setActiveView("ikhtisar")}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#133E2B] hover:text-[#0F4D2E] transition-colors self-start min-h-[40px] px-1 -ml-1"
+          onClick={() => handleSwitchView("ikhtisar")}
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#133E2B] hover:text-[#0F4D2E] transition-colors self-start min-h-[40px] px-1 -ml-1 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Kembali ke Dashboard</span>
@@ -142,9 +173,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
           <CobaCepatClient
+            key={cepatMode}
             isLoggedIn={true}
             tipePengguna={tipePengguna}
-            initialMode={initialCepatMode}
+            initialMode={cepatMode}
           />
         </div>
       </div>
@@ -158,8 +190,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Tombol Kembali */}
         <button
           type="button"
-          onClick={() => setActiveView("ikhtisar")}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#133E2B] hover:text-[#0F4D2E] transition-colors self-start min-h-[40px] px-1 -ml-1"
+          onClick={() => handleSwitchView("ikhtisar")}
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#133E2B] hover:text-[#0F4D2E] transition-colors self-start min-h-[40px] px-1 -ml-1 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Kembali ke Dashboard</span>
@@ -239,8 +271,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
           <button
             type="button"
-            onClick={() => setActiveView("analisis")}
-            className="inline-flex items-center gap-2 bg-white text-[#133E2B] hover:bg-slate-50 font-bold px-6 py-3 rounded-full text-sm shadow-sm transition-all active:scale-95 select-none min-h-[44px]"
+            onClick={() => handleSwitchView("analisis", "single")}
+            className="inline-flex items-center gap-2 bg-white text-[#133E2B] hover:bg-slate-50 font-bold px-6 py-3 rounded-full text-sm shadow-sm transition-all active:scale-95 select-none min-h-[44px] cursor-pointer"
           >
             <span>Analisis Bahan Baru</span>
             <ArrowRight className="w-4 h-4" />
@@ -313,8 +345,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Card 1: Analisis 1 Bahan */}
           <button
             type="button"
-            onClick={() => setActiveView("analisis")}
-            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left"
+            onClick={() => handleSwitchView("analisis", "single")}
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left cursor-pointer"
           >
             <div>
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -336,8 +368,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Card 2: Multi Bahan */}
           <button
             type="button"
-            onClick={() => setActiveView("analisis")}
-            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left"
+            onClick={() => handleSwitchView("analisis", "multi")}
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left cursor-pointer"
           >
             <div>
               <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -359,8 +391,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Card 3: Katalog Resep */}
           <button
             type="button"
-            onClick={() => setActiveView("katalog")}
-            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left"
+            onClick={() => handleSwitchView("katalog")}
+            className="bg-white rounded-[22px] p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all group flex flex-col justify-between text-left cursor-pointer"
           >
             <div>
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -534,8 +566,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </p>
               <button
                 type="button"
-                onClick={() => setActiveView("analisis")}
-                className="inline-flex items-center gap-2 bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all min-h-[44px] shadow-sm"
+                onClick={() => handleSwitchView("analisis", "single")}
+                className="inline-flex items-center gap-2 bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all min-h-[44px] shadow-sm cursor-pointer"
               >
                 <span>Analisis Bahan Pertama</span>
                 <ArrowRight className="w-4 h-4" />
