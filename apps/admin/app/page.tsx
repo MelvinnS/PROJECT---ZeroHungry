@@ -11,14 +11,17 @@ import { ExportRecapModal } from "@/components/features/dashboard/ExportRecapMod
 import { IngredientFormModal } from "@/components/features/ingredients/IngredientFormModal";
 import { GlassDrawer } from "@/components/ui/GlassDrawer";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { SectionCard, SemanticBadge } from "@/components/ui/AdminSystem";
 import { useAdminStore, type GlobalPeriod } from "@/lib/admin-store";
+import { computeStatsForPeriod } from "@/lib/period-metrics";
 import {
   formatNumberID,
   type AdminRoute,
   type GrowthPoint,
   type StatCardData,
 } from "@/lib/dashboard-data";
-import { ArrowRight, Calendar } from "lucide-react";
+import { AlertCircle, ArrowRight, Calendar, ClipboardCheck, ShieldAlert, UserCheck } from "lucide-react";
+import Link from "next/link";
 
 const PERIOD_CHIPS: { id: GlobalPeriod; label: string; comparison: string }[] = [
   { id: "7d", label: "7 Hari", comparison: "7 hari sebelumnya" },
@@ -102,6 +105,11 @@ export default function AdminHomePage() {
   const activePeriodMeta =
     PERIOD_CHIPS.find((p) => p.id === globalPeriod) ?? PERIOD_CHIPS[1];
 
+  const { stats: periodStats, config: periodConfig } = computeStatsForPeriod(
+    stats,
+    globalPeriod
+  );
+
   const statDetail = drilldownStat ? getStatBreakdown(drilldownStat) : null;
 
   return (
@@ -138,17 +146,83 @@ export default function AdminHomePage() {
           style={{ "--enter-index": 1 } as React.CSSProperties}
         >
           <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-[14px]">
-            {stats.map((stat) => (
+            {periodStats.map((stat) => (
               <div
                 key={stat.id}
                 className="cursor-pointer"
                 onClick={() => setDrilldownStat(stat)}
               >
-                <StatCard stat={stat} />
+                <StatCard stat={stat} periodLabel={periodConfig.compareLabel} />
               </div>
             ))}
           </div>
         </section>
+
+        {/* Pusat Kerja Harian Admin: Perlu Tindakan */}
+        <SectionCard
+          title="Perlu Tindakan Hari Ini"
+          description={`Ringkasan antrean prioritas dan SLA operasional (${periodConfig.label} • Data contoh)`}
+          rightSlot={
+            <SemanticBadge tone="warning">4 antrean aktif</SemanticBadge>
+          }
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[12px]">
+            {[
+              {
+                title: "Antrean Moderasi Resep",
+                count: "6 resep",
+                note: "2 mendekati batas SLA 24 jam",
+                tone: "warning" as const,
+                href: "/admin/resep/moderasi",
+                icon: ClipboardCheck,
+              },
+              {
+                title: "Verifikasi Mitra Tertunda",
+                count: "4 usaha",
+                note: "Menunggu tinjauan NIB & higiene",
+                tone: "info" as const,
+                href: "/admin/pengguna",
+                icon: UserCheck,
+              },
+              {
+                title: "Laporan Keamanan Pangan",
+                count: "2 laporan",
+                note: "Perlu verifikasi kurator",
+                tone: "danger" as const,
+                href: "/admin/reports",
+                icon: ShieldAlert,
+              },
+              {
+                title: "SLA Terlewat (>48 Jam)",
+                count: "1 tiket",
+                note: "Prioritas tindak lanjut segera",
+                tone: "danger" as const,
+                href: "/admin/reports",
+                icon: AlertCircle,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  className="group flex flex-col justify-between gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--bg-soft)]/70 p-3 hover:border-[#1E6B43]/50 hover:bg-[var(--mint-50)]/60 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <Icon className="h-4 w-4 text-[#1E6B43] shrink-0" aria-hidden="true" />
+                    <SemanticBadge tone={item.tone}>{item.count}</SemanticBadge>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-ink group-hover:text-[#1E6B43]">
+                      {item.title}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted">{item.note}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </SectionCard>
 
         <ImpactBanner onViewReport={() => setExportOpen(true)} />
 

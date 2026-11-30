@@ -20,3 +20,10 @@ Ringkas: 7 file / 711 baris kode mati & duplikat dihapus; utilitas format disatu
 - Menambahkan token tunggal spasi (`4/8/12/16/24`), bayangan 2 tingkat (`--shadow-sm`, `--shadow-md`), dan warna semantik terang/gelap (`--sem-success/warn/danger/info`) pada `app/globals.css`.
 - Membangun paket komponen standar `components/ui/AdminSystem.tsx`: `SectionCard`, `MetricCard`, `SemanticBadge`, `FilterBar`, `FormField`, `FloatingBulkBar`, `AdminEmptyState`, dan `AdminErrorState`.
 - Seluruh halaman Bagian 3 menggunakan komponen ini secara seragam (1 aksi primer hijau + 1 sekunder outline, kepadatan kompak, responsif 360/768/1440, mode gelap).
+
+## Bagian 3 — Kelengkapan Fitur Admin (0 Halaman Kosong / ComingSoon)
+- **Dasbor (`app/page.tsx`)**: Filter periode global (`7 Hari / 30 Hari / Kuartal Ini / Kustom`) terhubung ke `lib/period-metrics.ts` dan mengubah 4 kartu ringkasan + periode pembanding; ditambahkan panel `"Perlu Tindakan Hari Ini"` (antrean moderasi, verifikasi mitra, laporan keamanan pangan, SLA terlewat).
+- **Tantangan & Lencana (`gamification/page.tsx`)**: Buat/aktifkan tantangan, kelola lencana, papan peringkat kontributor, pratinjau sisi pengguna (adapter localStorage + audit log).
+- **Laporan & Analitik (`analytics/page.tsx`)**: 4 metrik dampak (`kg`, `Rp`, `porsi`, `Ton CO₂e`), filter periode + `WilayahPicker` multi-pilih, grafik interaktif, rincian per provinsi, ekspor CSV, Cetak/PDF, dan jadwal laporan (simulasi).
+- **Pengaturan (`settings/page.tsx`)**: Organisasi, Preferensi Tampilan Kompak/Nyaman, Keamanan Global 2FA/idle, Ekspor/Reset Data Demo, Tentang/Versi, dan Pusat Bantuan/Pintasan Keyboard.
+- **Laporan Pengguna (`reports/page.tsx`)**, **Notifikasi & Siaran (`notifications/page.tsx`)**, **Monitoring AI (`ai-monitoring/page.tsx`)**, dan **Editor Halaman Depan (`landing-editor/page.tsx`)**: seluruh halaman fungsional di Mode Demo; `ComingSoon.tsx` dihapus permanen (0 halaman kosong).

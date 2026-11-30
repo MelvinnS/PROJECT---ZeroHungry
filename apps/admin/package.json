@@ -9,7 +9,7 @@
     "lint": "eslint",
     "lint:i18n": "npx tsx --tsconfig tsconfig.json scripts/lint-i18n.ts",
     "typecheck": "tsc --noEmit",
-    "test": "npx tsx --tsconfig tsconfig.json --test __tests__/admin-ui.test.ts __tests__/phone-and-wilayah.test.ts __tests__/ingredients-categories.test.ts __tests__/culinary-news.test.ts",
+    "test": "npx tsx --tsconfig tsconfig.json --test __tests__/admin-ui.test.ts __tests__/phone-and-wilayah.test.ts __tests__/ingredients-categories.test.ts __tests__/culinary-news.test.ts __tests__/design-system-and-period.test.ts",
     "audit:overflow": "npx tsx --tsconfig tsconfig.json scripts/audit-overflow.ts",
     "verify:visual": "npx tsx --tsconfig tsconfig.json scripts/visual-verify.ts"
   },
