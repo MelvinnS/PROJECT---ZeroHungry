@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { ChefHat } from "lucide-react";
 
@@ -19,11 +19,8 @@ export const FoodImage: React.FC<FoodImageProps> = ({
   priority = false,
   className = "",
 }) => {
-  const [hasError, setHasError] = useState(false);
-
-  useEffect(() => {
-    setHasError(false);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const hasError = failedSrc === src;
 
   if (hasError || !src) {
     return (
@@ -49,7 +46,7 @@ export const FoodImage: React.FC<FoodImageProps> = ({
       fill
       sizes={sizes}
       priority={priority}
-      onError={() => setHasError(true)}
+      onError={() => setFailedSrc(src)}
       className={`object-cover ${className}`}
     />
   );

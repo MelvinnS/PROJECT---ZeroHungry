@@ -7,6 +7,8 @@ import {
   LayoutGrid,
   BarChart2,
   BookOpen,
+  BookOpenText,
+  ClipboardCheck,
   History,
   Calculator,
   LogOut,
@@ -105,6 +107,12 @@ function DashboardLayoutInner({
       isActive: pathname === "/dashboard" && currentTab === "katalog",
     },
     {
+      label: "Resep Saya",
+      href: "/dashboard/resep",
+      icon: BookOpenText,
+      isActive: pathname.startsWith("/dashboard/resep"),
+    },
+    {
       label: "Riwayat",
       href: "/dashboard/riwayat",
       icon: History,
@@ -118,6 +126,15 @@ function DashboardLayoutInner({
       href: "/dashboard/kalkulator",
       icon: Calculator,
       isActive: pathname.startsWith("/dashboard/kalkulator"),
+    });
+  }
+
+  if (role === "admin") {
+    navItems.push({
+      label: "Moderasi Resep",
+      href: "/dashboard/admin/resep",
+      icon: ClipboardCheck,
+      isActive: pathname.startsWith("/dashboard/admin/resep"),
     });
   }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
@@ -78,38 +78,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const currentTabFromUrl = searchParams.get("tab");
-  const currentModeFromUrl = searchParams.get("mode");
+  const currentTabFromUrl = searchParams.get("tab") ?? initialTab ?? null;
+  const currentModeFromUrl = searchParams.get("mode") ?? initialMode ?? null;
 
-  // Tentukan view aktif awal berdasarkan URL search params atau initialTab
-  const resolvedInitialView: ActiveView =
-    (currentTabFromUrl === "analisis" || initialTab === "analisis")
+  const activeView: ActiveView =
+    currentTabFromUrl === "analisis"
       ? "analisis"
-      : (currentTabFromUrl === "katalog" || initialTab === "katalog")
+      : currentTabFromUrl === "katalog"
       ? "katalog"
       : "ikhtisar";
 
-  const [activeView, setActiveView] = useState<ActiveView>(resolvedInitialView);
-  const [cepatMode, setCepatMode] = useState<"single" | "multi">(
-    currentModeFromUrl === "multi" || initialMode === "multi" ? "multi" : "single"
-  );
-
-  // Selalu sinkronkan activeView saat tab di searchParams berubah (misal dari sidebar click)
-  useEffect(() => {
-    if (currentTabFromUrl === "analisis") {
-      setActiveView("analisis");
-      if (currentModeFromUrl === "multi") setCepatMode("multi");
-      else if (currentModeFromUrl === "single") setCepatMode("single");
-    } else if (currentTabFromUrl === "katalog") {
-      setActiveView("katalog");
-    } else if (!currentTabFromUrl || currentTabFromUrl === "ikhtisar") {
-      setActiveView("ikhtisar");
-    }
-  }, [currentTabFromUrl, currentModeFromUrl]);
+  const cepatMode: "single" | "multi" =
+    currentModeFromUrl === "multi" ? "multi" : "single";
 
   const handleSwitchView = (view: ActiveView, mode: "single" | "multi" = "single") => {
-    setActiveView(view);
-    setCepatMode(mode);
     if (view === "analisis") {
       router.push(`/dashboard?tab=analisis${mode === "multi" ? "&mode=multi" : ""}`);
     } else if (view === "katalog") {
