@@ -15,7 +15,13 @@ import { Reveal } from "@/components/ui/Reveal";
 const INITIAL_VISIBLE_COUNT = 8;
 const LOAD_MORE_STEP = 4;
 
-export const KatalogClient: React.FC = () => {
+interface KatalogClientProps {
+  items?: Olahan[];
+}
+
+export const KatalogClient: React.FC<KatalogClientProps> = ({
+  items = OLAHAN,
+}) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] =
     useState<KategoriFilter>("Semua");
@@ -52,7 +58,7 @@ export const KatalogClient: React.FC = () => {
   const filteredOlahan = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    return OLAHAN.filter((item: Olahan) => {
+    return items.filter((item: Olahan) => {
       // Kategori filter
       if (
         selectedCategory !== "Semua" &&
@@ -61,18 +67,27 @@ export const KatalogClient: React.FC = () => {
         return false;
       }
 
-      // Search query filter (nama, bahanSumber, deskripsi, atau bahan)
+      // Search query filter (nama, bahanSumber, deskripsi, bahan, atau pembuat)
       if (q) {
         const matchNama = item.nama.toLowerCase().includes(q);
         const matchSumber = item.bahanSumber.toLowerCase().includes(q);
         const matchDeskripsi = item.deskripsi.toLowerCase().includes(q);
         const matchBahan = item.bahan.some((b) => b.toLowerCase().includes(q));
-        return matchNama || matchSumber || matchDeskripsi || matchBahan;
+        const matchPembuat = item.pembuat?.nama
+          ? item.pembuat.nama.toLowerCase().includes(q)
+          : false;
+        return (
+          matchNama ||
+          matchSumber ||
+          matchDeskripsi ||
+          matchBahan ||
+          matchPembuat
+        );
       }
 
       return true;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [items, searchQuery, selectedCategory]);
 
   const visibleOlahan = filteredOlahan.slice(0, visibleCount);
   const hasMore = visibleCount < filteredOlahan.length;

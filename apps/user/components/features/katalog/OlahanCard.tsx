@@ -31,12 +31,24 @@ export const OlahanCard: React.FC<OlahanCardProps> = ({ olahan }) => {
 
       {/* Konten kartu */}
       <div className="p-5 flex flex-col flex-1">
+        {olahan.sumber === "komunitas" && (
+          <div className="mb-2">
+            <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5EC] text-[#133E2B]">
+              Komunitas
+            </span>
+          </div>
+        )}
         <h3 className="font-bold text-ink text-base md:text-lg line-clamp-2 leading-snug group-hover:text-primary transition-colors">
           {olahan.nama}
         </h3>
         <p className="text-xs text-muted mt-1.5 line-clamp-1">
           Bahan: {olahan.bahanSumber}
         </p>
+        {olahan.sumber === "komunitas" && olahan.pembuat?.nama && (
+          <p className="text-xs text-muted mt-1 line-clamp-1">
+            oleh {olahan.pembuat.nama}
+          </p>
+        )}
 
         {/* Footer kartu: durasi & tingkat kesulitan */}
         <div className="mt-auto pt-4 flex items-center justify-between border-t border-black/[0.04]">

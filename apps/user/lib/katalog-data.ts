@@ -1,6 +1,18 @@
-export type KategoriOlahan = "pisang" | "nasi" | "tempe" | "singkong";
+export type KategoriOlahan =
+  | "pisang"
+  | "nasi"
+  | "tempe"
+  | "singkong"
+  | "lainnya";
 
 export type TingkatKesulitan = "Sangat Mudah" | "Mudah" | "Sedang";
+
+export interface PembuatOlahan {
+  id: string;
+  nama: string;
+  usaha: string | null;
+  tipe: string | null;
+}
 
 export interface Olahan {
   slug: string;
@@ -14,6 +26,8 @@ export interface Olahan {
   bahan: string[];
   langkah: string[];
   gambar: string;
+  sumber?: "bawaan" | "komunitas";
+  pembuat?: PembuatOlahan;
 }
 
 export const KATEGORI_FILTER = [
@@ -22,6 +36,7 @@ export const KATEGORI_FILTER = [
   "Nasi",
   "Tempe",
   "Singkong",
+  "Lainnya",
 ] as const;
 
 export type KategoriFilter = (typeof KATEGORI_FILTER)[number];

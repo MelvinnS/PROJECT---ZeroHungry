@@ -293,8 +293,11 @@ function DashboardLayoutInner({
         <aside className="w-full h-full flex flex-col justify-between py-8">
           <div>
             {/* Logo di atas sidebar desktop */}
-            <div className="px-5 mb-6">
-              <Logo width={120} height={38} variant="light" />
+            <div className="px-5 mb-6 flex flex-col items-start gap-1">
+              <Logo width={115} height={36} variant="light" />
+              <span className="text-[11px] font-bold tracking-tight text-white/80">
+                Dari Sisa Jadi Nilai
+              </span>
             </div>
 
             {/* Header Profil */}

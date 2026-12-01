@@ -21,9 +21,15 @@ import {
   Award,
   Layers,
   Settings,
+  Clock,
+  Check,
+  X,
+  Plus,
+  ExternalLink,
 } from "lucide-react";
 import type { Profil } from "@/lib/auth-client";
 import type { RingkasanRiwayat, RiwayatItem } from "@/lib/riwayat-types";
+import type { ResepPenggunaRecord } from "@/lib/resep-schema";
 import { formatRupiah, formatKg } from "@/lib/kalkulator";
 import { FoodImage } from "@/components/ui/FoodImage";
 import { createClient } from "@/lib/supabase/client";
@@ -32,12 +38,13 @@ interface ProfilClientProps {
   profil: Profil;
   ringkasan: RingkasanRiwayat;
   riwayat: RiwayatItem[];
+  resepSaya?: ResepPenggunaRecord[];
 }
 
 export const ProfilClient: React.FC<ProfilClientProps> = ({
   profil,
   ringkasan,
-  riwayat,
+  resepSaya = [],
 }) => {
   const router = useRouter();
 
@@ -101,27 +108,10 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
     router.refresh();
   };
 
-  // Olahan terbaru dari riwayat atau contoh rekomendasi olahan lokal
-  const showcaseOlahan = riwayat.length > 0
-    ? riwayat.slice(0, 3)
-    : [
-        {
-          id: "m-1",
-          nama_bahan: "Mendol Tempe Gurih Daun",
-          kategori: "tempe",
-          keamanan: "aman" as const,
-          created_at: new Date().toISOString(),
-          slug: "mendol-tempe-gurih-daun",
-        },
-        {
-          id: "m-2",
-          nama_bahan: "Bolu Pisang Kukus Lembut",
-          kategori: "buah",
-          keamanan: "aman" as const,
-          created_at: new Date().toISOString(),
-          slug: "bolu-pisang-kukus-lembut",
-        },
-      ];
+  const jumlahKaryaDisetujui = resepSaya.filter(
+    (r) => r.status === "disetujui"
+  ).length;
+  const previewResep = resepSaya.slice(0, 3);
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto pb-16 animate-fade-in">
@@ -187,9 +177,9 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
         <div className="flex flex-col gap-6 animate-fade-in">
           {/* HEADER DENGAN BENTUK ORGANIK & AVATAR TERAPUNG */}
           <div className="relative rounded-[32px] sm:rounded-[36px] bg-[#133E2B] overflow-hidden shadow-sm pt-8 pb-20 sm:pb-24 px-6 text-white text-center">
-            {/* Bentuk lingkaran amber/oranye organik di latar atas kanan seperti foto referensi */}
+            {/* Bentuk lingkaran hijau organik */}
             <div
-              className="absolute -top-12 -right-12 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#F7B731] pointer-events-none opacity-95"
+              className="absolute -top-12 -right-12 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#1B6B3A] pointer-events-none opacity-80"
               aria-hidden="true"
             />
             {/* Lingkaran lembut hijau sekunder */}
@@ -217,7 +207,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                   {initial}
                 </div>
                 <div
-                  className="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-[#F7B731] border-2 border-white flex items-center justify-center text-[#111111] shadow-xs"
+                  className="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-[#133E2B] border-2 border-white flex items-center justify-center text-white shadow-xs"
                   title="Mitra Terverifikasi"
                 >
                   <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -232,13 +222,23 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                 {subDisplay}
               </p>
 
-              {/* Badge Status */}
-              <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-800 text-[11px] font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Penyelamat Pangan Aktif</span>
+              {/* Badge Status & Link Profil Publik */}
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5EC] border border-[#133E2B]/20 text-[#133E2B] text-[11px] font-bold">
+                  <span className="w-2 h-2 rounded-full bg-[#1B6B3A]" />
+                  <span>Penyelamat Pangan Aktif</span>
+                </div>
+                <Link
+                  href={`/profil/${profil.id}`}
+                  aria-label="Lihat Profil Publik saya"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1 rounded-full border border-[#133E2B] text-[#133E2B] hover:bg-[#E8F5EC] text-[11px] font-bold transition-colors"
+                >
+                  <span>Lihat Profil Publik</span>
+                  <ExternalLink className="w-3 h-3" />
+                </Link>
               </div>
 
-              {/* 3 STATISTIK UTAMA (MENIRU STATISTIK PADA FOTO 1) */}
+              {/* 3 STATISTIK UTAMA */}
               <div className="w-full mt-7 pt-6 border-t border-slate-100 grid grid-cols-3 gap-2 sm:gap-4 divide-x divide-slate-100">
                 <div className="flex flex-col items-center px-1">
                   <span className="text-base sm:text-xl font-black text-slate-900 tabular-nums">
@@ -257,8 +257,8 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                   </span>
                 </div>
                 <div className="flex flex-col items-center px-1">
-                  <span className="text-base sm:text-xl font-black text-amber-600 tabular-nums">
-                    {ringkasan.jumlahBahan}
+                  <span className="text-base sm:text-xl font-black text-[#133E2B] tabular-nums">
+                    {jumlahKaryaDisetujui}
                   </span>
                   <span className="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
                     Karya Olahan
@@ -268,109 +268,144 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
             </div>
           </div>
 
-          {/* SECTION "MY WORKS" (KOLEKSI OLAHAN DAPUR SEPERTI PADA FOTO 1) */}
+          {/* SECTION KARYA OLAHAN DAPUR (DATA ASLI RESEP PENGGUNA) */}
           <div className="bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-7 border border-slate-100 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-slate-900">
                   Karya Olahan Dapur
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Resep makanan yang berhasil kamu selamatkan dari sisa
+                  Resep yang kamu bagikan ke komunitas Sirkula
                 </p>
               </div>
-              <Link
-                href="/katalog"
-                className="text-xs font-bold text-[#133E2B] hover:text-[#0F4D2E] inline-flex items-center gap-1 transition-colors"
-              >
-                <span>Lihat Semua</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/dashboard/resep/baru"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#133E2B] hover:bg-[#0F4D2E] text-white text-xs font-bold transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>+ Tulis Resep</span>
+                </Link>
+                <Link
+                  href="/dashboard/resep"
+                  className="text-xs font-bold text-[#133E2B] hover:text-[#0F4D2E] inline-flex items-center gap-1 transition-colors min-h-[44px] px-2"
+                >
+                  <span>Lihat Semua</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
 
-            {/* Grid Kartu Olahan Menyerupai Referensi */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-              {showcaseOlahan.map((item, idx) => {
-                const slug =
-                  "slug" in item && typeof item.slug === "string"
-                    ? item.slug
-                    : "mendol-tempe-gurih-daun";
-                return (
-                  <div
-                    key={item.id || idx}
-                    className="group bg-[#F8FAF9] rounded-[22px] p-3.5 border border-slate-100/90 hover:border-slate-200 transition-all flex flex-col justify-between"
+            {previewResep.length === 0 ? (
+              <div className="rounded-2xl bg-[#F8FAF9] border border-slate-100 p-6 text-center">
+                <p className="text-xs sm:text-sm text-slate-500 mb-3">
+                  Belum ada resep yang ditulis.
+                </p>
+                <Link
+                  href="/dashboard/resep/baru"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[#133E2B] text-white text-xs font-bold"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tulis Resep Pertama</span>
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+                {previewResep.map((item) => (
+                  <Link
+                    key={item.id}
+                    href="/dashboard/resep"
+                    className="group bg-[#F8FAF9] rounded-[22px] p-3.5 border border-slate-100/90 hover:border-[#133E2B]/30 transition-all flex flex-col justify-between"
                   >
-                    <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white mb-3">
+                    <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#133E2B] mb-3">
                       <FoodImage
-                        src={`/images/katalog/${slug}.jpg`}
-                        alt={item.nama_bahan}
+                        src={item.foto_url || ""}
+                        alt={item.nama}
                         sizes="(max-width: 768px) 100vw, 300px"
                       />
-                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-bold text-[#133E2B] shadow-xs">
-                        Aman
-                      </div>
                     </div>
-                    <div>
+                    <div className="flex flex-col gap-1.5">
+                      {item.status === "menunggu" && (
+                        <span className="self-start inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-[#133E2B] text-[#133E2B] bg-white">
+                          <Clock className="w-3 h-3" aria-hidden="true" />
+                          <span>Menunggu</span>
+                        </span>
+                      )}
+                      {item.status === "disetujui" && (
+                        <span className="self-start inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#133E2B] text-white">
+                          <Check className="w-3 h-3" aria-hidden="true" />
+                          <span>Disetujui</span>
+                        </span>
+                      )}
+                      {item.status === "ditolak" && (
+                        <span className="self-start inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#111111] text-white">
+                          <X className="w-3 h-3" aria-hidden="true" />
+                          <span>Ditolak</span>
+                        </span>
+                      )}
                       <h4 className="font-bold text-xs sm:text-sm text-slate-800 group-hover:text-[#133E2B] transition-colors truncate">
-                        {item.nama_bahan}
+                        {item.nama}
                       </h4>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        Resep Olahan Teruji
-                      </p>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* SECTION LENCANA PENCAPAIAN ZERO HUNGER */}
+          {/* SECTION LENCANA PENCAPAIAN ZERO HUNGER (DIBERI LABEL CONTOH) */}
           <div className="bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-7 border border-slate-100 shadow-sm">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
-              Pencapaian & Dampak Sosial
-            </h3>
+            <div className="flex items-center gap-2 mb-1">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                Pencapaian &amp; Dampak Sosial
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-[#111111] text-[#111111] bg-white">
+                Contoh
+              </span>
+            </div>
             <p className="text-xs text-slate-400 mb-4">
-              Komitmen nyata untuk SDG 2 (Tanpa Kelaparan) & SDG 12 (Konsumsi Bertanggung Jawab)
+              Komitmen nyata untuk SDG 2 (Tanpa Kelaparan) &amp; SDG 12 (Konsumsi Bertanggung Jawab)
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/60 flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <div className="p-4 rounded-2xl bg-[#E8F5EC] border border-[#133E2B]/15 flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#133E2B] text-white flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-xs sm:text-sm text-amber-950">
+                  <h4 className="font-bold text-xs sm:text-sm text-[#111111]">
                     Penyelamat Pemula
                   </h4>
-                  <p className="text-[11px] text-amber-800/80 mt-0.5 leading-snug">
+                  <p className="text-[11px] text-[#133E2B] mt-0.5 leading-snug">
                     Aktif mencegah sisa makanan di dapur.
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/60 flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <div className="p-4 rounded-2xl bg-[#E8F5EC] border border-[#133E2B]/15 flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#133E2B] text-white flex items-center justify-center shrink-0">
                   <Leaf className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-xs sm:text-sm text-emerald-950">
+                  <h4 className="font-bold text-xs sm:text-sm text-[#111111]">
                     Sahabat Bumi
                   </h4>
-                  <p className="text-[11px] text-emerald-800/80 mt-0.5 leading-snug">
+                  <p className="text-[11px] text-[#133E2B] mt-0.5 leading-snug">
                     Turut menurunkan emisi gas metana sisa.
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/60 flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <div className="p-4 rounded-2xl bg-[#E8F5EC] border border-[#133E2B]/15 flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#133E2B] text-white flex items-center justify-center shrink-0">
                   <ChefHat className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-xs sm:text-sm text-sky-950">
+                  <h4 className="font-bold text-xs sm:text-sm text-[#111111]">
                     Koki Cerdas AI
                   </h4>
-                  <p className="text-[11px] text-sky-800/80 mt-0.5 leading-snug">
+                  <p className="text-[11px] text-[#133E2B] mt-0.5 leading-snug">
                     Mengolah sisa jadi produk bernilai ekonomi.
                   </p>
                 </div>
@@ -388,10 +423,10 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
          ───────────────────────────────────────────────────────────── */}
       {activeTab === "pengaturan" && (
         <div className="flex flex-col gap-6 animate-fade-in">
-          {/* HEADER RINGKAS DENGAN BENTUK ORANYE SESUAI FOTO KANAN */}
+          {/* HEADER RINGKAS */}
           <div className="relative rounded-[32px] sm:rounded-[36px] bg-[#133E2B] overflow-hidden shadow-sm pt-6 pb-8 px-6 text-white">
             <div
-              className="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-[#F7B731] pointer-events-none opacity-95"
+              className="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-[#1B6B3A] pointer-events-none opacity-80"
               aria-hidden="true"
             />
             <div className="relative z-10 flex items-center gap-4">
@@ -409,7 +444,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
             </div>
           </div>
 
-          {/* LEMBARAN DAFTAR MENU PUTIH SESUAI REFERENSI FOTO KANAN */}
+          {/* LEMBARAN DAFTAR MENU PUTIH */}
           <div className="bg-white rounded-[28px] sm:rounded-[32px] p-4 sm:p-6 border border-slate-100 shadow-sm flex flex-col gap-2">
             {/* 1. Edit Profile */}
             <div className="border-b border-slate-100 pb-2">
@@ -419,7 +454,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                 className="w-full min-h-[52px] p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 transition-colors"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#133E2B] flex items-center justify-center shrink-0">
                     <User className="w-5 h-5 stroke-[2.2]" />
                   </div>
                   <div className="text-left">
@@ -521,7 +556,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
               className="min-h-[52px] p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 transition-colors border-b border-slate-100"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#133E2B] flex items-center justify-center shrink-0">
                   <Utensils className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div className="text-left">
@@ -540,7 +575,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
             <div className="border-b border-slate-100 pb-2">
               <div className="p-3">
                 <div className="flex items-center gap-3.5 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#133E2B] flex items-center justify-center shrink-0">
                     <Flame className="w-5 h-5 stroke-[2.2]" />
                   </div>
                   <div>
@@ -592,7 +627,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
             {/* 4. Privacy & Data */}
             <div className="min-h-[52px] p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 transition-colors border-b border-slate-100">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#133E2B] flex items-center justify-center shrink-0">
                   <Lock className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div className="text-left">
@@ -612,7 +647,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
             {/* 5. Security */}
             <div className="min-h-[52px] p-3 rounded-2xl flex items-center justify-between hover:bg-slate-50 transition-colors border-b border-slate-100">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#133E2B] flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div className="text-left">
@@ -678,15 +713,15 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
             <button
               type="button"
               onClick={() => setShowLogoutModal(true)}
-              className="min-h-[52px] p-3 rounded-2xl flex items-center justify-between hover:bg-rose-50 text-rose-600 transition-colors text-left"
+              className="min-h-[52px] p-3 rounded-2xl flex items-center justify-between hover:bg-black/5 text-[#111111] transition-colors text-left"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#111111] text-white flex items-center justify-center shrink-0">
                   <LogOut className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
                   <span className="font-bold text-sm block">Keluar Akun</span>
-                  <span className="text-[11px] text-rose-400">
+                  <span className="text-[11px] text-slate-500">
                     Akhiri sesi masuk di perangkat ini
                   </span>
                 </div>
@@ -703,7 +738,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
       {showLogoutModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 animate-fade-in no-print">
           <div className="bg-white rounded-[28px] p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border border-slate-100">
-            <div className="w-14 h-14 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-4">
+            <div className="w-14 h-14 rounded-full bg-[#E8F5EC] text-[#133E2B] mx-auto flex items-center justify-center mb-4">
               <LogOut className="w-7 h-7 stroke-[2.2]" />
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-2">
@@ -717,14 +752,14 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
               <button
                 type="button"
                 onClick={() => setShowLogoutModal(false)}
-                className="flex-1 py-3 px-4 rounded-full border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="flex-1 min-h-[44px] py-3 px-4 rounded-full border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="flex-1 py-3 px-4 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shadow-xs"
+                className="flex-1 min-h-[44px] py-3 px-4 rounded-full bg-[#111111] hover:bg-black/85 text-white text-xs font-bold transition-colors shadow-xs"
               >
                 Ya, Keluar
               </button>
