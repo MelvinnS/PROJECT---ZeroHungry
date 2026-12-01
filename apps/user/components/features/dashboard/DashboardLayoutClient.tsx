@@ -367,10 +367,12 @@ function DashboardLayoutInner({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          4) AREA KONTEN UTAMA (KANAN)
+          4) AREA KONTEN UTAMA (KANAN — CENTERED & RESPONSIVE)
          ───────────────────────────────────────────────────────────── */}
-      <main className="flex-1 min-w-0 max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 pb-24 md:pb-12">
-        {children}
+      <main className="flex-1 min-w-0 w-full px-4 py-6 sm:px-6 lg:px-10 lg:py-8 pb-24 md:pb-12">
+        <div className="w-full max-w-6xl mx-auto">
+          {children}
+        </div>
       </main>
 
       {/* ─────────────────────────────────────────────────────────────

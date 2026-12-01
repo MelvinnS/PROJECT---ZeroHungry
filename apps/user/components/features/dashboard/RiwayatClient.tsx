@@ -173,7 +173,7 @@ export const RiwayatClient: React.FC<RiwayatClientProps> = ({ riwayat }) => {
   }, [filteredList]);
 
   return (
-    <div className="flex flex-col gap-6 pb-16 animate-fade-in max-w-5xl">
+    <div className="flex flex-col gap-6 pb-16 animate-fade-in w-full max-w-6xl mx-auto">
       {/* ─────────────────────────────────────────────────────────────
           1) HEADER HALAMAN
          ───────────────────────────────────────────────────────────── */}

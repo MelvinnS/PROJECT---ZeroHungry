@@ -124,7 +124,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
       ];
 
   return (
-    <div className="flex flex-col gap-6 max-w-4xl mx-auto pb-16 animate-fade-in">
+    <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto pb-16 animate-fade-in">
       {/* ─────────────────────────────────────────────────────────────
           TOP BAR: KEMBALI + SEGMENTED SWITCHER 2 LAYAR (SEPERTI REFERENSI)
          ───────────────────────────────────────────────────────────── */}

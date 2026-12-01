@@ -104,7 +104,7 @@ export const DetailRiwayatClient: React.FC<DetailRiwayatClientProps> = ({
       : `Sisa umur simpan: ${hasil.umur_simpan.hari_min}–${hasil.umur_simpan.hari_maks} hari`;
 
   return (
-    <div className="flex flex-col gap-6 pb-20 max-w-4xl animate-fade-in">
+    <div className="flex flex-col gap-6 pb-20 w-full max-w-5xl mx-auto animate-fade-in">
       {/* ─────────────────────────────────────────────────────────────
           1) HEADER FOREST DENGAN TEPI BAWAH MELENGKUNG
          ───────────────────────────────────────────────────────────── */}
