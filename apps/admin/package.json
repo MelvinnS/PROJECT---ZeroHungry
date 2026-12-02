@@ -9,18 +9,24 @@
     "lint": "eslint",
     "lint:i18n": "npx tsx --tsconfig tsconfig.json scripts/lint-i18n.ts",
     "typecheck": "tsc --noEmit",
-    "test": "npx tsx --tsconfig tsconfig.json --test __tests__/admin-ui.test.ts __tests__/phone-and-wilayah.test.ts __tests__/ingredients-categories.test.ts __tests__/culinary-news.test.ts __tests__/design-system-and-period.test.ts",
+    "test:ui": "npx tsx --tsconfig tsconfig.json --test __tests__/admin-ui.test.ts __tests__/phone-and-wilayah.test.ts __tests__/ingredients-categories.test.ts __tests__/culinary-news.test.ts __tests__/design-system-and-period.test.ts",
+    "test:server": "npx tsx --conditions=react-server --tsconfig tsconfig.json --test __tests__/backend-foundation.test.ts",
+    "test": "npm run test:ui && npm run test:server",
     "audit:overflow": "npx tsx --tsconfig tsconfig.json scripts/audit-overflow.ts",
     "verify:visual": "npx tsx --tsconfig tsconfig.json scripts/visual-verify.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
     "flag-icons": "^7.6.0",
     "libphonenumber-js": "^1.13.17",
     "lucide-react": "^1.75.0",
     "maplibre-gl": "^6.20.0",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

@@ -34,8 +34,8 @@ export default function AdminSettingsPage() {
   const { showToast } = useToast();
 
   const [tab, setTab] = useState<SettingsTab>("organisasi");
-  const [orgName, setOrgName] = useState("Food Rescue Nusantara");
-  const [orgEmail, setOrgEmail] = useState("operasional@zerohungry.id");
+  const [orgName, setOrgName] = useState("Sirkula");
+  const [orgEmail, setOrgEmail] = useState("operasional@sirkula.id");
   const [timezone, setTimezone] = useState("Asia/Jakarta (WIB)");
   const [require2fa, setRequire2fa] = useState(true);
   const [idleMinutes, setIdleMinutes] = useState("30");
@@ -297,7 +297,7 @@ export default function AdminSettingsPage() {
             <dl className="space-y-1.5 text-[12px]">
               <div className="flex justify-between">
                 <dt className="text-muted">Aplikasi</dt>
-                <dd className="font-semibold text-ink">Food Rescue Panel Admin</dd>
+                <dd className="font-semibold text-ink">Sirkula Panel Admin</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Versi</dt>
@@ -318,7 +318,6 @@ export default function AdminSettingsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px]">
             <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-soft)] p-3 space-y-1.5">
               <p className="font-semibold text-ink">Pintasan Keyboard</p>
-              <p className="text-muted"><kbd className="rounded border px-1.5 py-0.5 text-[11px] text-ink">Ctrl / Cmd + K</kbd> Buka pencarian lintas modul</p>
               <p className="text-muted"><kbd className="rounded border px-1.5 py-0.5 text-[11px] text-ink">?</kbd> Tampilkan daftar pintasan</p>
               <p className="text-muted"><kbd className="rounded border px-1.5 py-0.5 text-[11px] text-ink">Esc</kbd> Tutup modal, drawer, atau popover</p>
             </div>

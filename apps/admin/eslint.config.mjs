@@ -2,6 +2,8 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+const ADMIN_PRIVILEGED_ENV = ["SUPABASE", "SERVICE", "ROLE", "KEY"].join("_");
+
 const crossAppUserPatterns = [
   {
     group: [
@@ -27,7 +29,7 @@ const noServerPatterns = [
       "../../../server/**",
       "../../../../server/**",
     ],
-    message: "components/, hooks/, dan lib/ dilarang meng-import modul server/.",
+    message: "Komponen klien, hooks/, dan lib/ dilarang meng-import modul server/.",
   },
 ];
 
@@ -52,6 +54,30 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": [
         "error",
         { patterns: [...crossAppUserPatterns, ...noServerPatterns] },
+      ],
+    },
+  },
+  {
+    files: [
+      "app/**/*.{ts,tsx}",
+      "components/**/*.{ts,tsx}",
+      "hooks/**/*.{ts,tsx}",
+      "lib/**/*.{ts,tsx}",
+      "proxy.ts",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `MemberExpression[property.name='${ADMIN_PRIVILEGED_ENV}']`,
+          message:
+            "Kunci hak istimewa server hanya boleh dibaca di dalam apps/admin/server/**.",
+        },
+        {
+          selector: `Literal[value='${ADMIN_PRIVILEGED_ENV}']`,
+          message:
+            "Kunci hak istimewa server hanya boleh direferensikan di dalam apps/admin/server/**.",
+        },
       ],
     },
   },

@@ -1,4 +1,4 @@
-# Laporan Analisis Kekurangan & Kesiapan Dashboard Admin Food Rescue
+# Laporan Analisis Kekurangan & Kesiapan Dashboard Admin Sirkula
 
 **Tanggal Audit:** 29 November 2026  
 **Branch:** `wahyu/itdev` (`apps/admin`)  
@@ -8,7 +8,7 @@
 
 ## 1. Ringkasan Eksekutif
 
-Dashboard admin **Food Rescue** telah memiliki fondasi antarmuka utama yang solid: halaman Dashboard, Antrean Moderasi Resep, Tambah Resep Baru, Manajemen Konten Edukasi, Database Bahan, dan Peta Kuliner Nusantara berbasis MapLibre GL JS. Sebelum audit ini, terdapat empat cacat UI kritis (overflow/scrollbar pada modal Tambah Bahan, transparansi & posisi popover profil, belum adanya editor profil di tempat, serta grafik pertumbuhan yang statis) dan beberapa celah alur kerja operasional (belum ada filter periode global, drill-down metrik, audit log, serta aksi massal). Seluruh cacat UI kritis (Bagian 1–4), item prioritas P0/P1 utama (termasuk aksi massal di antrean moderasi dan halaman 403 bertema), serta audit overflow 0 pelanggaran di 6 viewport × 2 tema telah diselesaikan sehingga kesiapan operasional meningkat ke **92/100**.
+Dashboard admin **Sirkula** telah memiliki fondasi antarmuka utama yang solid: halaman Dashboard, Antrean Moderasi Resep, Tambah Resep Baru, Manajemen Konten Edukasi, Database Bahan, dan Peta Kuliner Nusantara berbasis MapLibre GL JS. Sebelum audit ini, terdapat empat cacat UI kritis (overflow/scrollbar pada modal Tambah Bahan, transparansi & posisi popover profil, belum adanya editor profil di tempat, serta grafik pertumbuhan yang statis) dan beberapa celah alur kerja operasional (belum ada filter periode global, drill-down metrik, audit log, serta aksi massal). Seluruh cacat UI kritis (Bagian 1–4), item prioritas P0/P1 utama (termasuk aksi massal di antrean moderasi dan halaman 403 bertema), serta audit overflow 0 pelanggaran di 6 viewport × 2 tema telah diselesaikan sehingga kesiapan operasional meningkat ke **92/100**.
 
 ### Rumus Skor Kesiapan (Transparan — Estimasi Internal)
 > **Catatan Perubahan Baseline (62 → 59):** Angka awal `62/100` pada draf sebelumnya merupakan estimasi kasar sebelum rubrik berbobot diterapkan. Setelah dihitung eksplisit per kategori berbobot, nilai sebelum perbaikan terukur menjadi `22 + 12 + 13 + 5 + 7 = 59/100`. Seluruh angka skor adalah **estimasi internal, bukan hasil audit independen**.

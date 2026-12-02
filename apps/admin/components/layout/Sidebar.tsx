@@ -2,9 +2,7 @@
 
 import React, { useState } from "react";
 import {
-  BarChart3,
   BookOpen,
-  Cpu,
   Database,
   LayoutDashboard,
   Leaf,
@@ -50,8 +48,6 @@ const MENU_ICONS: Record<
   resep: UtensilsCrossed,
   edukasi: BookOpen,
   peta: MapPin,
-  tantangan: Cpu,
-  laporan: BarChart3,
   pengaturan: Settings,
 };
 
@@ -129,16 +125,16 @@ function SidebarContent({
   return (
     <div className="theme-transition flex h-full flex-col justify-between bg-bg-inner p-3">
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex h-[56px] shrink-0 items-center justify-between px-1.5">
+        <div className="flex h-[52px] shrink-0 items-center justify-between px-1.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DDF7E3] text-[#14532D]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#DDF7E3] text-[#14532D] border border-[#1E6B43]/15">
               <Leaf className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
             </span>
             <div className="leading-tight">
-              <div className="text-[14px] font-bold text-[#14532D] dark:text-[#9BF5A8] whitespace-nowrap">
-                Food Rescue
+              <div className="text-[15px] font-bold tracking-[-0.01em] text-[#14532D] dark:text-[#9BF5A8] whitespace-nowrap">
+                Sirkula
               </div>
-              <p className="text-[10px] font-medium leading-none text-muted">
+              <p className="text-[10.5px] font-medium leading-none text-muted">
                 Panel Admin
               </p>
             </div>
@@ -218,7 +214,7 @@ function SidebarContent({
           widthClass="w-72"
         >
           <p className="text-xs leading-relaxed text-muted">
-            Program Food Rescue mendukung target PBB{" "}
+            Program Sirkula mendukung target PBB{" "}
             <strong className="text-ink">SDG 12.3</strong> untuk memangkas
             setidaknya 50% limbah pangan ritel &amp; konsumen pada 2030. Capaian
             saat ini:{" "}

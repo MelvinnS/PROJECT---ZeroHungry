@@ -6,7 +6,7 @@ Cakupan: `apps/admin/**` (Mode Demo Klien)
 
 ## 1. Ringkasan Implementasi
 - **Halaman `/admin/pengguna` (`UsersManagementView.tsx`, `UserModals.tsx`, `lib/users-data.ts`)**:
-  - Menggunakan pola `GlassModal`, `GlassButton`, `GlassSelect`, `GlassPopover`, tema hijau Food Rescue, dan Bahasa Indonesia penuh.
+  - Menggunakan pola `GlassModal`, `GlassButton`, `GlassSelect`, `GlassPopover`, tema hijau Sirkula, dan Bahasa Indonesia penuh.
   - **42 pengguna** dari adapter lokal (`managedUsersAdapter`) lengkap dengan avatar/inisial, nama+email, peran (`Relawan`, `Mitra Usaha`, `Kurator`, `Editor`, `Admin`), wilayah, kontribusi nyata (`resepDikirim`/`resepDisetujui`), status (`Aktif`, `Nonaktif`, `Ditangguhkan`, `Menunggu Verifikasi`), terakhir aktif, cari, filter multi-kriteria, urut, paginasi, pilih massal, ekspor CSV, kartu mobile, serta state skeleton/empty/error.
   - **Tambah Akun**: foto, nama, email, telepon (`+62`), peran, organisasi/wilayah, dengan opsi aman `"Kirim Undangan Email"` (pratinjau templat) atau `"Sandi Sementara Acak"` (`crypto.getRandomValues`, tampil sekali, salin, wajib ganti, kedaluwarsa 24 jam).
   - **Ubah Profil & Reset Sandi**: perubahan peran memerlukan alasan + `StepUpModal`; reset sandi mendukung kirim tautan (default) atau sandi sementara + indikator kekuatan + lihat/sembunyikan + `StepUpModal` + Log Audit (admin tidak pernah melihat sandi pengguna yang ada).

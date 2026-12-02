@@ -57,7 +57,7 @@ export default function AdminLandingEditorPage() {
         <SectionCard title="Pratinjau Hero">
           <div className="rounded-[14px] bg-[#14532D] p-5 text-white space-y-2">
             <span className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">
-              Food Rescue Nusantara
+              Sirkula
             </span>
             <h3 className="text-[20px] font-bold leading-snug">{heroTitle}</h3>
             <p className="text-[12.5px] text-white/85">{heroSub}</p>

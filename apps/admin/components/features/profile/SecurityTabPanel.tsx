@@ -17,7 +17,8 @@ import {
 import { GlassButton } from "@/components/ui/GlassButton";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAdminStore } from "@/lib/admin-store";
-import { demoAuthAdapter, isStepUpValid } from "@/lib/auth/demo-adapter";
+import { authAdapter, isStepUpValid } from "@/lib/auth";
+import { isSupabaseDataMode } from "@/lib/data";
 import type { AuthStateSnapshot, Enroll2FAResult } from "@/lib/auth/types";
 import {
   evaluatePasswordStrength,
@@ -58,13 +59,13 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
   } | null>(null);
 
   const refreshSnapshot = async () => {
-    const snap = await demoAuthAdapter.sesi();
+    const snap = await authAdapter.sesi();
     setSnapshot(snap);
   };
 
   useEffect(() => {
     let active = true;
-    demoAuthAdapter.sesi().then((snap) => {
+    authAdapter.sesi().then((snap) => {
       if (active) setSnapshot(snap);
     });
     return () => {
@@ -75,7 +76,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
   const pwStrength = evaluatePasswordStrength(newPassword, { fullName, email });
 
   const runWithStepUp = async (label: string, action: () => Promise<void>) => {
-    const snap = await demoAuthAdapter.sesi();
+    const snap = await authAdapter.sesi();
     if (isStepUpValid(snap)) {
       await action();
       return;
@@ -84,7 +85,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
   };
 
   const executeChangePassword = async () => {
-    const res = await demoAuthAdapter.ubahSandi({
+    const res = await authAdapter.ubahSandi({
       sandiLama: currentPassword,
       sandiBaru: newPassword,
       konfirmasiSandi: confirmPassword,
@@ -122,7 +123,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
   };
 
   const handleStartEnroll2FA = async () => {
-    const res = await demoAuthAdapter.daftarkan2FA(email || "admin@zerohungry.id");
+    const res = await authAdapter.daftarkan2FA(email || "admin@sirkula.id");
     setEnrollData(res);
     setVerifyCode("");
     setFreshRecoveryCodes(null);
@@ -130,7 +131,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
 
   const handleConfirmEnroll2FA = async () => {
     if (!enrollData) return;
-    const res = await demoAuthAdapter.verifikasi2FA(verifyCode, enrollData.secret);
+    const res = await authAdapter.verifikasi2FA(verifyCode, enrollData.secret);
     if (!res.ok) {
       showToast({
         message: res.message ?? "Kode verifikasi tidak valid.",
@@ -148,7 +149,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
 
   const handleDisable2FA = async () => {
     await runWithStepUp("Nonaktifkan 2FA", async () => {
-      const res = await demoAuthAdapter.nonaktifkan2FA();
+      const res = await authAdapter.nonaktifkan2FA();
       if (!res.ok) {
         showToast({
           message: res.message ?? "Gagal menonaktifkan 2FA.",
@@ -166,7 +167,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
 
   const downloadRecoveryTxt = (codes: string[]) => {
     const content = [
-      "ZeroHungry Admin — Kode Pemulihan 2FA (Sekali Pakai)",
+      "Sirkula Admin — Kode Pemulihan 2FA (Sekali Pakai)",
       `Akun: ${email}`,
       "",
       ...codes,
@@ -184,25 +185,27 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
 
   return (
     <div className="space-y-4">
-      {/* Banner Mode Demo */}
-      <div className="flex items-start gap-2 rounded-[12px] bg-[#FEF3C7]/75 px-3 py-2.5 text-[11px] text-[#92400E] dark:bg-[#78350F]/30 dark:text-[#FDE68A]">
-        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="flex-1 min-w-0">
-          <p className="font-semibold">
-            Mode demo: autentikasi simulasi, bukan keamanan sungguhan.
-          </p>
-          <p className="mt-0.5 opacity-90">
-            Rahasia demo disimpan di peramban; di produksi wajib dikelola di
-            server.{" "}
-            <Link
-              href="/admin/masuk"
-              className="font-bold underline hover:opacity-80"
-            >
-              Uji Alur Masuk 3 Langkah &rarr;
-            </Link>
-          </p>
+      {/* Banner Mode Demo (hanya pada mode demo) */}
+      {!isSupabaseDataMode() ? (
+        <div className="flex items-start gap-2 rounded-[12px] bg-[#FEF3C7]/75 px-3 py-2.5 text-[11px] text-[#92400E] dark:bg-[#78350F]/30 dark:text-[#FDE68A]">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold">
+              Mode demo: autentikasi simulasi, bukan keamanan sungguhan.
+            </p>
+            <p className="mt-0.5 opacity-90">
+              Rahasia demo disimpan di peramban; di produksi wajib dikelola di
+              server.{" "}
+              <Link
+                href="/admin/masuk"
+                className="font-bold underline hover:opacity-80"
+              >
+                Uji Alur Masuk 3 Langkah &rarr;
+              </Link>
+            </p>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {/* Ubah Kata Sandi (NIST 800-63B) */}
       <div className="rounded-[12px] bg-[var(--bg-soft)] border border-[var(--border)] p-3.5 space-y-3">
@@ -481,7 +484,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
                 <GlassButton
                   variant="outline"
                   onClick={async () => {
-                    const res = await demoAuthAdapter.kodePemulihan();
+                    const res = await authAdapter.kodePemulihan();
                     setFreshRecoveryCodes(res.data?.codes ?? []);
                     addAuditLog(
                       "Membuat ulang kode pemulihan 2FA",
@@ -518,7 +521,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
             checked={snapshot?.require2FAForAllAdmins ?? false}
             onChange={async (e) => {
               const next = e.target.checked;
-              await demoAuthAdapter.aturWajib2FA(next);
+              await authAdapter.aturWajib2FA(next);
               addAuditLog(
                 next
                   ? "Mewajibkan 2FA untuk semua admin"
@@ -539,16 +542,18 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
         </label>
       </div>
 
-      {/* Daftar Sesi Nyata dari Store Demo */}
+      {/* Daftar Sesi Perangkat */}
       <div className="rounded-[12px] bg-[var(--bg-soft)] border border-[var(--border)] p-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[13px] font-semibold text-ink">
-            Sesi Perangkat Aktif (Store Demo)
+            {isSupabaseDataMode()
+              ? "Sesi Perangkat Aktif"
+              : "Sesi Perangkat Aktif (Mode Demo)"}
           </h3>
           <button
             type="button"
             onClick={async () => {
-              await demoAuthAdapter.keluarPerangkatLain();
+              await authAdapter.keluarPerangkatLain();
               addAuditLog("Mengeluarkan sesi perangkat lain", email, "profile");
               await refreshSnapshot();
               showToast({

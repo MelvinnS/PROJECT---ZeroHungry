@@ -4,11 +4,9 @@ import type {
   GuardrailRule,
   KontenEdukasi,
   LaporanPengguna,
-  LencanaItem,
   NotifikasiTemplate,
   PermissionMatrixRow,
   ProvinsiKuliner,
-  TantanganItem,
 } from "@/lib/types";
 
 export const INITIAL_EDUCATION_ITEMS: KontenEdukasi[] = [
@@ -257,77 +255,6 @@ export const INITIAL_PROVINCES: ProvinsiKuliner[] = [
   },
 ];
 
-export const INITIAL_CHALLENGES: TantanganItem[] = [
-  {
-    id: "CHG-01",
-    judul: "Selamatkan 2 kg Sayur Minggu Ini",
-    deskripsi: "Catat dan olah minimal 2 kg sayuran sisa atau hampir layu menjadi hidangan bergizi.",
-    targetKg: 2,
-    poinReward: 250,
-    periode: "24 Nov – 30 Nov 2026",
-    pesertaAktif: 1840,
-    tingkatSelesaiPersen: 74,
-    status: "aktif",
-  },
-  {
-    id: "CHG-02",
-    judul: "Zero Waste Pisang Matang Nusantara",
-    deskripsi: "Ubah pisang kematangan atau kulit pisang menjadi olahan bernilai ekonomi minimal 1,5 kg.",
-    targetKg: 1.5,
-    poinReward: 200,
-    periode: "25 Nov – 02 Des 2026",
-    pesertaAktif: 1290,
-    tingkatSelesaiPersen: 62,
-    status: "aktif",
-  },
-  {
-    id: "CHG-03",
-    judul: "Tantangan UMKM: 10 Kg Surplus Jadi Produk Jual",
-    deskripsi: "Khusus mitra UMKM & Petani: dokumentasikan pengolahan 10 kg bahan berlebih dengan kalkulator HPP.",
-    targetKg: 10,
-    poinReward: 650,
-    periode: "01 Des – 15 Des 2026",
-    pesertaAktif: 312,
-    tingkatSelesaiPersen: 48,
-    status: "terjadwal",
-  },
-];
-
-export const INITIAL_BADGES: LencanaItem[] = [
-  {
-    id: "BDG-01",
-    nama: "Pahlawan Pangan Pemula",
-    deskripsi: "Menyelamatkan 5 kg bahan pangan pertama tanpa terbuang.",
-    syarat: "Total Food Rescue >= 5 kg",
-    warna: "emerald",
-    penerima: 4820,
-  },
-  {
-    id: "BDG-02",
-    nama: "Master Fermentasi Lokal",
-    deskripsi: "Berhasil menerapkan 3 metode pengawetan aman terverifikasi.",
-    syarat: "3x Pengawetan Terverifikasi",
-    warna: "amber",
-    penerima: 1340,
-  },
-  {
-    id: "BDG-03",
-    nama: "UMKM Sirkular Teladan",
-    deskripsi: "Mitra usaha dengan skor higienis >= 90 dan penyelamatan > 100 kg/bulan.",
-    syarat: "Terverifikasi + 100 kg/bln",
-    warna: "sky",
-    penerima: 188,
-  },
-  {
-    id: "BDG-04",
-    nama: "Penjaga Keamanan Dapur",
-    deskripsi: "Konsisten menindaklanjuti peringatan bahan kritis sebelum kedaluwarsa.",
-    syarat: "10x Olah Bahan Kritis Tepat Waktu",
-    warna: "rose",
-    penerima: 920,
-  },
-];
-
 export const INITIAL_NOTIFICATION_TEMPLATES: NotifikasiTemplate[] = [
   {
     id: "NTF-01",
@@ -353,33 +280,6 @@ export const INITIAL_NOTIFICATION_TEMPLATES: NotifikasiTemplate[] = [
     terkirimBulanIni: 9310,
     openRate: 74.2,
   },
-];
-
-export const ANALYTICS_MONTHLY_IMPACT = [
-  { bulan: "Jan", kg: 3120, nilaiJuta: 78 },
-  { bulan: "Feb", kg: 4480, nilaiJuta: 112 },
-  { bulan: "Mar", kg: 5890, nilaiJuta: 147 },
-  { bulan: "Apr", kg: 6410, nilaiJuta: 160 },
-  { bulan: "Mei", kg: 7920, nilaiJuta: 198 },
-  { bulan: "Jun", kg: 8650, nilaiJuta: 216 },
-  { bulan: "Jul", kg: 9240, nilaiJuta: 231 },
-  { bulan: "Agu", kg: 10120, nilaiJuta: 253 },
-];
-
-export const ANALYTICS_COMMODITIES = [
-  { kategori: "Sayuran & Daun Hijau", kg: 16840, persen: 35 },
-  { kategori: "Buah Matang & Kulit Buah", kg: 12540, persen: 26 },
-  { kategori: "Karbohidrat (Nasi, Roti, Singkong)", kg: 9645, persen: 20 },
-  { kategori: "Protein Nabati (Tempe & Tahu)", kg: 5780, persen: 12 },
-  { kategori: "Protein Hewani & Lainnya", kg: 3425, persen: 7 },
-];
-
-export const ANALYTICS_TOP_RECIPES = [
-  { rank: 1, nama: "Kerupuk Biji Nangka Renyah", olahanCount: 1480, kgSaved: 890 },
-  { rank: 2, nama: "Pangsit Daun Lobak & Sayur Sisa", olahanCount: 1210, kgSaved: 720 },
-  { rank: 3, nama: "Keripik Kulit Apel Manalagi Madu", olahanCount: 985, kgSaved: 640 },
-  { rank: 4, nama: "Abon Serat Batang Jamur Tiram", olahanCount: 842, kgSaved: 510 },
-  { rank: 5, nama: "Puding Karamel Roti Tawar Sisa", olahanCount: 790, kgSaved: 465 },
 ];
 
 export const INITIAL_ADMIN_ROLES: AdminRoleAccount[] = [
@@ -447,11 +347,11 @@ export const PERMISSION_MATRIX_ROWS: PermissionMatrixRow[] = [
     analis: "Lihat Saja",
   },
   {
-    modul: "Tantangan, Lencana & Notifikasi",
+    modul: "Notifikasi & Siaran",
     superAdmin: "Penuh",
     editorKonten: "Draft Template",
     moderator: "Tinjau Laporan",
-    analis: "Ekspor Metrik",
+    analis: "Lihat Saja",
   },
   {
     modul: "Monitoring AI & Guardrails",
@@ -461,7 +361,7 @@ export const PERMISSION_MATRIX_ROWS: PermissionMatrixRow[] = [
     analis: "Lihat Biaya & Token",
   },
   {
-    modul: "Laporan, Analitik & Pengaturan Sistem",
+    modul: "Pengaturan Sistem",
     superAdmin: "Penuh",
     editorKonten: "Tidak Ada Akses",
     moderator: "Tidak Ada Akses",

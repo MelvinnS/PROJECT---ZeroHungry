@@ -42,11 +42,6 @@ export function RecipeModerationPage() {
   const [recipes, setRecipes] = useState<RecipeModerationItem[]>(
     INITIAL_MODERATION_RECIPES
   );
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [bulkMode, setBulkMode] = useState(false);
-  const [bulkAction, setBulkAction] = useState<"approve" | "reject" | null>(
-    null
-  );
   const [activeTab, setActiveTab] = useState<ModerationTab>("queue");
   const [priorityMode, setPriorityMode] = useState("Surplus Cepat Busuk");
   const [statusFilter, setStatusFilter] = useState<ModerationStatus>("pending");
@@ -184,43 +179,6 @@ export function RecipeModerationPage() {
     showToast({
       message: `Permintaan revisi dikirim ke ${item.authorName}.`,
       tone: "info",
-    });
-  };
-
-  const handleBulkConfirm = () => {
-    if (!bulkAction || selectedIds.length === 0) return;
-    const idsSet = new Set(selectedIds);
-    const snapshot = recipes.filter((r) => idsSet.has(r.id));
-    const nextStatus: ModerationStatus =
-      bulkAction === "approve" ? "approved" : "rejected";
-
-    setRecipes((prev) =>
-      prev.map((r) => (idsSet.has(r.id) ? { ...r, status: nextStatus } : r))
-    );
-    addAuditLog(
-      bulkAction === "approve" ? "Menyetujui massal" : "Menolak massal",
-      `${selectedIds.length} resep`,
-      "recipe"
-    );
-    setSelectedIds([]);
-    setBulkAction(null);
-
-    showToast({
-      message: `${snapshot.length} resep ${
-        bulkAction === "approve" ? "diterbitkan" : "ditolak"
-      }.`,
-      tone: bulkAction === "approve" ? "success" : "warning",
-      actionLabel: "Urungkan",
-      onAction: () => {
-        const statusById = new Map(snapshot.map((s) => [s.id, s.status]));
-        setRecipes((prev) =>
-          prev.map((r) =>
-            statusById.has(r.id)
-              ? { ...r, status: statusById.get(r.id) as ModerationStatus }
-              : r
-          )
-        );
-      },
     });
   };
 
@@ -504,15 +462,15 @@ export function RecipeModerationPage() {
         }
       />
 
-      {/* Tabs & Priority Dropdown */}
+      {/* Tabs Garis-Bawah & Prioritas Kurasi */}
       <div
-        className="admin-enter flex flex-col gap-3 md:flex-row md:items-center md:justify-between border-b border-[var(--border)] pb-3"
+        className="admin-enter flex flex-col gap-3 md:flex-row md:items-end md:justify-between border-b border-[var(--border)]"
         style={{ "--enter-index": 1 } as React.CSSProperties}
       >
         <div
           role="tablist"
           aria-label="Tab modul resep"
-          className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0"
+          className="flex items-center gap-1 overflow-x-auto"
         >
           {(
             [
@@ -526,27 +484,43 @@ export function RecipeModerationPage() {
               },
               {
                 id: "guidelines",
-                label: "Pedoman Kurasi & Standar Sanitasi",
+                label: "Pedoman Kurasi",
               },
             ] as const
           ).map((tab) => {
             const active = activeTab === tab.id;
             return (
-              <GlassButton
+              <button
                 key={tab.id}
+                type="button"
                 role="tab"
                 aria-selected={active}
-                variant={active ? "primary" : "ghost"}
-                onClick={() => setActiveTab(tab.id)}
-                className="h-[34px] px-3.5 text-[12px] whitespace-nowrap shrink-0"
+                onClick={() => {
+                  if (tab.id === "all") {
+                    navigate("resep");
+                  } else {
+                    setActiveTab(tab.id);
+                  }
+                }}
+                className={`relative px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? "text-[#1E6B43] dark:text-[#9BF5A8]"
+                    : "text-muted hover:text-ink"
+                }`}
               >
                 {tab.label}
-              </GlassButton>
+                {active ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#1E6B43] dark:bg-[#9BF5A8]"
+                  />
+                ) : null}
+              </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 pb-2">
           <span className="text-[12px] text-muted whitespace-nowrap">
             Prioritas Kurasi:
           </span>
@@ -559,7 +533,7 @@ export function RecipeModerationPage() {
               { value: "Volume Surplus Terbesar", label: "Volume Surplus Terbesar" },
               { value: "Mitra Baru", label: "Mitra Baru" },
             ]}
-            className="h-[34px] rounded-full bg-[var(--bg-card)] text-[12px] font-semibold"
+            className="h-[34px] rounded-[10px] bg-[var(--bg-card)] text-[12px] font-semibold"
           />
         </div>
       </div>
@@ -639,9 +613,9 @@ export function RecipeModerationPage() {
                 })}
               </div>
 
-              {/* Search + Category + Sort */}
-              <div className="flex flex-col xl:flex-row gap-2 min-w-0">
-                <div className="relative flex-1 min-w-0">
+              {/* Toolbar Satu Baris: Cari + Kategori Surplus + Urutkan */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-0">
+                <div className="relative flex-1 min-w-[200px]">
                   <Search
                     className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted"
                     aria-hidden="true"
@@ -650,85 +624,42 @@ export function RecipeModerationPage() {
                     type="search"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    placeholder="Cari judul resep atau nama kontributor..."
-                    aria-label="Cari judul resep atau nama kontributor"
-                    className="h-[34px] w-full min-w-0 rounded-full bg-[var(--bg-soft)] border border-[var(--border)] pl-9 pr-3 text-[13px] text-ink placeholder:text-muted focus:ring-2 focus:ring-[#1E6B43]"
+                    placeholder="Cari judul atau kontributor"
+                    aria-label="Cari judul atau kontributor"
+                    className="h-[36px] w-full min-w-0 rounded-[10px] bg-[var(--bg-soft)] border border-[var(--border)] pl-9 pr-3 text-[12.5px] text-ink placeholder:text-muted focus:border-[#1E6B43] focus:outline-none focus:ring-2 focus:ring-[#1E6B43]/20"
                   />
                 </div>
 
-                <div className="flex flex-wrap sm:flex-nowrap gap-2 min-w-0">
-                  <GlassSelect
-                    value={categoryFilter}
-                    onChange={(val) => {
-                      setCategoryFilter(val);
-                      setCurrentPage(1);
-                    }}
-                    ariaLabel="Kategori Surplus"
-                    options={[
-                      { value: "all", label: "Semua Kategori Surplus" },
-                      { value: "Biji & Kulit", label: "Biji & Kulit" },
-                      { value: "Sayuran & Buah", label: "Sayuran & Buah" },
-                      { value: "Roti & Tepung", label: "Roti & Tepung" },
-                      { value: "Protein Nabati", label: "Protein Nabati" },
-                    ]}
-                    className="h-[34px] min-w-0 flex-1 xl:flex-none rounded-full bg-[var(--bg-soft)] text-[12px]"
-                  />
+                <GlassSelect
+                  value={categoryFilter}
+                  onChange={(val) => {
+                    setCategoryFilter(val);
+                    setCurrentPage(1);
+                  }}
+                  ariaLabel="Kategori Surplus"
+                  options={[
+                    { value: "all", label: "Kategori Surplus" },
+                    { value: "Biji & Kulit", label: "Biji & Kulit" },
+                    { value: "Sayuran & Buah", label: "Sayuran & Buah" },
+                    { value: "Roti & Tepung", label: "Roti & Tepung" },
+                    { value: "Protein Nabati", label: "Protein Nabati" },
+                  ]}
+                  className="h-[36px] w-full sm:w-[175px] shrink-0 rounded-[10px] bg-[var(--bg-soft)] text-[12px]"
+                />
 
-                  <GlassSelect
-                    value={sortBy}
-                    onChange={(val) => setSortBy(val as ModerationSort)}
-                    ariaLabel="Urutkan antrean"
-                    options={[
-                      { value: "newest", label: "Terbaru" },
-                      { value: "oldest", label: "Terlama" },
-                      { value: "surplus_desc", label: "Surplus Terbanyak" },
-                      { value: "spoilage_priority", label: "Prioritas Busuk" },
-                    ]}
-                    className="h-[34px] min-w-0 flex-1 xl:flex-none rounded-full bg-[var(--bg-soft)] text-[12px]"
-                  />
-
-                  <GlassButton
-                    variant={bulkMode ? "primary" : "outline"}
-                    onClick={() => {
-                      setBulkMode((prev) => {
-                        if (prev) setSelectedIds([]);
-                        return !prev;
-                      });
-                    }}
-                    className="h-[34px] px-3 text-[12px] whitespace-nowrap shrink-0"
-                  >
-                    {bulkMode ? "Selesai Pilih" : "Pilih"}
-                  </GlassButton>
-                </div>
+                <GlassSelect
+                  value={sortBy}
+                  onChange={(val) => setSortBy(val as ModerationSort)}
+                  ariaLabel="Urutkan antrean"
+                  options={[
+                    { value: "newest", label: "Terbaru" },
+                    { value: "oldest", label: "Terlama" },
+                    { value: "surplus_desc", label: "Surplus Terbanyak" },
+                    { value: "spoilage_priority", label: "Prioritas Busuk" },
+                  ]}
+                  className="h-[36px] w-full sm:w-[155px] shrink-0 rounded-[10px] bg-[var(--bg-soft)] text-[12px]"
+                />
               </div>
-
-              {/* Select All (only in bulkMode) */}
-              {bulkMode ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
-                  <label className="inline-flex items-center gap-2 text-[12px] font-medium text-ink cursor-pointer">
-                    <input
-                      type="checkbox"
-                      aria-label="Pilih semua resep di halaman ini"
-                      checked={
-                        pagedItems.length > 0 &&
-                        pagedItems.every((i) => selectedIds.includes(i.id))
-                      }
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedIds(pagedItems.map((i) => i.id));
-                        } else {
-                          setSelectedIds([]);
-                        }
-                      }}
-                      className="h-4 w-4 rounded accent-[#1E6B43] cursor-pointer"
-                    />
-                    <span>Pilih semua ({pagedItems.length})</span>
-                  </label>
-                  <span className="text-[11px] text-muted">
-                    Centang kartu untuk aksi massal
-                  </span>
-                </div>
-              ) : null}
             </div>
 
             {/* Cards List */}
@@ -769,21 +700,6 @@ export function RecipeModerationPage() {
                     >
                       <div className="p-4 flex flex-col sm:flex-row gap-3.5">
                         <div className="flex items-start gap-2.5 w-full sm:w-auto shrink-0">
-                          {bulkMode ? (
-                            <input
-                              type="checkbox"
-                              aria-label={`Pilih resep ${item.title}`}
-                              checked={selectedIds.includes(item.id)}
-                              onChange={(e) =>
-                                setSelectedIds((prev) =>
-                                  e.target.checked
-                                    ? [...prev, item.id]
-                                    : prev.filter((id) => id !== item.id)
-                                )
-                              }
-                              className="mt-1 h-4 w-4 rounded accent-[#1E6B43] cursor-pointer shrink-0"
-                            />
-                          ) : null}
                           {/* Thumbnail 120x96 */}
                           <div className="relative h-24 flex-1 min-w-0 sm:flex-none sm:w-[120px] shrink-0 overflow-hidden rounded-[14px] bg-[var(--bg-soft)]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -991,62 +907,6 @@ export function RecipeModerationPage() {
         description={`Resep "${approveTarget?.title ?? ""}" akan langsung tampil di katalog pengguna.`}
         confirmLabel="Ya, Terbitkan"
         variant="primary"
-      />
-
-      {/* Floating Bulk Action Bar */}
-      {selectedIds.length > 0 ? (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[55] flex flex-wrap items-center gap-2 rounded-full bg-[rgba(255,255,255,0.98)] dark:bg-[rgba(27,36,32,0.98)] border border-[var(--border)] px-4 py-2 shadow-[0_14px_34px_rgba(16,24,20,0.2)]">
-          <span className="text-[12px] font-semibold text-[#1E6B43] whitespace-nowrap">
-            {selectedIds.length} resep dipilih
-          </span>
-          <GlassButton
-            variant="primary"
-            onClick={() => setBulkAction("approve")}
-            className="h-[30px] px-3 text-[11px]"
-          >
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            Setujui Terpilih
-          </GlassButton>
-          <GlassButton
-            variant="danger"
-            onClick={() => setBulkAction("reject")}
-            className="h-[30px] px-3 text-[11px]"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Tolak Terpilih
-          </GlassButton>
-          <GlassButton
-            variant="outline"
-            onClick={() => {
-              setSelectedIds([]);
-              setBulkMode(false);
-            }}
-            className="h-[30px] px-3 text-[11px]"
-          >
-            Batal
-          </GlassButton>
-        </div>
-      ) : null}
-
-      {/* Bulk Moderation Confirm Dialog */}
-      <ConfirmDialog
-        isOpen={Boolean(bulkAction)}
-        onCancel={() => setBulkAction(null)}
-        onConfirm={handleBulkConfirm}
-        title={
-          bulkAction === "approve"
-            ? `Setujui ${selectedIds.length} Resep Terpilih?`
-            : `Tolak ${selectedIds.length} Resep Terpilih?`
-        }
-        description={
-          bulkAction === "approve"
-            ? "Seluruh resep yang dipilih akan diterbitkan ke katalog komunitas."
-            : "Seluruh resep yang dipilih akan dipindahkan ke status Ditolak."
-        }
-        confirmLabel={
-          bulkAction === "approve" ? "Ya, Setujui Semua" : "Ya, Tolak Semua"
-        }
-        variant={bulkAction === "approve" ? "primary" : "danger"}
       />
 
       {/* Reject Reason Modal */}

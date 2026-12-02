@@ -30,8 +30,6 @@ const SIDEBAR_MENUS = [
   "Resep & Olahan",
   "Konten Edukasi",
   "Peta Kuliner",
-  "Tantangan & Lencana",
-  "Laporan & Analitik",
   "Pengaturan",
 ];
 

@@ -5,8 +5,6 @@ export type SidebarMenuId =
   | "resep"
   | "edukasi"
   | "peta"
-  | "tantangan"
-  | "laporan"
   | "pengaturan";
 
 export type AdminRoute = SidebarMenuId | "resep-baru" | "login";
@@ -104,15 +102,13 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   { id: "resep", label: "Resep & Olahan" },
   { id: "edukasi", label: "Konten Edukasi" },
   { id: "peta", label: "Peta Kuliner" },
-  { id: "tantangan", label: "Monitoring & Keamanan AI" },
-  { id: "laporan", label: "Laporan & Analitik" },
   { id: "pengaturan", label: "Pengaturan" },
 ];
 
 export const ADMIN_PROFILE = {
   name: "Siti Rahmawati",
   role: "Super Admin",
-  email: "siti.rahmawati@foodrescue.id",
+  email: "siti.rahmawati@sirkula.id",
   initials: "SR",
   dailyRescueKg: 1240,
   dailyTargetKg: 1500,
@@ -162,7 +158,7 @@ export const IMPACT_BANNER_DATA = {
   headlinePrefix: "Total dampak nasional:",
   savedKg: 48230,
   savedRupiahLabel: "Rp 1,2 M",
-  ctaLabel: "Lihat Laporan",
+  ctaLabel: "Unduh Rekap",
 };
 
 export const USER_GROWTH_SERIES: Record<ChartPeriod, ChartPeriodSeries> = {
@@ -308,7 +304,7 @@ export const INITIAL_NOTIFICATIONS: NotificationItemData[] = [
     description: "1.240 kg pangan diselamatkan dari target 1.500 kg hari ini.",
     timeAgo: "3 jam lalu",
     read: true,
-    targetRoute: "laporan",
+    targetRoute: "dashboard",
   },
 ];
 
@@ -394,66 +390,6 @@ export const INITIAL_INGREDIENTS: IngredientItem[] = [
     carbonFactor: 2.7,
     notes: "Simpan di wadah kedap udara bebas kelembapan.",
     photoUrl: DEFAULT_BANANA_THUMBNAIL,
-  },
-];
-
-export interface CommandSearchEntry {
-  id: string;
-  group: "Bahan" | "Resep" | "Pengguna" | "Laporan";
-  title: string;
-  subtitle: string;
-  route: SidebarMenuId;
-}
-
-export const COMMAND_SEARCH_ITEMS: CommandSearchEntry[] = [
-  {
-    id: "cmd-1",
-    group: "Bahan",
-    title: "Pisang Cavendish (BHN-001)",
-    subtitle: "Buah Segar & Olahan • 4 Hari • Suhu Ruang",
-    route: "bahan",
-  },
-  {
-    id: "cmd-2",
-    group: "Bahan",
-    title: "Bayam Hijau Organik (BHN-002)",
-    subtitle: "Sayuran Hijau • 3 Hari • Kulkas (4°C)",
-    route: "bahan",
-  },
-  {
-    id: "cmd-3",
-    group: "Resep",
-    title: "Gulai Kulit Semangka",
-    subtitle: "Oleh Chef Budi • Menunggu Kurasi",
-    route: "resep",
-  },
-  {
-    id: "cmd-4",
-    group: "Resep",
-    title: "Puding Roti Apel Karamel",
-    subtitle: "Disetujui • 3 porsi/kg",
-    route: "resep",
-  },
-  {
-    id: "cmd-5",
-    group: "Pengguna",
-    title: "Dian Lestari",
-    subtitle: "Relawan Dapur • Jakarta Selatan",
-    route: "pengguna",
-  },
-  {
-    id: "cmd-6",
-    group: "Pengguna",
-    title: "Warung Lestari Sejahtera",
-    subtitle: "Mitra Resto • Menunggu Verifikasi",
-    route: "peta",
-  },
-  {
-    id: "cmd-7",
-    group: "Laporan",
-    title: "Rekap Dampak Nasional SDG 12.3",
-    subtitle: "48.230 kg makanan diselamatkan • Rp 1,2 M",
-    route: "laporan",
   },
 ];
 

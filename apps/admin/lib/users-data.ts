@@ -43,7 +43,6 @@ export interface ManagedUserRecord {
   emailTerverifikasi?: boolean;
   twoFaAktif?: boolean;
   penyelamatanKg?: number;
-  lencana?: string[];
   catatanAdmin?: { id: string; waktu: string; oleh: string; isi: string }[];
   avatarUrl?: string;
   resepDikirim: number;
@@ -150,7 +149,7 @@ export const INITIAL_MANAGED_USERS: ManagedUserRecord[] = Array.from(
       id: `USR-${String(num).padStart(3, "0")}`,
       nama,
       namaTampilan: first,
-      email: `${slug}@zerohungry.id`,
+      email: `${slug}@sirkula.id`,
       emailTerverifikasi: status !== "Menunggu Verifikasi",
       twoFaAktif: idx % 3 === 0 || peran === "Admin",
       telepon: `+62812${String(34560000 + idx * 137).slice(0, 8)}`,
@@ -160,10 +159,6 @@ export const INITIAL_MANAGED_USERS: ManagedUserRecord[] = Array.from(
       provinceCode: provObj.code,
       regencyCode: regObj?.code ?? "",
       penyelamatanKg: Number(((idx * 7.5 + 12) % 180).toFixed(1)),
-      lencana:
-        resepDisetujui >= 10
-          ? ["Pelopor ZeroWaste", "Kontributor Aktif"]
-          : ["Sahabat Pangan"],
       bio: `Penggerak penyelamatan pangan di ${regObj?.name ?? provObj.name}.`,
       catatanAdmin: [],
       resepDikirim,
@@ -279,31 +274,31 @@ export const USER_NOTIFICATION_TEMPLATES: NotificationTemplatePreview[] = [
   {
     id: "undangan",
     judul: "Undangan Akun Baru",
-    subjek: "[ZeroHungry] Undangan Bergabung sebagai {{peran}}",
+    subjek: "[Sirkula] Undangan Bergabung sebagai {{peran}}",
     isi: "Halo {{nama}}, akun Anda untuk {{organisasi}} telah dibuat. Gunakan tautan aktivasi berikut (berlaku 24 jam) untuk mengatur kata sandi Anda.",
   },
   {
     id: "reset_sandi",
     judul: "Tautan Reset Kata Sandi",
-    subjek: "[ZeroHungry] Permintaan Reset Kata Sandi",
+    subjek: "[Sirkula] Permintaan Reset Kata Sandi",
     isi: "Halo {{nama}}, admin telah mengirimkan tautan atur ulang kata sandi. Tautan berlaku 1 jam dan hanya dapat digunakan satu kali.",
   },
   {
     id: "mitra_disetujui",
     judul: "Verifikasi Mitra Disetujui",
-    subjek: "[ZeroHungry] Akun Mitra Usaha Anda Terverifikasi",
+    subjek: "[Sirkula] Akun Mitra Usaha Anda Terverifikasi",
     isi: "Selamat {{nama}}! Berkas NIB & sertifikat higiene untuk {{organisasi}} telah disetujui. Anda kini dapat menyalurkan surplus pangan.",
   },
   {
     id: "mitra_ditolak",
     judul: "Verifikasi Mitra Ditolak / Revisi",
-    subjek: "[ZeroHungry] Perlu Perbaikan Berkas Verifikasi Mitra",
+    subjek: "[Sirkula] Perlu Perbaikan Berkas Verifikasi Mitra",
     isi: "Halo {{nama}}, pengajuan verifikasi mitra belum dapat disetujui dengan alasan: {{alasan}}. Silakan unggah ulang berkas yang valid.",
   },
   {
     id: "pdp_hapus",
     judul: "Konfirmasi Penghapusan Data (UU PDP)",
-    subjek: "[ZeroHungry] Pemrosesan Hak Penghapusan Data Pribadi",
+    subjek: "[Sirkula] Pemrosesan Hak Penghapusan Data Pribadi",
     isi: "Halo {{nama}}, permintaan penghapusan data pribadi Anda sesuai UU No. 27 Tahun 2022 (UU PDP) telah dicatat dan dianonimkan pada {{waktu}}.",
   },
 ];

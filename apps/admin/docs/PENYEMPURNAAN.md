@@ -32,3 +32,46 @@ Ringkas: 7 file / 711 baris kode mati & duplikat dihapus; utilitas format disatu
 - Audit overflow produksi (12 rute × 360/768/1440 × terang/gelap): **0 overflow, 0 page error, 0 console/hydration error, semua rute HTTP 200**.
 - `tsc --noEmit`: **0 error** | `eslint`: **0 error** | `lint:i18n`: **0 string non-Indonesia (84 file JSX)** | `npm test`: **37/37 lolos** | `next build`: **24/24 rute statis sukses**.
 - Kepatuhan tanpa backend: `app/api` tidak ada, `server/` tidak ada, `.env*` tidak ada, grep SDK backend kosong; `git diff --name-only` hanya `apps/admin/**`.
+
+
+## Ronde 2 — Penyempurnaan Visual & Fungsional Berbasis Screenshot
+### Bagian 1 — Hapus Pencarian Global Topbar & CommandPalette
+- Menghapus `CommandPalette.tsx`, kolom pencarian topbar, `Ctrl K`, dan pintasan `Ctrl/Cmd+K`; grep `CommandPalette|Ctrl K|cmdk|global-search` kosong.
+- Topbar disusun ulang (52px): kiri hamburger + breadcrumb; kanan lencana kecil `"Mode demo"`, chip dampak, riwayat, tema, notifikasi, profil; mobile hanya hamburger, judul, notifikasi, avatar.
+
+### Bagian 2 — Rebranding Sirkula
+- Mengganti seluruh teks tampilan `"Food Rescue"` dan `"ZeroHungry"` / `@zerohungry.id` menjadi `"Sirkula"` / `@sirkula.id` di 24 file tanpa mengubah `@zerohungry/admin` atau kunci `localStorage`.
+- Logo sidebar: lencana daun 28px + teks `"Sirkula"` (15px bold) + `"Panel Admin"`; `<title>` format `"Halaman · Sirkula"`; grep `"food rescue"` kosong.
+
+### Bagian 3 — Manajemen Pengguna (`/admin/pengguna`)
+- Merombak tata letak: banner demo lebar dihapus (dipindah ke lencana topbar), PageHeader 1 primer (`Tambah Akun`) + 1 sekunder (`⋯ Lainnya`), tab garis-bawah, FilterBar 1 baris tinggi seragam `36px`.
+- Tabel sticky header dengan baris 54px, avatar 32px, email/telepon terpisah, wilayah 2 baris, kontribusi `"X disetujui dari Y dikirim"`, 2FA ikon+teks, tombol `"Lihat profil"` + `⋯`, aksi massal melayang.
+- Verifikasi screenshot 1440 & 360: menemukan & memperbaiki 3 cacat mobile (topbar sembunyikan riwayat/tema agar judul utuh, format kontribusi kartu, tombol `"Lihat profil"` + `⋮`); 0 overflow, 0 error.
+
+### Bagian 4 — Modal Tambah Bahan & Database Bahan (`/admin/bahan`)
+- Menghapus awalan `"+"` pada judul modal (`"Tambah Bahan Pangan Baru"` / `"Ubah Bahan Pangan"`), dan mengganti nama ekspor CSV ke `database-bahan-sirkula.csv`.
+- Mengganti thumbnail pisang seragam pada seluruh baris komoditas menjadi lencana ikon kategori berwarna `36×36px` (sesuai kategori komoditas; foto kustom tetap tampil bila diunggah).
+- Menambahkan **Panel Informasi Kategori** (`CategoryInfoPanel.tsx`: popover desktop & bottom sheet mobile, animasi 180ms, Esc menutup, statistik live dari store lewat `computeCategoryStats`, contoh bahan klikable, tips penyimpanan, tombol `"Filter tabel ke kategori ini"` & `"Kelola"`) serta **Drawer Detail Bahan**.
+- Verifikasi screenshot 1440 & 360: 0 cacat visual, 0 overflow, 0 error.
+
+### Bagian 5 — Moderasi Resep (`/admin/resep/moderasi`)
+- Menghapus tombol `"Pilih"` beserta seluruh mode pilih massal, checkbox kartu, `"Pilih semua"`, bar aksi massal melayang, dan dialog konfirmasi massal dari `RecipeModerationPage.tsx`.
+- Merapikan toolbar filter menjadi 1 baris lega (`Cari judul atau kontributor` lebar 326px tidak terpotong + `Kategori Surplus` + `Urutkan`).
+- Mengubah tab ke gaya garis-bawah (`Semua Resep | Moderasi Kiriman [aktif] | Pedoman Kurasi`) yang sinkron dengan rute aktif.
+- Verifikasi screenshot 1440: 0 cacat visual, 0 overflow, 0 error.
+
+### Bagian 6 — Peta Kuliner: Berita Nasional vs Provinsi Terpilih (`/admin/peta-kuliner`)
+- Menguji nyata sumber RSS/GDELT dari peramban: Detik Food RSS & Google News RSS Kuliner Indonesia (HTTP 200, CORS aktif, 100% kuliner), ANTARA Lifestyle (HTTP 200, disaring ketat).
+- Menambahkan tabel alias 38 provinsi (`lib/data/province-aliases.ts`), penyaring relevansi positif/negatif (`scoreCulinaryRelevance`), deduplikasi (`deduplicateNews`), cache terpisah per provinsi TTL 5 menit (`getNewsCacheKey`), dan fallback kurasi daerah transparan.
+- Memperbarui `CulinaryNewsPanel.tsx` (2 tab `"Nasional"` vs `"<Provinsi Terpilih>"`, crossfade 200ms, lencana `Kuliner`/`Pangan`/`Limbah Pangan`, thumbnail 72px) dan menjaga tab berita aktif saat klik provinsi di peta; mencatat agregator server di `docs/BACKEND-DITUNDA.md`.
+- Verifikasi screenshot 1440 Jawa Timur vs Jawa Tengah: berita berbeda & 100% kuliner, 0 overflow, 0 error.
+
+### Bagian 7 — Verifikasi Akhir Ronde 2
+- Audit overflow produksi penuh 1x (12 rute × 360/768/1440 × terang/gelap = 72 cek): **0 overflow, 0 page error, semua HTTP 200**.
+- `tsc --noEmit`: **0 error** | `eslint`: **0 error** | `lint:i18n`: **0 string non-Indonesia (84 file JSX)** | `npm test`: **39/39 lolos** | `next build`: **24/24 rute statis sukses**.
+- Grep `CommandPalette|Ctrl K|cmdk|global-search`: **0** | Grep `food rescue` (kode & UI): **0** | Kepatuhan tanpa backend: `app/api` tidak ada, `server/` tidak ada, `.env*` 0 berkas; seluruh perubahan hanya di `apps/admin/**`.
+
+
+## Penghapusan Modul (2026-11-30)
+- Modul **Tantangan & Lencana** (`/admin/gamification`) dan **Laporan & Analitik** (`/admin/analytics`) beserta seluruh item sidebar, tipe, mock data, kamus i18n, dan blok lencana di profil pengguna telah **dihapus total** pada 2026-11-30.
+- Rute lama (`/admin/gamification`, `/admin/analytics`, `/admin/tantangan`, `/admin/laporan`) kini dialihkan permanen (`308`) ke `/` (Dasbor) melalui `next.config.ts`.

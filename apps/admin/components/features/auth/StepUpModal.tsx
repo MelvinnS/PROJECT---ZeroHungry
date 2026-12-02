@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
 import { GlassModal } from "@/components/ui/GlassModal";
 import { GlassButton } from "@/components/ui/GlassButton";
-import { demoAuthAdapter } from "@/lib/auth/demo-adapter";
+import { authAdapter } from "@/lib/auth";
+import { isSupabaseDataMode } from "@/lib/data";
 
 interface StepUpModalProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ export function StepUpModal({
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
-    demoAuthAdapter.sesi().then((snap) => {
+    authAdapter.sesi().then((snap) => {
       if (active) setHas2FA(snap.twoFactorEnabled);
     });
     return () => {
@@ -41,7 +42,7 @@ export function StepUpModal({
     e.preventDefault();
     setError(null);
     setSubmitting(true);
-    const res = await demoAuthAdapter.stepUp(
+    const res = await authAdapter.stepUp(
       has2FA && totpCode.trim()
         ? { kodeTotp: totpCode.trim() }
         : { sandi: password }
@@ -67,10 +68,12 @@ export function StepUpModal({
       description={`Aksi sensitif "${actionLabel}" membutuhkan verifikasi ulang (berlaku 5 menit).`}
     >
       <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="rounded-[10px] bg-[#FEF3C7]/70 px-3 py-2 text-[11px] text-[#92400E] dark:bg-[#78350F]/30 dark:text-[#FDE68A]">
-          Mode demo: autentikasi simulasi, bukan keamanan sungguhan. Sandi
-          bawaan demo: <code className="font-bold">zerohungry-demo-2026</code>
-        </div>
+        {!isSupabaseDataMode() ? (
+          <div className="rounded-[10px] bg-[#FEF3C7]/70 px-3 py-2 text-[11px] text-[#92400E] dark:bg-[#78350F]/30 dark:text-[#FDE68A]">
+            Mode demo: autentikasi simulasi, bukan keamanan sungguhan. Sandi
+            bawaan demo: <code className="font-bold">zerohungry-demo-2026</code>
+          </div>
+        ) : null}
 
         {has2FA ? (
           <div>

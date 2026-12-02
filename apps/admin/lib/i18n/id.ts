@@ -1,10 +1,10 @@
 export const idDict = {
   app: {
-    brand: "Food Rescue",
+    brand: "Sirkula",
     subtitle: "Panel Admin",
-    metaTitle: "Panel Admin Food Rescue | Dari Sisa Jadi Nilai",
+    metaTitle: "Panel Admin Sirkula | Dari Sisa Jadi Nilai",
     metaDescription:
-      "Panel administrasi Food Rescue untuk memantau ekosistem penyelamatan pangan nasional, pengguna, resep, dan mitra usaha.",
+      "Panel administrasi Sirkula untuk memantau ekosistem penyelamatan pangan nasional, pengguna, resep, dan mitra usaha.",
     demoBanner: "Mode demo: data tersimpan di peramban ini",
     simulationTag: "Simulasi",
   },
@@ -15,18 +15,12 @@ export const idDict = {
     recipes: "Resep & Olahan",
     education: "Konten Edukasi",
     map: "Peta Kuliner",
-    challenges: "Tantangan & Lencana",
-    analytics: "Laporan & Analitik",
     settings: "Pengaturan",
     openMenu: "Buka menu navigasi",
     closeMenu: "Tutup menu navigasi",
     mainAria: "Navigasi utama admin",
   },
   topbar: {
-    searchPlaceholder: "Cari bahan, resep, pengguna, atau laporan...",
-    searchAria: "Buka pencarian cepat (Ctrl+K)",
-    searchMobileAria: "Cari data",
-    shortcutKey: "Ctrl+K",
     rescueChip: "Penyelamatan",
     auditLogAria: "Log Aktivitas Admin",
     themeLightAria: "Aktifkan mode gelap",
@@ -93,7 +87,7 @@ export const idDict = {
     notFoundCode: "Halaman Tidak Ditemukan (404)",
     notFoundTitle: "Rute Admin Tidak Tersedia",
     notFoundDesc:
-      "Halaman yang Anda cari tidak ditemukan atau telah dipindahkan ke modul lain di panel admin Food Rescue.",
+      "Halaman yang Anda cari tidak ditemukan atau telah dipindahkan ke modul lain di panel admin Sirkula.",
     forbiddenCode: "Akses Ditolak (403)",
     forbiddenTitle: "Izin Peran Tidak Mencukupi",
     forbiddenDesc:

@@ -419,8 +419,8 @@ test("RFC 6238 Web Crypto TOTP matches test vector, verifies window, and builds 
   const secret = generateBase32Secret(20);
   assert.ok(secret.length >= 32);
   const uri = buildOtpAuthUri({
-    issuer: "ZeroHungry Admin",
-    accountName: "admin@zerohungry.id",
+    issuer: "Sirkula Admin",
+    accountName: "admin@sirkula.id",
     secret,
   });
   assert.ok(uri.startsWith("otpauth://totp/"));
@@ -440,7 +440,7 @@ test("NIST 800-63B password policy accepts passphrase without forced symbols and
     newPassword: "kopi tubruk pagi hari",
     confirmPassword: "kopi tubruk pagi hari",
     fullName: "Siti Rahmawati",
-    email: "siti.rahmawati@zerohungry.id",
+    email: "siti.rahmawati@sirkula.id",
   });
   assert.equal(ok.newPassword, undefined);
 
@@ -458,7 +458,7 @@ test("NIST 800-63B password policy accepts passphrase without forced symbols and
     newPassword: "rahasia siti rahmawati",
     confirmPassword: "rahasia siti rahmawati",
     fullName: "Siti Rahmawati",
-    email: "siti.rahmawati@zerohungry.id",
+    email: "siti.rahmawati@sirkula.id",
   });
   assert.ok(identityErr.newPassword);
 });
@@ -481,8 +481,8 @@ test("RBAC matrix enforces permissions per role and masks PII properly", () => {
   assert.equal(hasPermission("Editor Konten", "edukasi:kelola"), true);
   assert.throws(() => assertPermission("Hanya-Lihat", "pengguna:ubah"));
 
-  assert.equal(maskEmail("siti.rahmawati@zerohungry.id").startsWith("si"), true);
-  assert.ok(maskEmail("siti.rahmawati@zerohungry.id").includes("***@zerohungry.id"));
+  assert.equal(maskEmail("siti.rahmawati@sirkula.id").startsWith("si"), true);
+  assert.ok(maskEmail("siti.rahmawati@sirkula.id").includes("***@sirkula.id"));
   assert.ok(maskPhone("+6281234567890").includes("••••"));
 });
 

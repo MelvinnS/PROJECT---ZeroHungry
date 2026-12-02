@@ -1,4 +1,4 @@
-# Laporan Akhir — Panel Admin Food Rescue (Branch `wahyu/itdev`)
+# Laporan Akhir — Panel Admin Sirkula (Branch `wahyu/itdev`)
 
 ## Ringkasan Selesai (Tahap 1–9)
 1. **Peta Interaktif Nusantara** (`1e86398`): Akar penyebab worker MapLibre GL v6.20.0 gagal di Turbopack diperbaiki via `public/maplibre-gl-worker.mjs` + `setWorkerUrl`. State eksplisit (`loading | ready | error`), cek WebGL, timeout 12 dtk -> galat + `"Coba lagi"` + peta SVG poligon GeoJSON 38 provinsi interaktif.

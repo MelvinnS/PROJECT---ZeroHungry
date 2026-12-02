@@ -166,27 +166,6 @@ export interface ProvinsiKuliner {
   olahanKhas: OlahanDaerah[];
 }
 
-export interface TantanganItem {
-  id: string;
-  judul: string;
-  deskripsi: string;
-  targetKg: number;
-  poinReward: number;
-  periode: string;
-  pesertaAktif: number;
-  tingkatSelesaiPersen: number;
-  status: "aktif" | "terjadwal" | "selesai";
-}
-
-export interface LencanaItem {
-  id: string;
-  nama: string;
-  deskripsi: string;
-  syarat: string;
-  warna: "emerald" | "amber" | "sky" | "rose";
-  penerima: number;
-}
-
 export interface NotifikasiTemplate {
   id: string;
   judul: string;

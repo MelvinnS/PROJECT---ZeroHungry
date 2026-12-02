@@ -23,7 +23,7 @@ export default function AdminNotificationsPage() {
   const [title, setTitle] = useState("Pekan Penyelamatan Pangan Nusantara");
   const [segment, setSegment] = useState("Semua Relawan & Mitra");
   const [body, setBody] = useState(
-    "Halo Sahabat Pangan! Unggah kreasi olahan surplus minggu ini dan raih lencana Pelopor ZeroWaste."
+    "Halo Sahabat Pangan! Unggah kreasi olahan surplus minggu ini dan bantu selamatkan lebih banyak bahan pangan bersama Sirkula."
   );
   const [history, setHistory] = useState<BroadcastHistory[]>([
     {
@@ -107,7 +107,7 @@ export default function AdminNotificationsPage() {
             <div className="rounded-[12px] border border-[var(--border)] bg-[var(--bg-soft)] p-3 space-y-1">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1E6B43]">
                 <Bell className="h-3.5 w-3.5" />
-                Food Rescue Nusantara &bull; Sekarang
+                Sirkula &bull; Sekarang
               </div>
               <p className="text-[13px] font-bold text-ink">{title || "Judul pesan"}</p>
               <p className="text-[12px] text-[var(--text-2)]">{body || "Isi pesan notifikasi..."}</p>
