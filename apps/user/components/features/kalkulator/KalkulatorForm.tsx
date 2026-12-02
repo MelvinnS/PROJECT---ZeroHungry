@@ -117,7 +117,7 @@ export const KalkulatorForm: React.FC<KalkulatorFormProps> = ({
     formValues.biayaTetap === preset.input.biayaTetap.toLocaleString("id-ID");
 
   const inputClass = (hasError: boolean, isNumeric = true) =>
-    `w-full min-h-[42px] rounded-xl bg-[#F6F7F6] px-3.5 py-2.5 text-sm text-[#111111] placeholder:text-[#6B6B6B]/60 ${
+    `w-full min-h-[42px] rounded-xl bg-[#F6F7F6] px-3.5 py-2.5 text-base sm:text-sm text-[#111111] placeholder:text-[#6B6B6B]/60 ${
       isNumeric ? "tabular-nums" : ""
     } transition-all duration-200 border ${
       hasError

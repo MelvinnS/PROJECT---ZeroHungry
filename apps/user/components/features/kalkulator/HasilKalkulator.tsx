@@ -5,7 +5,6 @@ import {
   TrendingUp,
   AlertTriangle,
   Scale,
-  Leaf,
   Printer,
   Sparkles,
 } from "lucide-react";
@@ -43,7 +42,6 @@ export const HasilKalkulator: React.FC<HasilKalkulatorProps> = ({
     rekomendasi,
     bepKg,
     hargaOlahanImpas,
-    limbahDicegahKg,
   } = hasil;
 
   const handlePrint = () => {
@@ -86,18 +84,18 @@ export const HasilKalkulator: React.FC<HasilKalkulatorProps> = ({
 
       {/* 1. BANNER REKOMENDASI BESAR */}
       {rekomendasi === "olah" && (
-        <div className="rounded-2xl p-5 sm:p-6 bg-emerald-50 border border-emerald-200/80 flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-[#1B6B3A] shrink-0">
-            <TrendingUp className="w-6 h-6" aria-hidden="true" />
+        <div className="rounded-2xl p-4 sm:p-6 bg-[#F6F7F6] border border-[#133E2B]/20 flex items-start gap-3.5 sm:gap-4 transition-colors duration-200">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#133E2B] flex items-center justify-center text-white shrink-0">
+            <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
           </div>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#1B6B3A]">
+          <div className="min-w-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B6B3A]">
               Rekomendasi
             </span>
-            <h3 className="text-lg sm:text-xl font-bold text-emerald-950 mt-0.5">
+            <h3 className="text-base sm:text-xl font-bold text-[#111111] mt-0.5 break-words">
               Olah dulu: untung lebih besar {formatRupiah(selisih)}
             </h3>
-            <p className="text-sm text-emerald-800/90 mt-1">
+            <p className="text-xs sm:text-sm text-[#6B6B6B] mt-1 leading-relaxed">
               Dengan mengolah bahan menjadi produk bernilai tambah, margin
               keuntunganmu jauh lebih tinggi dibandingkan menjualnya langsung
               dalam kondisi mentah.
@@ -311,42 +309,21 @@ export const HasilKalkulator: React.FC<HasilKalkulatorProps> = ({
         </div>
       </Card>
 
-      {/* 5. KARTU DAMPAK */}
-      {rekomendasi === "olah" && limbahDicegahKg > 0 && (
-        <Card className="p-6 border border-emerald-100 bg-emerald-50/50">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-[#1B6B3A] shrink-0">
-              <Leaf className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h4 className="text-base font-bold text-ink">Dampak Lingkungan</h4>
-              <p className="text-sm font-semibold text-[#1B6B3A] mt-1">
-                Dengan mengolah, kamu mencegah {formatKg(limbahDicegahKg)} kg
-                bahan terbuang.
-              </p>
-              <p className="text-xs text-muted mt-1">
-                Angka ini perkiraan berdasarkan persen susut yang kamu isi.
-              </p>
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {/* 6. TOMBOL SIMPAN SEBAGAI PDF */}
+      {/* 5. TOMBOL SIMPAN SEBAGAI PDF */}
       <div className="flex items-center justify-between pt-2 no-print">
         <Button
           type="button"
           variant="outline"
           size="md"
           onClick={handlePrint}
-          className="flex items-center gap-2"
+          className="w-full sm:w-auto flex items-center justify-center gap-2"
         >
           <Printer className="w-4 h-4" />
           <span>Simpan sebagai PDF</span>
         </Button>
       </div>
 
-      {/* 7. CATATAN TEKS KECIL MUTED */}
+      {/* 6. CATATAN TEKS KECIL MUTED */}
       <p className="text-xs text-muted italic text-center sm:text-left">
         Perhitungan ini perkiraan untuk membantu keputusan, bukan laporan
         keuangan.
