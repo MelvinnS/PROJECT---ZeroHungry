@@ -77,8 +77,8 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
   const subDisplay = profil.tipe_usaha
     ? `${profil.tipe_usaha} · Zero-Waste Mitra`
     : isUsaha
-    ? "UMKM Kuliner · Mitra Pangan"
-    : "Pegiat Dapur Rumah Tangga";
+      ? "UMKM Kuliner · Mitra Pangan"
+      : "Pegiat Dapur Rumah Tangga";
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,11 +140,10 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
             role="tab"
             aria-selected={activeTab === "ringkasan"}
             onClick={() => setActiveTab("ringkasan")}
-            className={`min-h-[38px] px-4 sm:px-5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 select-none ${
-              activeTab === "ringkasan"
+            className={`min-h-[38px] px-4 sm:px-5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 select-none ${activeTab === "ringkasan"
                 ? "bg-[#133E2B] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
-            }`}
+              }`}
           >
             <User className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Ringkasan Profil</span>
@@ -154,11 +153,10 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
             role="tab"
             aria-selected={activeTab === "pengaturan"}
             onClick={() => setActiveTab("pengaturan")}
-            className={`min-h-[38px] px-4 sm:px-5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 select-none ${
-              activeTab === "pengaturan"
+            className={`min-h-[38px] px-4 sm:px-5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 select-none ${activeTab === "pengaturan"
                 ? "bg-[#133E2B] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
-            }`}
+              }`}
           >
             <Settings className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Pengaturan Akun</span>
@@ -285,7 +283,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                   className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#133E2B] hover:bg-[#0F4D2E] text-white text-xs font-bold transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>+ Tulis Resep</span>
+                  <span>+ </span>
                 </Link>
                 <Link
                   href="/dashboard/resep"
@@ -467,9 +465,8 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                   </div>
                 </div>
                 <ChevronRight
-                  className={`w-5 h-5 text-slate-400 transition-transform ${
-                    isEditing ? "rotate-90 text-[#133E2B]" : ""
-                  }`}
+                  className={`w-5 h-5 text-slate-400 transition-transform ${isEditing ? "rotate-90 text-[#133E2B]" : ""
+                    }`}
                 />
               </button>
 
@@ -604,11 +601,10 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                         key={alat}
                         type="button"
                         onClick={() => toggleAlat(alat)}
-                        className={`min-h-[34px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all select-none ${
-                          isSelected
+                        className={`min-h-[34px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all select-none ${isSelected
                             ? "bg-[#133E2B] text-white shadow-xs font-bold"
                             : "bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200/60"
-                        }`}
+                          }`}
                       >
                         {isSelected ? "✓ " : "+ "}
                         {alat}
@@ -683,8 +679,8 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                 {profil.role === "usaha"
                   ? "Pelaku Usaha"
                   : profil.role === "admin"
-                  ? "Admin"
-                  : "Rumah Tangga"}
+                    ? "Admin"
+                    : "Rumah Tangga"}
               </span>
             </div>
 

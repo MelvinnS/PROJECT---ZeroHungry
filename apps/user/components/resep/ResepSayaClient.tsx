@@ -93,7 +93,7 @@ export const ResepSayaClient: React.FC<ResepSayaClientProps> = ({
           className="inline-flex items-center justify-center gap-2 bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-bold px-5 py-3 rounded-full text-sm transition-all min-h-[44px] shadow-sm shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>+ Tulis Resep Baru</span>
+          <span>Tulis Resep Baru</span>
         </Link>
       </div>
 
@@ -132,13 +132,13 @@ export const ResepSayaClient: React.FC<ResepSayaClientProps> = ({
           <p className="text-sm text-muted max-w-sm mb-6">
             Bagikan resep olahan bahan sisa andalanmu agar bisa menginspirasi pengguna lain.
           </p>
-          <Link
+          {/* <Link
             href="/dashboard/resep/baru"
             className="inline-flex items-center gap-2 bg-[#133E2B] hover:bg-[#0F4D2E] text-white font-bold px-6 py-3 rounded-full text-sm min-h-[44px] transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Tulis Resep Pertama</span>
-          </Link>
+          </Link> */}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
