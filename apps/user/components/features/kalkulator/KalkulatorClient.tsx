@@ -159,21 +159,21 @@ export const KalkulatorClient: React.FC<KalkulatorClientProps> = ({
       `}</style>
 
       {/* Header Halaman */}
-      <div className="mb-8 md:mb-10 text-center sm:text-left">
+      <div className="mb-6 md:mb-8 text-center sm:text-left">
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-ink tracking-tight">
           Kalkulator Mentah vs Olahan
         </h1>
-        <p className="text-muted mt-2 text-base sm:text-lg">
+        <p className="text-muted mt-1.5 text-sm sm:text-base">
           Bandingkan untung jual langsung dengan mengolahnya dulu.
         </p>
       </div>
 
-      {/* Grid Dua Kolom (Desktop lg: dua kolom, form kiri lebih sempit) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Kolom Form (Kiri, 5 kolom dari 12) */}
-        <div className="lg:col-span-5 no-print flex flex-col gap-4">
+      {/* Grid Dua Kolom Seimbang */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Kolom Form (Kiri, 6 kolom) */}
+        <div className="lg:col-span-6 no-print flex flex-col gap-4">
           {hasPrefill && (
-            <div className="p-4 rounded-2xl bg-[#E8F5EC] border border-[#1B6B3A]/20 flex items-start gap-3 text-xs sm:text-sm text-[#0F4D2E]">
+            <div className="p-3.5 rounded-2xl bg-[#F6F7F6] border border-[#1B6B3A]/25 flex items-start gap-3 text-xs sm:text-sm text-[#133E2B]">
               <Sparkles className="w-4 h-4 text-[#1B6B3A] shrink-0 mt-0.5" />
               <p className="font-medium leading-relaxed">
                 Data diisi dari hasil analisis. Lengkapi harga jual mentah, hasil olahan (%), dan harga olahan.
@@ -191,8 +191,8 @@ export const KalkulatorClient: React.FC<KalkulatorClientProps> = ({
           />
         </div>
 
-        {/* Kolom Hasil (Kanan, 7 kolom dari 12) */}
-        <div className="lg:col-span-7 print-full-width">
+        {/* Kolom Hasil (Kanan, 6 kolom sticky) */}
+        <div className="lg:col-span-6 lg:sticky lg:top-8 print-full-width">
           {hasil && parsedInput.jumlahKg ? (
             <HasilKalkulator
               hasil={hasil}
@@ -200,15 +200,15 @@ export const KalkulatorClient: React.FC<KalkulatorClientProps> = ({
               namaBahan={formValues.namaBahan.trim() || undefined}
             />
           ) : (
-            <div className="bg-white rounded-3xl p-8 sm:p-12 border border-black/[0.06] shadow-sm text-center flex flex-col items-center justify-center min-h-[380px]">
-              <div className="w-16 h-16 rounded-2xl bg-primary-soft flex items-center justify-center text-primary mb-4">
-                <Calculator className="w-8 h-8" aria-hidden="true" />
+            <div className="bg-white rounded-3xl p-8 sm:p-12 border border-black/[0.06] shadow-sm text-center flex flex-col items-center justify-center min-h-[380px] transition-all duration-200">
+              <div className="w-14 h-14 rounded-2xl bg-[#133E2B]/10 flex items-center justify-center text-[#133E2B] mb-4">
+                <Calculator className="w-7 h-7" aria-hidden="true" />
               </div>
               <h2 className="text-lg font-bold text-ink mb-1">
                 Belum Ada Perhitungan
               </h2>
               <p className="text-sm text-muted max-w-sm">
-                Isi data di samping atau pilih contoh untuk melihat hasil.
+                Isi data di samping atau klik salah satu contoh cepat untuk melihat perbandingan hasilnya.
               </p>
             </div>
           )}
