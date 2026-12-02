@@ -43,7 +43,10 @@ interface ResepPublikRow {
   pembuat_nama: string | null;
   pembuat_usaha: string | null;
   pembuat_tipe: string | null;
+  jumlah_like?: number | null;
 }
+
+export type FeedMode = "untuk_kamu" | "mengikuti" | "tersimpan";
 
 function getAnonClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -118,6 +121,7 @@ function mapRowToOlahan(row: ResepPublikRow): Olahan {
       usaha: row.pembuat_usaha?.trim() || null,
       tipe: row.pembuat_tipe?.trim() || null,
     },
+    ...(typeof row.jumlah_like === "number" ? { suka: row.jumlah_like } : {}),
   };
 }
 
@@ -245,5 +249,54 @@ export async function getProfilStatistikServer(
     };
   } catch {
     return ZERO_PROFIL_STAT;
+  }
+}
+
+export async function getFeed(
+  mode: FeedMode,
+  limit = 50,
+  offset = 0
+): Promise<Olahan[]> {
+  try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (
+      !url ||
+      !anonKey ||
+      url.includes("placeholder") ||
+      anonKey.includes("placeholder")
+    ) {
+      return [];
+    }
+
+    const cookieStore = await cookies();
+    const supabase = createServerClient(url, anonKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll() {
+          // Read-only in Server Component
+        },
+      },
+    });
+
+    const { data, error } = await supabase.rpc("resep_feed", {
+      p_mode: mode,
+      p_limit: limit,
+      p_offset: offset,
+    });
+
+    if (error) {
+      console.error("[resep-publik getFeed]", error.message);
+      return [];
+    }
+
+    if (!Array.isArray(data)) return [];
+    return (data as ResepPublikRow[]).map(mapRowToOlahan);
+  } catch (err) {
+    console.error("[resep-publik getFeed]", err);
+    return [];
   }
 }

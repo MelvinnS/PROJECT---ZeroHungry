@@ -29,6 +29,7 @@ export interface Olahan {
   gambar: string;
   sumber?: "bawaan" | "komunitas";
   pembuat?: PembuatOlahan;
+  suka?: number;
 }
 
 export const KATEGORI_FILTER = [

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Clock } from "lucide-react";
+import { Clock, Heart } from "lucide-react";
 import { Olahan } from "@/lib/katalog-data";
 import { Badge } from "@/components/ui/Badge";
 import { FoodImage } from "@/components/ui/FoodImage";
@@ -33,7 +33,7 @@ export const OlahanCard: React.FC<OlahanCardProps> = ({ olahan }) => {
       <div className="p-5 flex flex-col flex-1">
         {olahan.sumber === "komunitas" && (
           <div className="mb-2">
-            <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5EC] text-[#133E2B]">
+            <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0F4D2E] text-white">
               Komunitas
             </span>
           </div>
@@ -45,9 +45,15 @@ export const OlahanCard: React.FC<OlahanCardProps> = ({ olahan }) => {
           Bahan: {olahan.bahanSumber}
         </p>
         {olahan.sumber === "komunitas" && olahan.pembuat?.nama && (
-          <p className="text-xs text-muted mt-1 line-clamp-1">
-            oleh {olahan.pembuat.nama}
-          </p>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted mt-1">
+            <span className="truncate">oleh {olahan.pembuat.nama}</span>
+            {typeof olahan.suka === "number" && (
+              <span className="inline-flex items-center gap-1 shrink-0 font-semibold text-[#0F4D2E]">
+                <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{olahan.suka}</span>
+              </span>
+            )}
+          </div>
         )}
 
         {/* Footer kartu: durasi & tingkat kesulitan */}
