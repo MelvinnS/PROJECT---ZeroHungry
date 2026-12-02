@@ -74,11 +74,16 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
   const namaDisplay = profil.nama_usaha?.trim() || profil.nama || "Teman Sisa";
   const initial = (namaDisplay || "P")[0].toUpperCase();
   const isUsaha = profil.role === "usaha" || profil.role === "admin";
-  const subDisplay = profil.tipe_usaha
-    ? `${profil.tipe_usaha} · Zero-Waste Mitra`
-    : isUsaha
-      ? "UMKM Kuliner · Mitra Pangan"
-      : "Pegiat Dapur Rumah Tangga";
+  const subDisplay =
+    profil.role === "admin"
+      ? "Administrator"
+      : profil.role === "usaha"
+      ? profil.tipe_usaha
+        ? `Pelaku Usaha · ${profil.tipe_usaha}`
+        : profil.nama_usaha?.trim()
+        ? `Pelaku Usaha · ${profil.nama_usaha.trim()}`
+        : "Pelaku Usaha"
+      : "Rumah Tangga";
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -274,7 +279,7 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                   Karya Olahan Dapur
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Resep yang kamu bagikan ke komunitas Sirkula
+                  Resep yang kamu bagikan ke komunitas
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">

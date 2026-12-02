@@ -104,12 +104,12 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
         }`}
       >
         <div className="max-w-[1240px] mx-auto h-full px-5 sm:px-8 flex items-center justify-between">
-          {/* Kiri: Logo Sirkula Tunggal */}
+          {/* Kiri: Logo Tunggal */}
           <Link
             href="/"
             className="flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl p-1"
             onClick={() => setIsOpen(false)}
-            aria-label="Beranda Sirkula"
+            aria-label="Beranda Dari Sisa Jadi Nilai"
           >
             <Logo width={150} height={44} />
           </Link>

@@ -28,7 +28,6 @@ interface DashboardLayoutClientProps {
   children: React.ReactNode;
 }
 
-// Komponen dalam yang menggunakan useSearchParams (perlu Suspense)
 function DashboardLayoutInner({
   role,
   profil,
@@ -43,6 +42,7 @@ function DashboardLayoutInner({
   const [prevSearch, setPrevSearch] = useState(searchParams.toString());
 
   const currentTab = searchParams.get("tab") || "ikhtisar";
+  const isAdmin = role === "admin";
 
   // Tutup drawer saat rute berubah
   const currentSearch = searchParams.toString();
@@ -87,7 +87,7 @@ function DashboardLayoutInner({
     router.refresh();
   };
 
-  const navItems = [
+  const userNavItems = [
     {
       label: "Dashboard",
       href: "/dashboard",
@@ -122,8 +122,8 @@ function DashboardLayoutInner({
     },
   ];
 
-  if (role === "usaha" || role === "admin") {
-    navItems.push({
+  if (role === "usaha") {
+    userNavItems.push({
       label: "Kalkulator",
       href: "/dashboard/kalkulator",
       icon: Calculator,
@@ -131,36 +131,35 @@ function DashboardLayoutInner({
     });
   }
 
-  navItems.push({
+  userNavItems.push({
     label: "Profil",
     href: "/dashboard/profil",
     icon: User,
     isActive: pathname.startsWith("/dashboard/profil"),
   });
 
-  const adminNavItems =
-    role === "admin"
-      ? [
-          {
-            label: "Ringkasan",
-            href: "/dashboard/admin",
-            icon: ShieldCheck,
-            isActive: pathname === "/dashboard/admin",
-          },
-          {
-            label: "Moderasi Resep",
-            href: "/dashboard/admin/resep",
-            icon: ClipboardCheck,
-            isActive: pathname.startsWith("/dashboard/admin/resep"),
-          },
-          {
-            label: "Pengguna",
-            href: "/dashboard/admin/pengguna",
-            icon: Users,
-            isActive: pathname.startsWith("/dashboard/admin/pengguna"),
-          },
-        ]
-      : [];
+  const adminNavItems = [
+    {
+      label: "Ringkasan",
+      href: "/dashboard/admin",
+      icon: ShieldCheck,
+      isActive: pathname === "/dashboard/admin",
+    },
+    {
+      label: "Moderasi Resep",
+      href: "/dashboard/admin/resep",
+      icon: ClipboardCheck,
+      isActive: pathname.startsWith("/dashboard/admin/resep"),
+    },
+    {
+      label: "Pengguna",
+      href: "/dashboard/admin/pengguna",
+      icon: Users,
+      isActive: pathname.startsWith("/dashboard/admin/pengguna"),
+    },
+  ];
+
+  const activeItems = isAdmin ? adminNavItems : userNavItems;
 
   // Identitas tampilan profil di header sidebar
   const namaDisplay = (
@@ -169,20 +168,37 @@ function DashboardLayoutInner({
     "Pengguna"
   ).toUpperCase();
 
-  const subDisplay =
-    profil?.tipe_usaha
-      ? `${profil.tipe_usaha} · Dashboard Usaha`
-      : role === "usaha"
-      ? "UMKM · Usaha"
-      : "Rumah Tangga";
+  const subDisplay = isAdmin
+    ? "Administrator"
+    : role === "usaha"
+    ? profil?.tipe_usaha
+      ? `Pelaku Usaha · ${profil.tipe_usaha}`
+      : profil?.nama_usaha?.trim()
+      ? `Pelaku Usaha · ${profil.nama_usaha.trim()}`
+      : "Pelaku Usaha"
+    : "Rumah Tangga";
 
   const initial = (namaDisplay || "U")[0];
 
+  const profileHeaderContent = (
+    <>
+      <div className="relative mb-3">
+        <div className="w-14 h-14 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-white/50 ring-offset-2 ring-offset-[#133E2B] shadow-md">
+          {initial}
+        </div>
+      </div>
+      <h2 className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2 leading-snug">
+        {namaDisplay}
+      </h2>
+      <p className="text-white/70 text-[11px] font-medium tracking-tight mt-1 truncate max-w-full px-2">
+        {subDisplay}
+      </p>
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-[#F8FAF9] text-[#111111] flex flex-col lg:flex-row">
-      {/* ─────────────────────────────────────────────────────────────
-          1) MOBILE / TABLET TOP BAR (<1024px)
-         ───────────────────────────────────────────────────────────── */}
+      {/* 1) MOBILE / TABLET TOP BAR (<1024px) */}
       <header className="lg:hidden h-16 bg-white border-b border-black/[0.06] sticky top-0 z-40 px-4 flex items-center justify-between no-print shadow-sm">
         <div className="flex items-center gap-3">
           <button
@@ -194,7 +210,10 @@ function DashboardLayoutInner({
           >
             <Menu className="w-6 h-6" />
           </button>
-          <Link href="/dashboard" className="flex items-center">
+          <Link
+            href={isAdmin ? "/dashboard/admin" : "/dashboard"}
+            className="flex items-center"
+          >
             <Logo width={110} height={34} />
           </Link>
         </div>
@@ -203,15 +222,13 @@ function DashboardLayoutInner({
           type="button"
           onClick={() => setShowLogoutConfirm(true)}
           aria-label="Keluar dari akun"
-          className="w-11 h-11 flex items-center justify-center text-[#6B6B6B] hover:text-[#111111] hover:bg-black/5 rounded-full transition-colors"
+          className="w-11 h-11 flex items-center justify-center text-[#133E2B] hover:bg-black/5 rounded-full transition-colors"
         >
-          <LogOut className="w-5 h-5 text-[#F7B731]" />
+          <LogOut className="w-5 h-5" />
         </button>
       </header>
 
-      {/* ─────────────────────────────────────────────────────────────
-          2) MOBILE DRAWER OVERLAY (<1024px)
-         ───────────────────────────────────────────────────────────── */}
+      {/* 2) MOBILE DRAWER OVERLAY (<1024px) */}
       {drawerOpen && (
         <div
           className="fixed inset-0 bg-black/60 z-50 transition-opacity lg:hidden no-print"
@@ -222,101 +239,79 @@ function DashboardLayoutInner({
 
       <aside
         id="mobile-drawer"
-        className={`fixed top-0 left-0 bottom-0 z-50 w-[80%] max-w-[320px] h-[100dvh] bg-[#133E2B] rounded-r-[32px] p-6 flex flex-col justify-between shadow-2xl transition-transform duration-300 ease-out lg:hidden no-print ${
+        className={`fixed top-0 left-0 bottom-0 z-50 w-[80%] max-w-[320px] h-dvh bg-[#133E2B] rounded-r-[32px] p-6 flex flex-col shadow-2xl transition-transform duration-300 ease-out lg:hidden no-print ${
           drawerOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
         }`}
         aria-label="Menu navigasi samping"
       >
-        <div>
-          {/* Header Drawer & Tombol Tutup */}
-          <div className="flex items-center justify-between pb-5 border-b border-white/10">
-            <Logo width={110} height={34} variant="light" />
+        {/* Header Drawer & Tombol Tutup */}
+        <div className="shrink-0">
+          <div className="flex items-center justify-between pb-4 border-b border-white/10">
+            <div className="flex flex-col items-start gap-1">
+              <Logo width={105} height={32} variant="light" />
+              <span className="text-[11px] font-bold tracking-tight text-white/80">
+                Dari Sisa Jadi Nilai
+              </span>
+              {isAdmin && (
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/60">
+                  PANEL ADMIN
+                </span>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Tutup menu"
-              className="w-9 h-9 flex items-center justify-center text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors"
+              className="w-10 h-10 flex items-center justify-center text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Profil Ringkas Mobile */}
-          <Link
-            href="/dashboard/profil"
-            onClick={() => setDrawerOpen(false)}
-            className="pt-6 pb-6 flex flex-col items-center text-center group active:scale-95 transition-transform"
-          >
-            <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-md mb-3 group-hover:ring-amber-300">
-              {initial}
+          {isAdmin ? (
+            <div className="pt-5 pb-4 flex flex-col items-center text-center">
+              {profileHeaderContent}
             </div>
-            <div className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2 group-hover:text-amber-200">
-              {namaDisplay}
-            </div>
-            <div className="text-white/60 text-xs mt-0.5 truncate max-w-full px-2">
-              {subDisplay}
-            </div>
-          </Link>
-
-          {/* Navigasi Mobile */}
-          <nav className="mt-2 flex flex-col gap-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setDrawerOpen(false)}
-                  className={`min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all ${
-                    item.isActive
-                      ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm font-black"
-                      : "text-white/85 hover:text-white hover:bg-white/10"
-                  }`}
-                >
-                  <Icon
-                    className={`w-5 h-5 shrink-0 ${
-                      item.isActive ? "text-[#133E2B]" : "text-[#F7B731]"
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-
-            {adminNavItems.length > 0 && (
-              <div className="pt-3 mt-2 border-t border-white/10 flex flex-col gap-2">
-                <span className="px-4 text-[10px] font-extrabold uppercase tracking-widest text-white/50">
-                  Admin
-                </span>
-                {adminNavItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setDrawerOpen(false)}
-                      className={`min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all ${
-                        item.isActive
-                          ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm font-black"
-                          : "text-white/85 hover:text-white hover:bg-white/10"
-                      }`}
-                    >
-                      <Icon
-                        className={`w-5 h-5 shrink-0 ${
-                          item.isActive ? "text-[#133E2B]" : "text-white/85"
-                        }`}
-                      />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </nav>
+          ) : (
+            <Link
+              href="/dashboard/profil"
+              onClick={() => setDrawerOpen(false)}
+              className="pt-5 pb-4 flex flex-col items-center text-center group active:scale-95 transition-transform"
+            >
+              {profileHeaderContent}
+            </Link>
+          )}
         </div>
 
-        {/* Tombol Keluar di Dasar Drawer */}
-        <div className="pt-4 border-t border-white/10">
+        {/* Navigasi Mobile (scrollable bila tinggi layar kecil) */}
+        <nav className="mt-1 flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-1">
+          {activeItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setDrawerOpen(false)}
+                className={`min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all shrink-0 ${
+                  item.isActive
+                    ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm font-black"
+                    : "text-white/85 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                <Icon
+                  className={`w-5 h-5 shrink-0 ${
+                    item.isActive ? "text-[#133E2B]" : "text-white/80"
+                  }`}
+                />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Tombol Keluar selalu di dasar */}
+        <div className="shrink-0 pt-4 mt-2 border-t border-white/10">
           <button
             type="button"
             onClick={() => {
@@ -325,182 +320,116 @@ function DashboardLayoutInner({
             }}
             className="w-full min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider text-white/85 hover:text-white hover:bg-white/10 transition-colors"
           >
-            <LogOut className="w-5 h-5 shrink-0 text-[#F7B731]" />
+            <LogOut className="w-5 h-5 shrink-0 text-white/80" />
             <span>Keluar</span>
           </button>
         </div>
       </aside>
 
-      {/* ─────────────────────────────────────────────────────────────
-          3) DESKTOP SIDEBAR (≥1024px) — Konsep foto referensi
-          Warna: Forest Green #133E2B | Aksen Gold #F7B731
-          Active item: Cutout tab melengkung kanan (concave)
-         ───────────────────────────────────────────────────────────── */}
-      <div className="hidden lg:block w-[240px] xl:w-[260px] shrink-0 sticky top-0 h-screen no-print bg-[#133E2B]">
-        <aside className="w-full h-full flex flex-col justify-between py-8">
-          <div>
-            {/* Logo di atas sidebar desktop */}
-            <div className="px-5 mb-6 flex flex-col items-start gap-1">
+      {/* 3) DESKTOP SIDEBAR (≥1024px) */}
+      <div className="hidden lg:flex w-[240px] xl:w-[260px] shrink-0 sticky top-0 h-dvh no-print bg-[#133E2B]">
+        <aside className="w-full h-full flex flex-col pt-6 pb-5 min-h-0">
+          {/* Logo & Profil (tidak ikut scroll) */}
+          <div className="shrink-0">
+            <div className="px-5 mb-5 flex flex-col items-start gap-1">
               <Logo width={115} height={36} variant="light" />
               <span className="text-[11px] font-bold tracking-tight text-white/80">
                 Dari Sisa Jadi Nilai
               </span>
+              {isAdmin && (
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/60 mt-0.5">
+                  PANEL ADMIN
+                </span>
+              )}
             </div>
 
-            {/* Header Profil */}
-            <Link
-              href="/dashboard/profil"
-              className="flex flex-col items-center text-center px-4 mb-6 group transition-transform active:scale-95"
-              aria-label="Lihat Profil Saya"
-            >
-              <div className="relative mb-3">
-                <div className="w-16 h-16 rounded-full bg-[#1B6B3A] text-white flex items-center justify-center font-black text-xl ring-2 ring-[#F7B731] ring-offset-2 ring-offset-[#133E2B] shadow-lg group-hover:ring-amber-300 transition-all">
-                  {initial}
-                </div>
+            {isAdmin ? (
+              <div className="flex flex-col items-center text-center px-4 mb-5">
+                {profileHeaderContent}
               </div>
-              <h2 className="text-white font-extrabold text-sm tracking-wider uppercase truncate max-w-full px-2 leading-snug group-hover:text-amber-200 transition-colors">
-                {namaDisplay}
-              </h2>
-              <p className="text-white/60 text-[11px] font-medium tracking-tight mt-1 truncate max-w-full px-2">
-                {subDisplay}
-              </p>
-            </Link>
-
-            {/* Menu Navigasi (Cutout Tab Melengkung) */}
-            <nav className="flex flex-col gap-1.5 pl-4">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = item.isActive;
-
-                return (
-                  <div key={item.href} className="relative">
-                    {isActive && (
-                      <svg
-                        className="absolute -top-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
-                        viewBox="0 0 16 16"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M16 0 A 16 16 0 0 0 0 16 H 16 V 0 Z" />
-                      </svg>
-                    )}
-
-                    <Link
-                      href={item.href}
-                      className={`relative min-h-[50px] px-5 py-3 rounded-l-[30px] flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all select-none ${
-                        isActive
-                          ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm"
-                          : "text-white/85 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      <Icon
-                        className={`w-5 h-5 shrink-0 transition-colors ${
-                          isActive
-                            ? "text-[#133E2B] stroke-[2.4]"
-                            : "text-[#F7B731] stroke-[2]"
-                        }`}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-
-                    {isActive && (
-                      <svg
-                        className="absolute -bottom-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
-                        viewBox="0 0 16 16"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M16 16 A 16 16 0 0 1 0 0 H 16 V 16 Z" />
-                      </svg>
-                    )}
-                  </div>
-                );
-              })}
-
-              {adminNavItems.length > 0 && (
-                <div className="pt-3 mt-2 border-t border-white/10 flex flex-col gap-1.5">
-                  <span className="px-5 text-[10px] font-extrabold uppercase tracking-widest text-white/50">
-                    Admin
-                  </span>
-                  {adminNavItems.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = item.isActive;
-
-                    return (
-                      <div key={item.href} className="relative">
-                        {isActive && (
-                          <svg
-                            className="absolute -top-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
-                            viewBox="0 0 16 16"
-                            fill="currentColor"
-                            aria-hidden="true"
-                          >
-                            <path d="M16 0 A 16 16 0 0 0 0 16 H 16 V 0 Z" />
-                          </svg>
-                        )}
-
-                        <Link
-                          href={item.href}
-                          className={`relative min-h-[50px] px-5 py-3 rounded-l-[30px] flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all select-none ${
-                            isActive
-                              ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm"
-                              : "text-white/85 hover:text-white hover:bg-white/5"
-                          }`}
-                        >
-                          <Icon
-                            className={`w-5 h-5 shrink-0 transition-colors ${
-                              isActive
-                                ? "text-[#133E2B] stroke-[2.4]"
-                                : "text-white/85 stroke-[2]"
-                            }`}
-                          />
-                          <span className="truncate">{item.label}</span>
-                        </Link>
-
-                        {isActive && (
-                          <svg
-                            className="absolute -bottom-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
-                            viewBox="0 0 16 16"
-                            fill="currentColor"
-                            aria-hidden="true"
-                          >
-                            <path d="M16 16 A 16 16 0 0 1 0 0 H 16 V 16 Z" />
-                          </svg>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </nav>
+            ) : (
+              <Link
+                href="/dashboard/profil"
+                className="flex flex-col items-center text-center px-4 mb-5 group transition-transform active:scale-95"
+                aria-label="Lihat Profil Saya"
+              >
+                {profileHeaderContent}
+              </Link>
+            )}
           </div>
 
-          {/* Tombol Keluar di Bawah */}
-          <div className="px-6 pt-4 border-t border-white/10">
+          {/* Menu Navigasi (scrollable bila layar pendek) */}
+          <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-1.5 pl-4 py-2">
+            {activeItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = item.isActive;
+
+              return (
+                <div key={item.href} className="relative shrink-0">
+                  {isActive && (
+                    <svg
+                      className="absolute -top-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
+                      viewBox="0 0 16 16"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M16 0 A 16 16 0 0 0 0 16 H 16 V 0 Z" />
+                    </svg>
+                  )}
+
+                  <Link
+                    href={item.href}
+                    className={`relative min-h-[48px] px-5 py-3 rounded-l-[30px] flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all select-none ${
+                      isActive
+                        ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm"
+                        : "text-white/85 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    <Icon
+                      className={`w-5 h-5 shrink-0 transition-colors ${
+                        isActive
+                          ? "text-[#133E2B] stroke-[2.4]"
+                          : "text-white/80 stroke-[2]"
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+
+                  {isActive && (
+                    <svg
+                      className="absolute -bottom-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
+                      viewBox="0 0 16 16"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M16 16 A 16 16 0 0 1 0 0 H 16 V 16 Z" />
+                    </svg>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* Tombol Keluar selalu terlihat di dasar */}
+          <div className="shrink-0 px-6 pt-4 mt-2 border-t border-white/10">
             <button
               type="button"
               onClick={() => setShowLogoutConfirm(true)}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-full flex items-center gap-3 text-xs font-extrabold uppercase tracking-wider text-white/80 hover:text-white hover:bg-white/10 transition-colors select-none"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-full flex items-center gap-3 text-xs font-extrabold uppercase tracking-wider text-white/85 hover:text-white hover:bg-white/10 transition-colors select-none"
             >
-              <LogOut className="w-4 h-4 shrink-0 text-[#F7B731]" />
+              <LogOut className="w-4 h-4 shrink-0 text-white/80" />
               <span>Keluar</span>
             </button>
           </div>
         </aside>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          4) AREA KONTEN UTAMA (KANAN — CENTERED & RESPONSIVE)
-         ───────────────────────────────────────────────────────────── */}
+      {/* 4) AREA KONTEN UTAMA */}
       <main className="flex-1 min-w-0 w-full px-4 py-6 sm:px-6 lg:px-10 lg:py-8 pb-24 md:pb-12">
-        <div className="w-full max-w-6xl mx-auto">
-          {children}
-        </div>
+        <div className="w-full max-w-6xl mx-auto">{children}</div>
       </main>
 
-      {/* ─────────────────────────────────────────────────────────────
-          5) MODAL KONFIRMASI KELUAR
-         ───────────────────────────────────────────────────────────── */}
+      {/* 5) MODAL KONFIRMASI KELUAR */}
       {showLogoutConfirm && (
         <div
           role="dialog"
@@ -512,9 +441,8 @@ function DashboardLayoutInner({
           }}
         >
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl border border-slate-100 text-center">
-            {/* Icon */}
-            <div className="w-14 h-14 mx-auto rounded-full bg-amber-50 flex items-center justify-center mb-4 ring-8 ring-amber-50/50">
-              <LogOut className="w-7 h-7 text-amber-500 stroke-[2.2]" />
+            <div className="w-14 h-14 mx-auto rounded-full bg-[#E8F5EC] flex items-center justify-center mb-4">
+              <LogOut className="w-7 h-7 text-[#133E2B] stroke-[2.2]" />
             </div>
 
             <h3
@@ -551,7 +479,6 @@ function DashboardLayoutInner({
   );
 }
 
-// Wrapper dengan Suspense untuk useSearchParams
 export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = (
   props
 ) => {

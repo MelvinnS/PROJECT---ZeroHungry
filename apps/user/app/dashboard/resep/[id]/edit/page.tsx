@@ -9,7 +9,7 @@ import { ResepForm } from "@/components/resep/ResepForm";
 import type { ResepPenggunaRecord } from "@/lib/resep-schema";
 
 export const metadata: Metadata = {
-  title: "Ubah Resep | Sirkula",
+  title: "Ubah Resep | Dari Sisa Jadi Nilai",
   description: "Perbarui detail resep dan kirim ulang untuk ditinjau admin.",
 };
 

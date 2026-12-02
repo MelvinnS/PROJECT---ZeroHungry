@@ -23,11 +23,11 @@ export const Logo: React.FC<LogoProps> = ({
   return (
     <div
       className={`relative inline-flex items-center shrink-0 select-none ${className}`}
-      aria-label="Logo Sirkula"
+      aria-label="Logo Dari Sisa Jadi Nilai"
     >
       <Image
         src={isLight ? "/images/logo-sirkula-light.png" : "/images/logo-sirkula.png"}
-        alt="Sirkula Logo"
+        alt="Logo Dari Sisa Jadi Nilai"
         width={finalWidth}
         height={finalHeight}
         priority

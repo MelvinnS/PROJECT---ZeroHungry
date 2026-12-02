@@ -37,7 +37,7 @@ const FOOTER_COLUMNS = [
     links: [
       { label: "Cek Keamanan Pangan", href: "/coba-cepat" },
       { label: "Resep Nusantara", href: "/katalog" },
-      { label: "Hubungi Kami", href: "mailto:halo@sirkula.id" },
+      { label: "Hubungi Kami", href: "/coba-cepat" },
     ],
   },
   {
@@ -77,7 +77,7 @@ export const Footer: React.FC = () => (
           <div>
             <Logo width={135} height={42} variant="light" />
             <p className="text-white/55 text-xs mt-2">
-              &copy; 2026 Sirkula &middot; Dari Sisa Jadi Nilai
+              &copy; 2026 Dari Sisa Jadi Nilai
             </p>
           </div>
 
@@ -86,7 +86,7 @@ export const Footer: React.FC = () => (
               href="https://instagram.com"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram Sirkula"
+              aria-label="Instagram Dari Sisa Jadi Nilai"
               className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-[#6EE7B7] hover:bg-white/10 hover:text-white transition-colors"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -99,7 +99,7 @@ export const Footer: React.FC = () => (
               href="https://linkedin.com"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="LinkedIn Sirkula"
+              aria-label="LinkedIn Dari Sisa Jadi Nilai"
               className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-[#6EE7B7] hover:bg-white/10 hover:text-white transition-colors"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -110,18 +110,18 @@ export const Footer: React.FC = () => (
             </a>
             <Link
               href="/katalog"
-              aria-label="Jelajahi Sirkula"
+              aria-label="Jelajahi Katalog"
               className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-[#6EE7B7] hover:bg-white/10 hover:text-white transition-colors"
             >
               <Globe className="w-4 h-4" />
             </Link>
-            <a
-              href="mailto:halo@sirkula.id"
-              aria-label="Email Sirkula"
+            <Link
+              href="/coba-cepat"
+              aria-label="Coba Cepat"
               className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-[#6EE7B7] hover:bg-white/10 hover:text-white transition-colors"
             >
               <Mail className="w-4 h-4" />
-            </a>
+            </Link>
           </div>
         </div>
 

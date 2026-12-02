@@ -5,7 +5,7 @@ import { getCurrentUserProfile } from "@/server/services/auth";
 import { DashboardLayoutClient } from "@/components/features/dashboard/DashboardLayoutClient";
 
 export const metadata: Metadata = {
-  title: "Dashboard | Sirkula",
+  title: "Dashboard | Dari Sisa Jadi Nilai",
   description: "Dashboard pemantauan penyelamatan pangan dan dampak dapurmu.",
 };
 

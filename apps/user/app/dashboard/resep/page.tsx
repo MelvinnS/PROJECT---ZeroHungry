@@ -7,7 +7,7 @@ import { ResepSayaClient } from "@/components/resep/ResepSayaClient";
 import type { ResepPenggunaRecord } from "@/lib/resep-schema";
 
 export const metadata: Metadata = {
-  title: "Resep Saya | Sirkula",
+  title: "Resep Saya | Dari Sisa Jadi Nilai",
   description: "Daftar resep olahan bahan sisa yang kamu bagikan.",
 };
 

@@ -5,7 +5,7 @@ import { getRingkasan, getRiwayat } from "@/server/services/riwayat";
 import { DashboardView } from "@/components/features/dashboard/DashboardView";
 
 export const metadata: Metadata = {
-  title: "Dashboard | Sirkula",
+  title: "Dashboard | Dari Sisa Jadi Nilai",
   description:
     "Pantau analitik penyelamatan pangan, skor dampak, dan riwayat analisis dapurmu.",
 };
@@ -24,6 +24,10 @@ export default async function DashboardPage({
 
   if (!user) {
     redirect("/masuk?next=/dashboard");
+  }
+
+  if (user.role === "admin") {
+    redirect("/dashboard/admin");
   }
 
   const [resolvedParams, ringkasan, riwayat] = await Promise.all([

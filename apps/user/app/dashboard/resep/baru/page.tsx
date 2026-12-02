@@ -7,7 +7,7 @@ import { getCurrentUserProfile } from "@/server/services/auth";
 import { ResepForm } from "@/components/resep/ResepForm";
 
 export const metadata: Metadata = {
-  title: "Bagikan Resepmu | Sirkula",
+  title: "Bagikan Resepmu | Dari Sisa Jadi Nilai",
   description: "Kirim resep olahan bahan sisa untuk ditinjau dan tampil di katalog.",
 };
 
