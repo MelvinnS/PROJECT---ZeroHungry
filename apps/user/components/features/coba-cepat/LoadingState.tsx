@@ -43,7 +43,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({ isMulti = false }) =
     >
       {/* Animasi Daun Berputar Halus */}
       <div className="relative w-20 h-20 flex items-center justify-center mb-6">
-        <div className="absolute inset-0 rounded-full border-2 border-primary/10 border-t-primary animate-spin motion-reduce:animate-none" />
+        <div className="absolute inset-0 rounded-full border-2 border-[#0F4D2E]/15 border-t-[#0F4D2E] animate-spin motion-reduce:animate-none" />
         <div className="transform transition-transform duration-700 motion-safe:hover:scale-110">
           <Logo size={44} />
         </div>
@@ -63,7 +63,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({ isMulti = false }) =
             key={i}
             className={`h-1.5 rounded-full transition-all duration-300 ${
               i === messageIndex
-                ? "w-6 bg-primary"
+                ? "w-6 bg-[#0F4D2E]"
                 : "w-1.5 bg-black/[0.1] motion-reduce:bg-black/[0.2]"
             }`}
           />

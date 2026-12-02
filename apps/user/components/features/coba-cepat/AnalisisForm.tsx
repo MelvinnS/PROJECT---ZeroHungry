@@ -333,15 +333,13 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-        {/* Bagian Bahan yang Tersisa */}
+        {/* 1. Bahan yang tersisa */}
         <div className="flex flex-col gap-4">
-          {isMulti && (
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold text-ink">
-                Bahan yang tersisa ({items.length}/5)
-              </label>
-            </div>
-          )}
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#0F4D2E]">
+              1. Bahan yang tersisa {isMulti ? `(${items.length}/5)` : ""}
+            </h2>
+          </div>
 
           {/* Daftar Baris Bahan */}
           <div className="flex flex-col gap-5">
@@ -368,7 +366,7 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
                         type="button"
                         onClick={() => handleHapusBahan(item.id)}
                         aria-label={`Hapus bahan ke-${index + 1}`}
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-full text-muted hover:text-danger hover:bg-rose-50 transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center w-11 h-11 rounded-full text-[#6B6B6B] hover:text-[#111111] hover:bg-black/5 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -484,10 +482,10 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
                             onClick={() => {
                               updateItem(item.id, "kondisiPilihan", opt.id);
                             }}
-                            className={`w-full text-left px-4 py-3 rounded-xl flex items-center justify-between text-xs sm:text-sm transition-all duration-200 cursor-pointer min-h-[44px] ${
+                            className={`w-full text-left px-4 py-3 rounded-xl flex items-center justify-between text-base sm:text-sm transition-all duration-200 cursor-pointer min-h-[44px] border ${
                               isSelected
-                                ? "bg-primary text-white font-semibold shadow-xs"
-                                : "bg-white text-ink hover:bg-black/[0.04] border border-black/[0.06]"
+                                ? "bg-[#0F4D2E] border-[#0F4D2E] text-white font-semibold"
+                                : "bg-white text-[#111111] hover:bg-[#F6F7F6] border-[#0F4D2E]/30"
                             }`}
                           >
                             <span>{opt.label}</span>
@@ -578,11 +576,11 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
           </div>
         </div>
 
-        {/* Alat Dapur yang Ada (Chip multi-pilih, satu untuk semua bahan) */}
+        {/* 2. Alat dapur yang ada */}
         <div>
-          <label className="block text-sm font-semibold text-ink mb-2">
-            Alat Dapur yang Ada
-          </label>
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#0F4D2E] mb-3">
+            2. Alat dapur yang ada
+          </h2>
           <div className="flex flex-wrap gap-2.5">
             {ALAT_OPTIONS.map((item) => {
               const isSelected = alat.includes(item.id);
@@ -593,10 +591,10 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => toggleAlat(item.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer min-h-[44px] ${
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer min-h-[44px] border ${
                     isSelected
-                      ? "bg-primary text-white shadow-xs"
-                      : "bg-surface text-ink hover:bg-black/[0.04] border border-black/[0.05]"
+                      ? "bg-[#0F4D2E] border-[#0F4D2E] text-white"
+                      : "bg-white text-[#111111] hover:bg-[#F6F7F6] border-[#0F4D2E]/30"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -611,10 +609,10 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
         {serverError && (
           <div
             role="alert"
-            className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-left text-xs sm:text-sm text-rose-950 animate-fade-in"
+            className="p-4 rounded-2xl bg-white border-2 border-[#111111] flex items-start gap-3 text-left text-sm text-[#111111] animate-fade-in"
           >
-            <AlertCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
-            <div className="flex-1 font-medium leading-relaxed">
+            <AlertCircle className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
+            <div className="flex-1 font-semibold leading-relaxed">
               {serverError}
             </div>
           </div>
@@ -628,12 +626,12 @@ export const AnalisisForm: React.FC<AnalisisFormProps> = ({
             size="lg"
             fullWidth
             disabled={isLoading}
-            className="shadow-sm hover:shadow"
+            className="!bg-[#1B6B3A] hover:!bg-[#0F4D2E] !text-white shadow-sm hover:shadow"
           >
             <Sparkles className="w-4 h-4 mr-2" />
             <span>{isLoading ? "Menganalisis…" : "Analisis Sekarang"}</span>
           </Button>
-          <span className="text-xs text-muted font-medium">
+          <span className="text-xs text-[#6B6B6B] font-medium">
             Gratis tanpa daftar
           </span>
         </div>
