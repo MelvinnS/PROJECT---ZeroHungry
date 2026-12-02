@@ -30,6 +30,7 @@ import {
 import type { Profil } from "@/lib/auth-client";
 import type { RingkasanRiwayat, RiwayatItem } from "@/lib/riwayat-types";
 import type { ResepPenggunaRecord } from "@/lib/resep-schema";
+import type { ProfilStatistik } from "@/lib/resep-publik";
 import { formatRupiah, formatKg } from "@/lib/kalkulator";
 import { FoodImage } from "@/components/ui/FoodImage";
 import { createClient } from "@/lib/supabase/client";
@@ -39,12 +40,19 @@ interface ProfilClientProps {
   ringkasan: RingkasanRiwayat;
   riwayat: RiwayatItem[];
   resepSaya?: ResepPenggunaRecord[];
+  profilStat?: ProfilStatistik;
 }
 
 export const ProfilClient: React.FC<ProfilClientProps> = ({
   profil,
   ringkasan,
   resepSaya = [],
+  profilStat = {
+    jumlah_like: 0,
+    jumlah_pengikut: 0,
+    jumlah_mengikuti: 0,
+    aku_mengikuti: false,
+  },
 }) => {
   const router = useRouter();
 
@@ -265,6 +273,42 @@ export const ProfilClient: React.FC<ProfilClientProps> = ({
                   </span>
                   <span className="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
                     Karya Olahan
+                  </span>
+                </div>
+              </div>
+
+              {/* Statistik Komunitas */}
+              <div className="w-full mt-4 pt-4 border-t border-slate-100 grid grid-cols-4 gap-2 text-center">
+                <div>
+                  <span className="text-sm sm:text-base font-black text-[#0F4D2E] tabular-nums block">
+                    {jumlahKaryaDisetujui}
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    resep
+                  </span>
+                </div>
+                <div>
+                  <span className="text-sm sm:text-base font-black text-[#0F4D2E] tabular-nums block">
+                    {profilStat.jumlah_like}
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    suka diterima
+                  </span>
+                </div>
+                <div>
+                  <span className="text-sm sm:text-base font-black text-[#0F4D2E] tabular-nums block">
+                    {profilStat.jumlah_pengikut}
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    pengikut
+                  </span>
+                </div>
+                <div>
+                  <span className="text-sm sm:text-base font-black text-[#0F4D2E] tabular-nums block">
+                    {profilStat.jumlah_mengikuti}
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    mengikuti
                   </span>
                 </div>
               </div>

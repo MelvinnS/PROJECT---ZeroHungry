@@ -1,10 +1,19 @@
 import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 import {
   OLAHAN,
   type KategoriOlahan,
   type Olahan,
   type TingkatKesulitan,
 } from "./katalog-data";
+
+export interface ProfilStatistik {
+  jumlah_like: number;
+  jumlah_pengikut: number;
+  jumlah_mengikuti: number;
+  aku_mengikuti: boolean;
+}
 
 export interface ProfilPublik {
   id: string;
@@ -90,6 +99,7 @@ function normalizeKesulitan(kes: string): TingkatKesulitan {
 
 function mapRowToOlahan(row: ResepPublikRow): Olahan {
   return {
+    id: row.id,
     slug: row.slug,
     nama: row.nama,
     bahanSumber: row.bahan_sumber,
@@ -176,4 +186,64 @@ export async function getKatalogGabungan(): Promise<Olahan[]> {
   }));
   const komunitas = await getResepKomunitas();
   return [...bawaan, ...komunitas];
+}
+
+const ZERO_PROFIL_STAT: ProfilStatistik = {
+  jumlah_like: 0,
+  jumlah_pengikut: 0,
+  jumlah_mengikuti: 0,
+  aku_mengikuti: false,
+};
+
+export async function getProfilStatistikServer(
+  uid: string
+): Promise<ProfilStatistik> {
+  try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (
+      !url ||
+      !anonKey ||
+      url.includes("placeholder") ||
+      anonKey.includes("placeholder")
+    ) {
+      return ZERO_PROFIL_STAT;
+    }
+
+    const cookieStore = await cookies();
+    const supabase = createServerClient(url, anonKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll() {
+          // Read-only in Server Component
+        },
+      },
+    });
+
+    const { data, error } = await supabase.rpc("profil_statistik", { uid });
+    if (error || !data) {
+      return ZERO_PROFIL_STAT;
+    }
+
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row || typeof row !== "object") {
+      return ZERO_PROFIL_STAT;
+    }
+
+    return {
+      jumlah_like: Number((row as Partial<ProfilStatistik>).jumlah_like) || 0,
+      jumlah_pengikut:
+        Number((row as Partial<ProfilStatistik>).jumlah_pengikut) || 0,
+      jumlah_mengikuti:
+        Number((row as Partial<ProfilStatistik>).jumlah_mengikuti) || 0,
+      aku_mengikuti: Boolean(
+        (row as Partial<ProfilStatistik>).aku_mengikuti
+      ),
+    };
+  } catch {
+    return ZERO_PROFIL_STAT;
+  }
 }

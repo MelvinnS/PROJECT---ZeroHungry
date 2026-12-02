@@ -3,9 +3,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { ArrowLeft, Calendar, BookOpenText } from "lucide-react";
-import { getProfilPublik, getResepKomunitas } from "@/lib/resep-publik";
+import { ArrowLeft, Calendar } from "lucide-react";
+import {
+  getProfilPublik,
+  getResepKomunitas,
+  getProfilStatistikServer,
+} from "@/lib/resep-publik";
+import { getCurrentUserProfile } from "@/server/services/auth";
 import { OlahanCard } from "@/components/features/katalog/OlahanCard";
+import { FollowButton } from "@/components/katalog/FollowButton";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +67,12 @@ export default async function ProfilPublikPage({ params }: PageProps) {
     notFound();
   }
 
-  const resepList = await getResepKomunitas({ userId: id });
+  const [resepList, profilStat, currentUser] = await Promise.all([
+    getResepKomunitas({ userId: id }),
+    getProfilStatistikServer(id),
+    getCurrentUserProfile(),
+  ]);
+
   const initial = (profil.nama.trim()[0] || "P").toUpperCase();
   const namaDepan = profil.nama.trim().split(/\s+/)[0] || "Pengguna";
 
@@ -81,7 +92,7 @@ export default async function ProfilPublikPage({ params }: PageProps) {
       <div>
         <Link
           href="/katalog"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-[#133E2B] transition-colors min-h-[44px] px-2 py-1 -ml-2 rounded-lg"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-[#0F4D2E] transition-colors min-h-[44px] px-2 py-1 -ml-2 rounded-lg"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Katalog</span>
@@ -90,7 +101,7 @@ export default async function ProfilPublikPage({ params }: PageProps) {
 
       {/* Header Hijau Tua */}
       <div className="flex flex-col">
-        <div className="relative rounded-[32px] sm:rounded-[36px] bg-[#133E2B] overflow-hidden shadow-sm pt-8 pb-20 sm:pb-24 px-6 text-white text-center">
+        <div className="relative rounded-[32px] sm:rounded-[36px] bg-[#0F4D2E] overflow-hidden shadow-sm pt-8 pb-20 sm:pb-24 px-6 text-white text-center">
           <div
             className="absolute -top-12 -right-12 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#1B6B3A]/60 pointer-events-none"
             aria-hidden="true"
@@ -109,7 +120,7 @@ export default async function ProfilPublikPage({ params }: PageProps) {
         <div className="relative -mt-16 sm:-mt-20 mx-3 sm:mx-8 z-20">
           <div className="bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 border border-black/[0.06] shadow-md flex flex-col items-center text-center">
             <div className="-mt-16 sm:-mt-20 mb-4">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#133E2B] text-white flex items-center justify-center font-black text-3xl sm:text-4xl ring-4 ring-white shadow-xl">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#0F4D2E] text-white flex items-center justify-center font-black text-3xl sm:text-4xl ring-4 ring-white shadow-xl">
                 {initial}
               </div>
             </div>
@@ -122,17 +133,47 @@ export default async function ProfilPublikPage({ params }: PageProps) {
             </p>
 
             {bergabungText && (
-              <div className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8F5EC] text-[#133E2B] text-xs font-bold">
+              <div className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#0F4D2E] bg-white text-[#0F4D2E] text-xs font-bold">
                 <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Bergabung {bergabungText}</span>
               </div>
             )}
 
-            {/* Satu Statistik Nyata */}
-            <div className="w-full mt-6 pt-5 border-t border-black/[0.06] flex justify-center">
-              <div className="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#133E2B]">
-                <BookOpenText className="w-4 h-4" aria-hidden="true" />
-                <span>{profil.jumlah_resep} resep dibagikan</span>
+            {/* Tombol Ikuti */}
+            <div className="mt-4">
+              <FollowButton
+                userId={id}
+                currentUserId={currentUser?.id ?? null}
+                awalMengikuti={profilStat.aku_mengikuti}
+                awalJumlah={profilStat.jumlah_pengikut}
+              />
+            </div>
+
+            {/* Statistik Nyata */}
+            <div className="w-full mt-6 pt-5 border-t border-black/[0.06] grid grid-cols-3 gap-2 sm:gap-4 divide-x divide-black/[0.06]">
+              <div className="flex flex-col items-center px-1">
+                <span className="text-base sm:text-xl font-black text-[#0F4D2E] tabular-nums">
+                  {profil.jumlah_resep}
+                </span>
+                <span className="text-xs text-muted font-medium mt-0.5">
+                  resep
+                </span>
+              </div>
+              <div className="flex flex-col items-center px-1">
+                <span className="text-base sm:text-xl font-black text-[#0F4D2E] tabular-nums">
+                  {profilStat.jumlah_like}
+                </span>
+                <span className="text-xs text-muted font-medium mt-0.5">
+                  suka diterima
+                </span>
+              </div>
+              <div className="flex flex-col items-center px-1">
+                <span className="text-base sm:text-xl font-black text-[#0F4D2E] tabular-nums">
+                  {profilStat.jumlah_pengikut}
+                </span>
+                <span className="text-xs text-muted font-medium mt-0.5">
+                  pengikut
+                </span>
               </div>
             </div>
           </div>
@@ -140,7 +181,10 @@ export default async function ProfilPublikPage({ params }: PageProps) {
       </div>
 
       {/* Bagian Resep dari Pembuat */}
-      <section aria-labelledby="heading-resep-pembuat" className="flex flex-col gap-5">
+      <section
+        aria-labelledby="heading-resep-pembuat"
+        className="flex flex-col gap-5"
+      >
         <h2
           id="heading-resep-pembuat"
           className="text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight"

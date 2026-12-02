@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUserProfile } from "@/server/services/auth";
 import { getRingkasan, getRiwayat } from "@/server/services/riwayat";
 import { createClient } from "@/server/supabase/server";
+import { getProfilStatistikServer } from "@/lib/resep-publik";
 import { ProfilClient } from "@/components/features/dashboard/ProfilClient";
 import type { ResepPenggunaRecord } from "@/lib/resep-schema";
 
@@ -19,10 +20,11 @@ export default async function ProfilPage() {
     redirect("/masuk?next=/dashboard/profil");
   }
 
-  const [ringkasan, riwayat, supabase] = await Promise.all([
+  const [ringkasan, riwayat, supabase, profilStat] = await Promise.all([
     getRingkasan(),
     getRiwayat({ limit: 6 }),
     createClient(),
+    getProfilStatistikServer(user.id),
   ]);
 
   const { data: resepData } = await supabase
@@ -43,6 +45,7 @@ export default async function ProfilPage() {
       ringkasan={ringkasan}
       riwayat={riwayat}
       resepSaya={resepSaya}
+      profilStat={profilStat}
     />
   );
 }

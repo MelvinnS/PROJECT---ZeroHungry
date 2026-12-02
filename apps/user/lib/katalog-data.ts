@@ -15,6 +15,7 @@ export interface PembuatOlahan {
 }
 
 export interface Olahan {
+  id?: string;
   slug: string;
   nama: string;
   bahanSumber: string;
