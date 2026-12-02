@@ -10,8 +10,10 @@ import {
 } from "@/components/resep/AdminResepClient";
 import { RESEP_STATUS, type ResepStatus } from "@/lib/resep-schema";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "Moderasi Resep | Sirkula",
+  title: "Moderasi Resep | Dari Sisa Jadi Nilai",
   description: "Halaman khusus admin untuk meninjau resep kiriman pengguna.",
 };
 
@@ -56,13 +58,45 @@ export default async function AdminResepPage({
     : "menunggu";
 
   const supabase = await createClient();
-  const { data } = await supabase.rpc("admin_resep_daftar", {
-    p_status: activeStatus,
-  });
 
-  const items: AdminResepItem[] = Array.isArray(data)
-    ? (data as AdminResepItem[])
-    : [];
+  const [resMenunggu, resDisetujui, resDitolak] = await Promise.all([
+    supabase.rpc("admin_resep_daftar", { p_status: "menunggu" }),
+    supabase.rpc("admin_resep_daftar", { p_status: "disetujui" }),
+    supabase.rpc("admin_resep_daftar", { p_status: "ditolak" }),
+  ]);
 
-  return <AdminResepClient items={items} activeStatus={activeStatus} />;
+  const hasError = Boolean(
+    resMenunggu.error || resDisetujui.error || resDitolak.error
+  );
+
+  const mapRows = (rows: unknown): AdminResepItem[] =>
+    Array.isArray(rows) ? (rows as AdminResepItem[]).slice(0, 200) : [];
+
+  const menunggu = mapRows(resMenunggu.data);
+  const disetujui = mapRows(resDisetujui.data);
+  const ditolak = mapRows(resDitolak.data);
+
+  const counts: Record<ResepStatus, number> = {
+    menunggu: menunggu.length,
+    disetujui: disetujui.length,
+    ditolak: ditolak.length,
+  };
+
+  const items =
+    activeStatus === "disetujui"
+      ? disetujui
+      : activeStatus === "ditolak"
+      ? ditolak
+      : menunggu;
+
+  return (
+    <AdminResepClient
+      items={items}
+      activeStatus={activeStatus}
+      counts={counts}
+      loadError={
+        hasError ? "Data admin belum bisa dimuat. Coba muat ulang." : null
+      }
+    />
+  );
 }
