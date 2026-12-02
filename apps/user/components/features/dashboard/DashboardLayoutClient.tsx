@@ -249,9 +249,6 @@ function DashboardLayoutInner({
           <div className="flex items-center justify-between pb-4 border-b border-white/10">
             <div className="flex flex-col items-start gap-1">
               <Logo width={105} height={32} variant="light" />
-              <span className="text-[11px] font-bold tracking-tight text-white/80">
-                Dari Sisa Jadi Nilai
-              </span>
               {isAdmin && (
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/60">
                   PANEL ADMIN
@@ -333,9 +330,6 @@ function DashboardLayoutInner({
           <div className="shrink-0">
             <div className="px-5 mb-5 flex flex-col items-start gap-1">
               <Logo width={115} height={36} variant="light" />
-              <span className="text-[11px] font-bold tracking-tight text-white/80">
-                Dari Sisa Jadi Nilai
-              </span>
               {isAdmin && (
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/60 mt-0.5">
                   PANEL ADMIN
