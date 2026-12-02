@@ -15,6 +15,8 @@ import {
   Menu,
   X,
   User,
+  Users,
+  ShieldCheck,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
@@ -129,21 +131,36 @@ function DashboardLayoutInner({
     });
   }
 
-  if (role === "admin") {
-    navItems.push({
-      label: "Moderasi Resep",
-      href: "/dashboard/admin/resep",
-      icon: ClipboardCheck,
-      isActive: pathname.startsWith("/dashboard/admin/resep"),
-    });
-  }
-
   navItems.push({
     label: "Profil",
     href: "/dashboard/profil",
     icon: User,
     isActive: pathname.startsWith("/dashboard/profil"),
   });
+
+  const adminNavItems =
+    role === "admin"
+      ? [
+          {
+            label: "Ringkasan",
+            href: "/dashboard/admin",
+            icon: ShieldCheck,
+            isActive: pathname === "/dashboard/admin",
+          },
+          {
+            label: "Moderasi Resep",
+            href: "/dashboard/admin/resep",
+            icon: ClipboardCheck,
+            isActive: pathname.startsWith("/dashboard/admin/resep"),
+          },
+          {
+            label: "Pengguna",
+            href: "/dashboard/admin/pengguna",
+            icon: Users,
+            isActive: pathname.startsWith("/dashboard/admin/pengguna"),
+          },
+        ]
+      : [];
 
   // Identitas tampilan profil di header sidebar
   const namaDisplay = (
@@ -265,6 +282,36 @@ function DashboardLayoutInner({
                 </Link>
               );
             })}
+
+            {adminNavItems.length > 0 && (
+              <div className="pt-3 mt-2 border-t border-white/10 flex flex-col gap-2">
+                <span className="px-4 text-[10px] font-extrabold uppercase tracking-widest text-white/50">
+                  Admin
+                </span>
+                {adminNavItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setDrawerOpen(false)}
+                      className={`min-h-[48px] px-4 py-3 rounded-2xl flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all ${
+                        item.isActive
+                          ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm font-black"
+                          : "text-white/85 hover:text-white hover:bg-white/10"
+                      }`}
+                    >
+                      <Icon
+                        className={`w-5 h-5 shrink-0 ${
+                          item.isActive ? "text-[#133E2B]" : "text-white/85"
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </nav>
         </div>
 
@@ -369,6 +416,62 @@ function DashboardLayoutInner({
                   </div>
                 );
               })}
+
+              {adminNavItems.length > 0 && (
+                <div className="pt-3 mt-2 border-t border-white/10 flex flex-col gap-1.5">
+                  <span className="px-5 text-[10px] font-extrabold uppercase tracking-widest text-white/50">
+                    Admin
+                  </span>
+                  {adminNavItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = item.isActive;
+
+                    return (
+                      <div key={item.href} className="relative">
+                        {isActive && (
+                          <svg
+                            className="absolute -top-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
+                            viewBox="0 0 16 16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M16 0 A 16 16 0 0 0 0 16 H 16 V 0 Z" />
+                          </svg>
+                        )}
+
+                        <Link
+                          href={item.href}
+                          className={`relative min-h-[50px] px-5 py-3 rounded-l-[30px] flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider transition-all select-none ${
+                            isActive
+                              ? "bg-[#F8FAF9] text-[#133E2B] shadow-sm"
+                              : "text-white/85 hover:text-white hover:bg-white/5"
+                          }`}
+                        >
+                          <Icon
+                            className={`w-5 h-5 shrink-0 transition-colors ${
+                              isActive
+                                ? "text-[#133E2B] stroke-[2.4]"
+                                : "text-white/85 stroke-[2]"
+                            }`}
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </Link>
+
+                        {isActive && (
+                          <svg
+                            className="absolute -bottom-4 right-0 w-4 h-4 text-[#F8FAF9] pointer-events-none select-none z-10"
+                            viewBox="0 0 16 16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M16 16 A 16 16 0 0 1 0 0 H 16 V 16 Z" />
+                          </svg>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </nav>
           </div>
 

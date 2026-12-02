@@ -8,8 +8,7 @@
     "GEMINI_API_KEY",
     "GEMINI_MODEL",
     "GEMINI_MODELS",
-    "FORCE_FALLBACK",
-    "SUPABASE_SERVICE_ROLE_KEY"
+    "FORCE_FALLBACK"
   ],
   "tasks": {
     "build": {
