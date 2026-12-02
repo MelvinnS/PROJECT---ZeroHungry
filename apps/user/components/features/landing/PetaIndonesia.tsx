@@ -404,9 +404,10 @@ export const PetaIndonesia: React.FC = () => {
           <div className="md:col-span-3 relative">
             {/* Wrapper sticky hanya di desktop */}
             <div
-              ref={wrapperRef}
-              className={isDesktop ? "sticky top-20" : ""}
-            >
+  ref={wrapperRef}
+  className="md:sticky md:top-20"
+>
+
               <div
                 className="relative w-full"
                 style={{ aspectRatio: "1000/420" }}
