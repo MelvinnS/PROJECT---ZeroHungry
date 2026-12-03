@@ -17,6 +17,11 @@ import {
   User,
   Users,
   ShieldCheck,
+  Apple,
+  PlusCircle,
+  Map,
+  KeyRound,
+  Settings,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
@@ -25,12 +30,14 @@ import type { RolePengguna, Profil } from "@/lib/auth-client";
 interface DashboardLayoutClientProps {
   role: RolePengguna;
   profil?: Profil | null;
+  hasLiveDatabase?: boolean;
   children: React.ReactNode;
 }
 
 function DashboardLayoutInner({
   role,
   profil,
+  hasLiveDatabase = true,
   children,
 }: DashboardLayoutClientProps) {
   const pathname = usePathname();
@@ -138,18 +145,12 @@ function DashboardLayoutInner({
     isActive: pathname.startsWith("/dashboard/profil"),
   });
 
-  const adminNavItems = [
+  const liveAdminNavItems = [
     {
-      label: "Ringkasan",
+      label: "Dasbor",
       href: "/dashboard/admin",
       icon: ShieldCheck,
       isActive: pathname === "/dashboard/admin",
-    },
-    {
-      label: "Moderasi Resep",
-      href: "/dashboard/admin/resep",
-      icon: ClipboardCheck,
-      isActive: pathname.startsWith("/dashboard/admin/resep"),
     },
     {
       label: "Pengguna",
@@ -157,7 +158,57 @@ function DashboardLayoutInner({
       icon: Users,
       isActive: pathname.startsWith("/dashboard/admin/pengguna"),
     },
+    {
+      label: "Database Bahan",
+      href: "/dashboard/admin/bahan",
+      icon: Apple,
+      isActive: pathname.startsWith("/dashboard/admin/bahan"),
+    },
+    {
+      label: "Moderasi Resep",
+      href: "/dashboard/admin/resep",
+      icon: ClipboardCheck,
+      isActive:
+        pathname === "/dashboard/admin/resep" ||
+        pathname.startsWith("/dashboard/admin/resep/moderasi"),
+    },
   ];
+
+  const demoAdminNavItems = [
+    ...liveAdminNavItems,
+    {
+      label: "Tambah Resep",
+      href: "/dashboard/admin/resep/baru",
+      icon: PlusCircle,
+      isActive: pathname.startsWith("/dashboard/admin/resep/baru"),
+    },
+    {
+      label: "Konten Edukasi",
+      href: "/dashboard/admin/konten-edukasi",
+      icon: BookOpen,
+      isActive: pathname.startsWith("/dashboard/admin/konten-edukasi"),
+    },
+    {
+      label: "Peta Kuliner",
+      href: "/dashboard/admin/peta-kuliner",
+      icon: Map,
+      isActive: pathname.startsWith("/dashboard/admin/peta-kuliner"),
+    },
+    {
+      label: "Peran & Akses",
+      href: "/dashboard/admin/roles",
+      icon: KeyRound,
+      isActive: pathname.startsWith("/dashboard/admin/roles"),
+    },
+    {
+      label: "Pengaturan",
+      href: "/dashboard/admin/settings",
+      icon: Settings,
+      isActive: pathname.startsWith("/dashboard/admin/settings"),
+    },
+  ];
+
+  const adminNavItems = hasLiveDatabase ? liveAdminNavItems : demoAdminNavItems;
 
   const activeItems = isAdmin ? adminNavItems : userNavItems;
 
@@ -197,7 +248,7 @@ function DashboardLayoutInner({
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAF9] text-[#111111] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F8FAF9] dark:bg-[#0D1410] text-[#111111] dark:text-[#F1F5F2] flex flex-col lg:flex-row">
       {/* 1) MOBILE / TABLET TOP BAR (<1024px) */}
       <header className="lg:hidden h-16 bg-white border-b border-black/[0.06] sticky top-0 z-40 px-4 flex items-center justify-between no-print shadow-sm">
         <div className="flex items-center gap-3">

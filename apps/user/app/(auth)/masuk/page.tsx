@@ -18,7 +18,7 @@ interface PageProps {
 export default async function MasukPage({ searchParams }: PageProps) {
   const user = await getCurrentUserProfile();
   if (user) {
-    redirect("/dashboard");
+    redirect(user.role === "admin" ? "/dashboard/admin" : "/dashboard");
   }
 
   const resolvedSearchParams = await searchParams;

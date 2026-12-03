@@ -26,6 +26,26 @@ export function sanitizeNext(next: string | null | undefined): string {
 }
 
 /**
+ * Sanitasi parameter redirect 'next' khusus login Admin.
+ * Hanya mengizinkan path internal di bawah '/dashboard/admin' (selain '/dashboard/admin/403')
+ * untuk mencegah Open Redirect maupun pengalihan ke halaman non-admin.
+ */
+export function sanitizeAdminNext(next: string | null | undefined): string {
+  if (
+    typeof next === "string" &&
+    !next.startsWith("//") &&
+    !next.includes("\\") &&
+    !next.includes("://") &&
+    (next === "/dashboard/admin" || next.startsWith("/dashboard/admin/")) &&
+    next !== "/dashboard/admin/403" &&
+    !next.startsWith("/dashboard/admin/403/")
+  ) {
+    return next;
+  }
+  return "/dashboard/admin";
+}
+
+/**
  * Menerjemahkan pesan error dari Supabase Auth menjadi pesan Bahasa Indonesia yang ramah pengguna.
  */
 export function terjemahAuthError(error: unknown): string {

@@ -1,43 +1,51 @@
 import React from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
 import { getCurrentUserProfile } from "@/server/services/auth";
 import { getAdminPengguna } from "@/server/services/admin";
-import { AdminPenggunaClient } from "@/components/features/admin/AdminPenggunaClient";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { AdminUsersHub } from "@/components/admin/features/users/AdminUsersHub";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Daftar Pengguna | Dari Sisa Jadi Nilai",
-  description: "Daftar pengguna terdaftar di platform.",
+  title: "Manajemen Pengguna · Sirkula",
+  description: "Manajemen akun pengguna, verifikasi mitra, dan peran di Sirkula.",
 };
 
 export default async function AdminPenggunaPage() {
-  const user = await getCurrentUserProfile();
-  if (!user) {
-    redirect("/masuk?next=/dashboard/admin/pengguna");
+  const isDemoAllowed =
+    process.env.NODE_ENV !== "production" && !isSupabaseConfigured();
+
+  if (isDemoAllowed) {
+    return (
+      <AdminUsersHub
+        liveItems={[]}
+        liveError={null}
+        hasLiveDatabase={false}
+      />
+    );
   }
 
+  if (!isSupabaseConfigured()) {
+    redirect("/admin/masuk?next=%2Fdashboard%2Fadmin%2Fpengguna");
+  }
+
+  const user = await getCurrentUserProfile();
+  if (!user) {
+    redirect("/admin/masuk?next=%2Fdashboard%2Fadmin%2Fpengguna");
+  }
   if (user.role !== "admin") {
-    return (
-      <div className="w-full max-w-2xl mx-auto py-8 animate-fade-in">
-        <div className="bg-white rounded-[28px] border border-black/[0.08] p-8 sm:p-10 text-center shadow-sm">
-          <div className="w-12 h-12 rounded-full bg-[#111111] text-white flex items-center justify-center mx-auto mb-4">
-            <ShieldAlert className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <h1 className="text-xl font-extrabold text-[#111111] mb-2">
-            Halaman ini khusus Admin.
-          </h1>
-          <p className="text-sm text-muted">
-            Kamu tidak memiliki izin untuk mengakses daftar pengguna.
-          </p>
-        </div>
-      </div>
-    );
+    redirect("/dashboard/admin/403");
   }
 
   const { data, error } = await getAdminPengguna();
 
-  return <AdminPenggunaClient items={data} loadError={error} />;
+  return (
+    <AdminUsersHub
+      liveItems={data}
+      liveError={error}
+      hasLiveDatabase={true}
+    />
+  );
 }
