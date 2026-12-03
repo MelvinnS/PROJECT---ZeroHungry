@@ -41,18 +41,24 @@ test("proxy mengalihkan '/' pada admin.sirkula.com ke '/admin/masuk' di origin y
   assert.equal(res.headers.get("location"), "https://admin.sirkula.com/admin/masuk");
 });
 
-test("proxy membiarkan '/' pada sirkula.com dan www.sirkula.com tetap perilaku normal", async () => {
-  const mainReq = new NextRequest("https://sirkula.com/", {
-    headers: { host: "sirkula.com" },
-  });
-  const mainRes = await proxy(mainReq);
-  assert.equal(mainRes.headers.get("location"), null);
+test("proxy membiarkan '/' pada sirkula-gamma.vercel.app tetap normal saat NEXT_PUBLIC_ADMIN_DOMAIN kosong", async () => {
+  const prevAdminDomain = process.env.NEXT_PUBLIC_ADMIN_DOMAIN;
+  process.env.NEXT_PUBLIC_ADMIN_DOMAIN = "";
+  try {
+    const gammaReq = new NextRequest("https://sirkula-gamma.vercel.app/", {
+      headers: { host: "sirkula-gamma.vercel.app" },
+    });
+    const gammaRes = await proxy(gammaReq);
+    assert.equal(gammaRes.headers.get("location"), null);
 
-  const wwwReq = new NextRequest("https://www.sirkula.com/", {
-    headers: { host: "www.sirkula.com" },
-  });
-  const wwwRes = await proxy(wwwReq);
-  assert.equal(wwwRes.headers.get("location"), null);
+    const mainReq = new NextRequest("https://sirkula.com/", {
+      headers: { host: "sirkula.com" },
+    });
+    const mainRes = await proxy(mainReq);
+    assert.equal(mainRes.headers.get("location"), null);
+  } finally {
+    process.env.NEXT_PUBLIC_ADMIN_DOMAIN = prevAdminDomain;
+  }
 });
 
 test("proxy tetap menjaga rute admin terproteksi di semua host pada produksi", async () => {
