@@ -46,6 +46,34 @@ export function sanitizeAdminNext(next: string | null | undefined): string {
 }
 
 /**
+ * Membangun URL callback konfirmasi email/autentikasi menggunakan origin
+ * request saat ini secara dinamis (tanpa hardcode localhost atau vercel.app).
+ */
+export function buildAuthCallbackUrl(
+  origin: string | null | undefined,
+  nextPath?: string | null
+): string | undefined {
+  const rawOrigin =
+    (typeof origin === "string" && origin.trim()) ||
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "";
+
+  if (!rawOrigin) return undefined;
+
+  let parsedOrigin: string;
+  try {
+    parsedOrigin = new URL(rawOrigin).origin;
+  } catch {
+    return undefined;
+  }
+
+  const safeNext = sanitizeNext(nextPath);
+  const callbackUrl = new URL("/auth/callback", parsedOrigin);
+  callbackUrl.searchParams.set("next", safeNext);
+  return callbackUrl.toString();
+}
+
+/**
  * Menerjemahkan pesan error dari Supabase Auth menjadi pesan Bahasa Indonesia yang ramah pengguna.
  */
 export function terjemahAuthError(error: unknown): string {

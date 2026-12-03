@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { sanitizeAdminNext } from "@/lib/auth-client";
+import { isAdminSubdomainHost } from "@/lib/admin/host-routing";
 
 function isAdminLoginRoute(pathname: string): boolean {
   return pathname === "/admin/masuk" || pathname.startsWith("/admin/masuk/");
@@ -39,6 +40,23 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("x-sirkula-demo-admin");
   requestHeaders.set("x-sirkula-pathname", pathname);
+
+  // Routing berbasis host: kunjungan "/" pada admin.<domain> diarahkan ke /admin/masuk
+  // di origin yang sama. Guard sesi + role server tetap berlaku penuh di semua host.
+  const rawHost =
+    request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
+    request.nextUrl.hostname;
+
+  if (
+    pathname === "/" &&
+    isAdminSubdomainHost(rawHost, process.env.NEXT_PUBLIC_ADMIN_DOMAIN)
+  ) {
+    const adminLoginUrl = request.nextUrl.clone();
+    adminLoginUrl.pathname = "/admin/masuk";
+    adminLoginUrl.search = "";
+    return NextResponse.redirect(adminLoginUrl);
+  }
 
   // /admin/masuk tidak boleh terkena guard tamu agar bebas redirect loop
   if (isAdminLoginRoute(pathname)) {

@@ -90,7 +90,7 @@ function DashboardLayoutInner({
     } catch {
       // safe fallback
     }
-    router.push("/");
+    router.push(isAdmin ? "/admin/masuk" : "/");
     router.refresh();
   };
 

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
-import { terjemahAuthError } from "@/lib/auth-client";
+import { buildAuthCallbackUrl, terjemahAuthError } from "@/lib/auth-client";
 import { Button } from "@/components/ui/Button";
 
 interface AuthCardProps {
@@ -168,10 +168,15 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
     try {
       const supabase = createClient();
+      const emailRedirectTo = buildAuthCallbackUrl(
+        typeof window !== "undefined" ? window.location.origin : undefined,
+        nextUrl
+      );
       const { data, error } = await supabase.auth.signUp({
         email: daftarEmail.trim(),
         password: daftarPassword,
         options: {
+          ...(emailRedirectTo ? { emailRedirectTo } : {}),
           data: {
             nama: trimmedNama,
             role: role === "usaha" ? "usaha" : "rumah_tangga",
