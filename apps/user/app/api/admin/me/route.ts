@@ -38,11 +38,16 @@ export async function GET() {
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("id, nama, role")
+      .select("id, nama, role, is_super_admin, status")
       .eq("id", user.id)
       .single();
 
-    if (profileError || !profile || profile.role !== "admin") {
+    if (
+      profileError ||
+      !profile ||
+      profile.role !== "admin" ||
+      (profile.status && profile.status !== "aktif")
+    ) {
       return NextResponse.json(
         {
           ok: false,
@@ -53,7 +58,8 @@ export async function GET() {
       );
     }
 
-    const rbacRole = "Super Admin" as const;
+    const isSuperAdmin = Boolean(profile.is_super_admin);
+    const rbacRole = isSuperAdmin ? ("Super Admin" as const) : ("Kurator Resep" as const);
 
     return NextResponse.json(
       {
@@ -62,6 +68,7 @@ export async function GET() {
           id: profile.id,
           nama: profile.nama || "Administrator",
           role: profile.role,
+          is_super_admin: isSuperAdmin,
           rbacRole,
           permissions: [...ROLE_PERMISSION_MATRIX[rbacRole]],
         },

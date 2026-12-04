@@ -49,6 +49,7 @@ function DashboardLayoutInner({
 
   const currentTab = searchParams.get("tab") || "ikhtisar";
   const isAdmin = role === "admin";
+  const isSuperAdmin = isAdmin && Boolean(profil?.is_super_admin);
 
   // Tutup drawer saat rute berubah
   const currentSearch = searchParams.toString();
@@ -176,6 +177,16 @@ function DashboardLayoutInner({
         pathname === "/dashboard/admin/resep" ||
         pathname.startsWith("/dashboard/admin/resep/moderasi"),
     },
+    ...(isSuperAdmin
+      ? [
+          {
+            label: "Undangan Admin",
+            href: "/dashboard/admin/undangan",
+            icon: KeyRound,
+            isActive: pathname.startsWith("/dashboard/admin/undangan"),
+          },
+        ]
+      : []),
   ];
 
   const demoAdminNavItems = [
@@ -223,7 +234,9 @@ function DashboardLayoutInner({
     "Pengguna"
   ).toUpperCase();
 
-  const subDisplay = isAdmin
+  const subDisplay = isSuperAdmin
+    ? "Super Admin"
+    : isAdmin
     ? "Administrator"
     : role === "usaha"
     ? profil?.tipe_usaha

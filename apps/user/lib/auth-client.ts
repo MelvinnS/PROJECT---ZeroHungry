@@ -5,6 +5,7 @@ export interface Profil {
   id: string;
   nama: string;
   role: RolePengguna;
+  is_super_admin?: boolean;
   tipe_usaha: TipeUsaha | null;
   nama_usaha: string | null;
 }

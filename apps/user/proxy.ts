@@ -4,12 +4,17 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { sanitizeAdminNext } from "@/lib/auth-client";
 import { isAdminSubdomainHost } from "@/lib/admin/host-routing";
 
-function isAdminLoginRoute(pathname: string): boolean {
-  return pathname === "/admin/masuk" || pathname.startsWith("/admin/masuk/");
+function isAdminPublicAuthRoute(pathname: string): boolean {
+  return (
+    pathname === "/admin/masuk" ||
+    pathname.startsWith("/admin/masuk/") ||
+    pathname === "/admin/daftar" ||
+    pathname.startsWith("/admin/daftar/")
+  );
 }
 
 function isProtectedAdminRoute(pathname: string): boolean {
-  if (isAdminLoginRoute(pathname)) return false;
+  if (isAdminPublicAuthRoute(pathname)) return false;
   return (
     pathname === "/dashboard/admin" ||
     pathname.startsWith("/dashboard/admin/") ||
@@ -58,8 +63,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(adminLoginUrl);
   }
 
-  // /admin/masuk tidak boleh terkena guard tamu agar bebas redirect loop
-  if (isAdminLoginRoute(pathname)) {
+  // /admin/masuk dan /admin/daftar tidak boleh terkena guard tamu agar bebas redirect loop
+  if (isAdminPublicAuthRoute(pathname)) {
     return NextResponse.next({
       request: { headers: requestHeaders },
     });

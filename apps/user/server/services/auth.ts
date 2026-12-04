@@ -28,17 +28,20 @@ export async function getCurrentUserProfile(): Promise<Profil | null> {
     // Coba ambil dari tabel public.profiles
     const { data: profileData, error: profileError } = await supabase
       .from("profiles")
-      .select("id, nama, role, tipe_usaha, nama_usaha")
+      .select("id, nama, role, is_super_admin, tipe_usaha, nama_usaha")
       .eq("id", user.id)
       .single();
 
     if (!profileError && profileData) {
+      const normalizedRole = (["rumah_tangga", "usaha", "admin"].includes(profileData.role)
+        ? profileData.role
+        : "rumah_tangga") as RolePengguna;
       return {
         id: profileData.id,
         nama: profileData.nama || "Pengguna",
-        role: (["rumah_tangga", "usaha", "admin"].includes(profileData.role)
-          ? profileData.role
-          : "rumah_tangga") as RolePengguna,
+        role: normalizedRole,
+        is_super_admin:
+          normalizedRole === "admin" && Boolean(profileData.is_super_admin),
         tipe_usaha: (profileData.tipe_usaha as TipeUsaha) || null,
         nama_usaha: profileData.nama_usaha || null,
       };
@@ -56,6 +59,7 @@ export async function getCurrentUserProfile(): Promise<Profil | null> {
         user.email?.split("@")[0] ||
         "Pengguna",
       role: fallbackRole,
+      is_super_admin: false,
       tipe_usaha:
         fallbackRole === "usaha" && (meta.tipe_usaha === "UMKM" || meta.tipe_usaha === "Petani")
           ? meta.tipe_usaha

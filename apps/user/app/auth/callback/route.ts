@@ -24,6 +24,11 @@ function buildErrorFallbackUrl(
   safeNext: string,
   errorCode: string
 ): URL {
+  if (safeNext.startsWith("/admin/daftar")) {
+    const fallback = new URL("/admin/daftar", origin);
+    fallback.searchParams.set("auth_error", errorCode);
+    return fallback;
+  }
   const isAdminTarget = isAdminRoutePath(safeNext);
   const targetPath = isAdminTarget ? "/admin/masuk" : "/masuk";
   const fallback = new URL(targetPath, origin);
