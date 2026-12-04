@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Eye,
@@ -220,6 +221,14 @@ export const AdminAuthCard: React.FC<AdminAuthCardProps> = ({
                 {errors.password}
               </p>
             )}
+            <div className="mt-2 flex justify-end">
+              <Link
+                href="/lupa-sandi?from=admin"
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                Lupa kata sandi?
+              </Link>
+            </div>
           </div>
 
           <div className="pt-2">

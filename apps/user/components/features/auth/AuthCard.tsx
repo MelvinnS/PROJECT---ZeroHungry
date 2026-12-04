@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -102,19 +103,31 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     setIsLoading(true);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: masukEmail.trim(),
-        password: masukPassword,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          email: masukEmail.trim(),
+          password: masukPassword,
+          next: nextUrl,
+        }),
       });
 
-      if (error) {
-        setServerError(terjemahAuthError(error));
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json?.ok) {
+        setServerError(
+          typeof json?.error === "string"
+            ? json.error
+            : "Email atau kata sandi salah."
+        );
         setIsLoading(false);
         return;
       }
 
-      window.location.assign(nextUrl);
+      window.location.assign(
+        typeof json.redirectTo === "string" ? json.redirectTo : nextUrl
+      );
     } catch (err) {
       setServerError(terjemahAuthError(err));
       setIsLoading(false);
@@ -368,6 +381,14 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                   {errors.masukPassword}
                 </p>
               )}
+              <div className="mt-2 flex justify-end">
+                <Link
+                  href="/lupa-sandi"
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  Lupa kata sandi?
+                </Link>
+              </div>
             </div>
 
             <div className="pt-2">

@@ -3,6 +3,10 @@ import { z } from "zod";
 import { createClient } from "@/server/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { sanitizeAdminNext } from "@/lib/auth-client";
+import {
+  checkPersistentLoginRateLimit,
+  recordPersistentLoginAttempt,
+} from "@/server/services/login-rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,52 +17,7 @@ const AdminLoginSchema = z.object({
   next: z.string().optional(),
 });
 
-// Pembatasan percobaan gagal in-memory sederhana per IP (tanpa dependency tambahan)
-const MAX_FAILED_ATTEMPTS = 5;
-const WINDOW_MS = 10 * 60 * 1000; // 10 menit
 const MIN_FAIL_DELAY_MS = 400;
-
-interface AttemptEntry {
-  count: number;
-  windowStart: number;
-}
-
-const failedAttempts = new Map<string, AttemptEntry>();
-
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
-}
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  for (const [key, entry] of failedAttempts.entries()) {
-    if (now - entry.windowStart > WINDOW_MS) {
-      failedAttempts.delete(key);
-    }
-  }
-  const current = failedAttempts.get(ip);
-  if (!current) return false;
-  return current.count >= MAX_FAILED_ATTEMPTS;
-}
-
-function recordFailure(ip: string): void {
-  const now = Date.now();
-  const current = failedAttempts.get(ip);
-  if (!current || now - current.windowStart > WINDOW_MS) {
-    failedAttempts.set(ip, { count: 1, windowStart: now });
-  } else {
-    current.count += 1;
-  }
-}
-
-function clearFailures(ip: string): void {
-  failedAttempts.delete(ip);
-}
 
 async function ensureMinimumElapsed(startedAt: number): Promise<void> {
   const elapsed = Date.now() - startedAt;
@@ -81,19 +40,6 @@ export async function POST(req: NextRequest) {
           kode: "config",
         },
         { status: 503 }
-      );
-    }
-
-    const ip = getClientIp(req);
-    if (isRateLimited(ip)) {
-      await ensureMinimumElapsed(startedAt);
-      return NextResponse.json(
-        {
-          ok: false,
-          error: "Terlalu banyak percobaan masuk. Coba lagi beberapa saat.",
-          kode: "rate_limit",
-        },
-        { status: 429 }
       );
     }
 
@@ -126,6 +72,26 @@ export async function POST(req: NextRequest) {
     const { email, password, next } = parsed.data;
     const supabase = await createClient();
 
+    // Rate limit persisten berbasis database: maks 5 gagal per email-hash atau IP-hash per 15 menit
+    const rate = await checkPersistentLoginRateLimit(
+      supabase,
+      "admin",
+      email,
+      req.headers
+    );
+
+    if (rate.blocked) {
+      await ensureMinimumElapsed(startedAt);
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.",
+          kode: "rate_limit",
+        },
+        { status: 429 }
+      );
+    }
+
     const { data: authData, error: signInError } =
       await supabase.auth.signInWithPassword({
         email,
@@ -134,7 +100,13 @@ export async function POST(req: NextRequest) {
 
     // Pesan generik yang sama untuk email tidak terdaftar, sandi salah, maupun belum konfirmasi
     if (signInError || !authData.user) {
-      recordFailure(ip);
+      await recordPersistentLoginAttempt(
+        supabase,
+        "admin",
+        rate.emailHash,
+        rate.ipHash,
+        false
+      );
       await ensureMinimumElapsed(startedAt);
       return NextResponse.json(
         {
@@ -154,9 +126,14 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (profileError || !profile || profile.role !== "admin") {
-      // Hapus sesi segera di server agar cookie autentikasi dibersihkan
       await supabase.auth.signOut();
-      recordFailure(ip);
+      await recordPersistentLoginAttempt(
+        supabase,
+        "admin",
+        rate.emailHash,
+        rate.ipHash,
+        false
+      );
       await ensureMinimumElapsed(startedAt);
       return NextResponse.json(
         {
@@ -170,7 +147,13 @@ export async function POST(req: NextRequest) {
 
     if (profile.status && profile.status !== "aktif") {
       await supabase.auth.signOut();
-      recordFailure(ip);
+      await recordPersistentLoginAttempt(
+        supabase,
+        "admin",
+        rate.emailHash,
+        rate.ipHash,
+        false
+      );
       await ensureMinimumElapsed(startedAt);
       return NextResponse.json(
         {
@@ -182,7 +165,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    clearFailures(ip);
+    await recordPersistentLoginAttempt(
+      supabase,
+      "admin",
+      rate.emailHash,
+      rate.ipHash,
+      true
+    );
     const redirectTo = sanitizeAdminNext(next);
 
     return NextResponse.json(

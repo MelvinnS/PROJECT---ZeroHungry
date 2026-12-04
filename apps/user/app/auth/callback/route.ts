@@ -10,6 +10,8 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const RECOVERY_COOKIE_NAME = "sirkula_recovery_session";
+
 const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
   "signup",
   "invite",
@@ -19,11 +21,25 @@ const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
   "email",
 ]);
 
+function isRecoveryTarget(safeNext: string, rawType: EmailOtpType | null): boolean {
+  return (
+    rawType === "recovery" ||
+    safeNext === "/atur-ulang-sandi" ||
+    safeNext.startsWith("/atur-ulang-sandi?")
+  );
+}
+
 function buildErrorFallbackUrl(
   origin: string,
   safeNext: string,
-  errorCode: string
+  errorCode: string,
+  isRecovery: boolean
 ): URL {
+  if (isRecovery) {
+    const fallback = new URL("/lupa-sandi", origin);
+    fallback.searchParams.set("auth_error", errorCode);
+    return fallback;
+  }
   if (safeNext.startsWith("/admin/daftar")) {
     const fallback = new URL("/admin/daftar", origin);
     fallback.searchParams.set("auth_error", errorCode);
@@ -54,8 +70,27 @@ function classifyCallbackError(rawMessage?: string | null): string {
   return "auth_callback_failed";
 }
 
+function buildSuccessRedirect(
+  origin: string,
+  safeNext: string,
+  isRecovery: boolean
+): NextResponse {
+  const destination = isRecovery ? "/atur-ulang-sandi" : safeNext;
+  const response = NextResponse.redirect(new URL(destination, origin));
+  if (isRecovery) {
+    response.cookies.set(RECOVERY_COOKIE_NAME, "1", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 15 * 60, // 15 menit
+    });
+  }
+  return response;
+}
+
 /**
- * Route callback autentikasi & konfirmasi email Supabase.
+ * Route callback autentikasi, konfirmasi email, & pemulihan kata sandi Supabase.
  * Selalu melakukan redirect relatif terhadap origin request aktual
  * (mis. https://sirkula-gamma.vercel.app), bukan URL hardcode.
  */
@@ -65,6 +100,7 @@ export async function GET(request: NextRequest) {
   const tokenHash = searchParams.get("token_hash");
   const rawType = searchParams.get("type") as EmailOtpType | null;
   const safeNext = sanitizeNext(searchParams.get("next"));
+  const recoveryFlow = isRecoveryTarget(safeNext, rawType);
   const upstreamError =
     searchParams.get("error_code") ||
     searchParams.get("error") ||
@@ -72,7 +108,14 @@ export async function GET(request: NextRequest) {
 
   if (!isSupabaseConfigured()) {
     return NextResponse.redirect(
-      new URL(isAdminRoutePath(safeNext) ? "/admin/masuk" : "/masuk", request.nextUrl.origin)
+      new URL(
+        recoveryFlow
+          ? "/lupa-sandi"
+          : isAdminRoutePath(safeNext)
+          ? "/admin/masuk"
+          : "/masuk",
+        request.nextUrl.origin
+      )
     );
   }
 
@@ -81,7 +124,8 @@ export async function GET(request: NextRequest) {
       buildErrorFallbackUrl(
         request.nextUrl.origin,
         safeNext,
-        classifyCallbackError(upstreamError)
+        classifyCallbackError(upstreamError),
+        recoveryFlow
       )
     );
   }
@@ -94,8 +138,10 @@ export async function GET(request: NextRequest) {
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
-        return NextResponse.redirect(
-          new URL(safeNext, request.nextUrl.origin)
+        return buildSuccessRedirect(
+          request.nextUrl.origin,
+          safeNext,
+          recoveryFlow
         );
       }
       errorCode = classifyCallbackError(error.message);
@@ -105,8 +151,10 @@ export async function GET(request: NextRequest) {
         token_hash: tokenHash,
       });
       if (!error) {
-        return NextResponse.redirect(
-          new URL(safeNext, request.nextUrl.origin)
+        return buildSuccessRedirect(
+          request.nextUrl.origin,
+          safeNext,
+          recoveryFlow
         );
       }
       errorCode = classifyCallbackError(error.message);
@@ -118,6 +166,11 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.redirect(
-    buildErrorFallbackUrl(request.nextUrl.origin, safeNext, errorCode)
+    buildErrorFallbackUrl(
+      request.nextUrl.origin,
+      safeNext,
+      errorCode,
+      recoveryFlow
+    )
   );
 }

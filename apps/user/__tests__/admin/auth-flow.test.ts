@@ -96,6 +96,26 @@ test("buildAuthCallbackUrl menghasilkan URL callback pada origin produksi", () =
     buildAuthCallbackUrl("https://sirkula-gamma.vercel.app", "/dashboard"),
     "https://sirkula-gamma.vercel.app/auth/callback?next=%2Fdashboard"
   );
+  assert.equal(
+    buildAuthCallbackUrl("https://sirkula-gamma.vercel.app", "/atur-ulang-sandi"),
+    "https://sirkula-gamma.vercel.app/auth/callback?next=%2Fatur-ulang-sandi"
+  );
+});
+
+test("proxy mengizinkan akses ke /lupa-sandi dan /atur-ulang-sandi tanpa redirect login", async () => {
+  const prevNodeEnv = process.env.NODE_ENV;
+  (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+  try {
+    const forgotReq = new NextRequest("https://sirkula-gamma.vercel.app/lupa-sandi");
+    const forgotRes = await proxy(forgotReq);
+    assert.equal(forgotRes.headers.get("location"), null);
+
+    const resetReq = new NextRequest("https://sirkula-gamma.vercel.app/atur-ulang-sandi");
+    const resetRes = await proxy(resetReq);
+    assert.equal(resetRes.headers.get("location"), null);
+  } finally {
+    (process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv;
+  }
 });
 
 test("parsePublicEnv tidak jatuh ke mode demo di produksi saat Supabase siap", () => {
