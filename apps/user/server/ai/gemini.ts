@@ -56,7 +56,7 @@ export async function panggilGeminiRantai<T>({
         return null;
       }
 
-      const timeoutMs = Math.min(20000, attemptRemaining);
+      const timeoutMs = Math.min(28000, attemptRemaining);
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
       const payload = {
