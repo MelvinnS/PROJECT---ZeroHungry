@@ -178,3 +178,23 @@ Jalankan dari root repositori:
    npm run verify:skor
    npm run verify:chef
    ```
+
+---
+
+## Batasan
+
+- **Panel Admin (Segera Hadir di Produksi)**: Sembilan halaman admin (`/dashboard/admin/peta-kuliner`, `/dashboard/admin/konten-edukasi`, `/dashboard/admin/resep/baru`, `/dashboard/admin/roles`, `/dashboard/admin/settings`, `/dashboard/admin/reports`, `/dashboard/admin/ai-monitoring`, `/dashboard/admin/landing-editor`, dan `/dashboard/admin/notifications`) masih berstatus placeholder *Segera Hadir* pada mode produksi Supabase.
+- **Layanan Tier Gratis**: Proyek Supabase Free Tier akan otomatis *pause* setelah 7 hari tanpa aktivitas; pengiriman email bawaan Supabase (seperti reset kata sandi) dibatasi sekitar 2 email per jam; panggilan Gemini API mengikuti kuota gratis Google AI Studio (otomatis jatuh ke Mode Contoh lokal bila kuota habis atau timeout).
+- **Tanpa CAPTCHA**: Pendaftaran akun terbuka tanpa CAPTCHA; perlindungan brute-force pada login dan penukaran kode undangan ditangani oleh rate limit persisten berbasis database.
+
+---
+
+## Tim Pengembang
+
+| Nama | Peran | GitHub |
+|---|---|---|
+| WagyuuA5 | Fullstack | [WagyuuA5](https://github.com/WagyuuA5) |
+| Melvin Andrea | Frontend | [MelvinnS](https://github.com/MelvinnS) |
+| Ghaisan | Frontend | [ghaisanSnoze](https://github.com/ghaisanSnoze) |
+| Ariq | Pengurus Alur Proyek | — |
+
