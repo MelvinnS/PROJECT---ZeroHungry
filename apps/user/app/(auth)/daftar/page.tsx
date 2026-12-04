@@ -8,6 +8,8 @@ import {
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { AuthCard } from "@/components/features/auth/AuthCard";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Daftar | Dari Sisa Jadi Nilai",
   description: "Daftar akun gratis di Dari Sisa Jadi Nilai untuk rumah tangga dan pelaku usaha pangan lokal.",
