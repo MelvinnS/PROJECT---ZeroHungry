@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-primary: #1B6B3A;
@@ -10,6 +11,19 @@
   --color-success: #1B6B3A;
   --color-warning: #F7B731;
   --color-danger: #D64545;
+
+  /* Token semantik tambahan untuk panel admin Sirkula (tidak mengubah palet user) */
+  --color-bg-page: var(--bg-page, #F8FAF9);
+  --color-bg-card: var(--bg-card, #FFFFFF);
+  --color-bg-inner: var(--bg-inner, #FFFFFF);
+  --color-bg-input: var(--bg-input, #F6F6F5);
+  --color-bg-soft: var(--bg-soft, #F6F6F5);
+  --color-ink-2: var(--text-2, #4B5563);
+  --color-border-subtle: var(--border-subtle, #EAEAE7);
+  --color-amber-bg: var(--amber-bg, #FFF1D6);
+  --color-amber-text: var(--amber-text, #B45309);
+  --color-blue-bg: var(--blue-bg, #DCEBFF);
+  --color-blue-text: var(--blue-text, #1D4ED8);
 
   --font-sans: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

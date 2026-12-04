@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getCurrentUserProfile, sanitizeNext } from "@/server/services/auth";
+import {
+  getCallbackErrorMessage,
+  getCurrentUserProfile,
+  sanitizeNext,
+} from "@/server/services/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { AuthCard } from "@/components/features/auth/AuthCard";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Masuk | Dari Sisa Jadi Nilai",
@@ -12,17 +18,19 @@ export const metadata: Metadata = {
 interface PageProps {
   searchParams: Promise<{
     next?: string;
+    auth_error?: string;
   }>;
 }
 
 export default async function MasukPage({ searchParams }: PageProps) {
   const user = await getCurrentUserProfile();
   if (user) {
-    redirect("/dashboard");
+    redirect(user.role === "admin" ? "/dashboard/admin" : "/dashboard");
   }
 
   const resolvedSearchParams = await searchParams;
   const nextUrl = sanitizeNext(resolvedSearchParams?.next);
+  const initialError = getCallbackErrorMessage(resolvedSearchParams?.auth_error);
   const isConfigured = isSupabaseConfigured();
 
   return (
@@ -31,6 +39,7 @@ export default async function MasukPage({ searchParams }: PageProps) {
         tabAwal="masuk"
         nextUrl={nextUrl}
         isConfigured={isConfigured}
+        initialError={initialError}
       />
     </div>
   );

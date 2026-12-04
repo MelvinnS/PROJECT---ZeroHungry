@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -13,19 +14,21 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
-import { terjemahAuthError } from "@/lib/auth-client";
+import { buildAuthCallbackUrl, terjemahAuthError } from "@/lib/auth-client";
 import { Button } from "@/components/ui/Button";
 
 interface AuthCardProps {
   tabAwal: "masuk" | "daftar";
   nextUrl: string;
   isConfigured: boolean;
+  initialError?: string | null;
 }
 
 export const AuthCard: React.FC<AuthCardProps> = ({
   tabAwal,
   nextUrl,
   isConfigured,
+  initialError = null,
 }) => {
   const router = useRouter();
   const [tab, setTab] = useState<"masuk" | "daftar">(tabAwal);
@@ -46,7 +49,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
   // Feedback State
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(initialError);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -75,7 +78,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   // Submit Masuk
   const handleSubmitMasuk = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isConfigured) return;
+    if (!isConfigured || isLoading) return;
 
     const newErrors: Record<string, string> = {};
     if (!masukEmail.trim()) {
@@ -100,20 +103,31 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     setIsLoading(true);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: masukEmail.trim(),
-        password: masukPassword,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          email: masukEmail.trim(),
+          password: masukPassword,
+          next: nextUrl,
+        }),
       });
 
-      if (error) {
-        setServerError(terjemahAuthError(error));
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json?.ok) {
+        setServerError(
+          typeof json?.error === "string"
+            ? json.error
+            : "Email atau kata sandi salah."
+        );
         setIsLoading(false);
         return;
       }
 
-      router.push(nextUrl);
-      router.refresh();
+      window.location.assign(
+        typeof json.redirectTo === "string" ? json.redirectTo : nextUrl
+      );
     } catch (err) {
       setServerError(terjemahAuthError(err));
       setIsLoading(false);
@@ -123,7 +137,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   // Submit Daftar
   const handleSubmitDaftar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isConfigured) return;
+    if (!isConfigured || isLoading) return;
 
     const newErrors: Record<string, string> = {};
     const trimmedNama = daftarNama.trim();
@@ -168,10 +182,15 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
     try {
       const supabase = createClient();
+      const emailRedirectTo = buildAuthCallbackUrl(
+        typeof window !== "undefined" ? window.location.origin : undefined,
+        nextUrl
+      );
       const { data, error } = await supabase.auth.signUp({
         email: daftarEmail.trim(),
         password: daftarPassword,
         options: {
+          ...(emailRedirectTo ? { emailRedirectTo } : {}),
           data: {
             nama: trimmedNama,
             role: role === "usaha" ? "usaha" : "rumah_tangga",
@@ -188,16 +207,14 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       }
 
       if (data.session) {
-        router.push(nextUrl);
-        router.refresh();
+        window.location.assign(nextUrl);
       } else if (data.user) {
         setSuccessMessage(
           "Pendaftaran berhasil. Cek email kamu untuk konfirmasi, lalu masuk."
         );
         setIsLoading(false);
       } else {
-        router.push(nextUrl);
-        router.refresh();
+        window.location.assign(nextUrl);
       }
     } catch (err) {
       setServerError(terjemahAuthError(err));
@@ -364,6 +381,14 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                   {errors.masukPassword}
                 </p>
               )}
+              <div className="mt-2 flex justify-end">
+                <Link
+                  href="/lupa-sandi"
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  Lupa kata sandi?
+                </Link>
+              </div>
             </div>
 
             <div className="pt-2">

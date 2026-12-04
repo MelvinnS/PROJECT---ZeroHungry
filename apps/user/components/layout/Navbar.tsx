@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Menu, X, LogOut } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
@@ -41,7 +41,6 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
   const [prevPathname, setPrevPathname] = useState(pathname);
 
   // Sesuaikan state jika rute berganti (pola resmi React untuk reset state saat route berubah)
@@ -89,8 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null }) => {
     } catch {
       // Penanganan aman jika gagal
     }
-    router.push("/");
-    router.refresh();
+    window.location.assign("/");
   };
 
   const namaDepan = user?.nama?.trim().split(" ")[0] || "Pengguna";

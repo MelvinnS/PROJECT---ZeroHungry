@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
@@ -11,8 +10,6 @@ interface SignOutButtonProps {
 }
 
 export const SignOutButton: React.FC<SignOutButtonProps> = ({ className = "" }) => {
-  const router = useRouter();
-
   const handleSignOut = async () => {
     try {
       const supabase = createClient();
@@ -20,8 +17,7 @@ export const SignOutButton: React.FC<SignOutButtonProps> = ({ className = "" }) 
     } catch {
       // safe fallback
     }
-    router.push("/");
-    router.refresh();
+    window.location.assign("/");
   };
 
   return (

@@ -1,0 +1,35 @@
+{
+  "summary": [
+    {
+      "viewport": "360x800",
+      "theme": "light",
+      "violations": 0
+    },
+    {
+      "viewport": "360x800",
+      "theme": "dark",
+      "violations": 0
+    },
+    {
+      "viewport": "768x1024",
+      "theme": "light",
+      "violations": 0
+    },
+    {
+      "viewport": "768x1024",
+      "theme": "dark",
+      "violations": 0
+    },
+    {
+      "viewport": "1440x900",
+      "theme": "light",
+      "violations": 0
+    },
+    {
+      "viewport": "1440x900",
+      "theme": "dark",
+      "violations": 0
+    }
+  ],
+  "violations": []
+}

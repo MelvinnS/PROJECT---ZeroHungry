@@ -280,7 +280,11 @@ export const AdminResepClient: React.FC<AdminResepClientProps> = ({
         <div className="bg-white rounded-[28px] border border-black/[0.06] p-10 text-center shadow-sm">
           <Clock className="w-8 h-8 text-[#133E2B] mx-auto mb-3" />
           <p className="font-bold text-base text-[#111111]">
-            Tidak ada resep berstatus {activeStatus}.
+            {searchQuery.trim()
+              ? "Tidak ada resep yang cocok dengan pencarian."
+              : activeStatus === "menunggu"
+              ? "Tidak ada resep yang menunggu"
+              : `Tidak ada resep berstatus ${activeStatus}.`}
           </p>
         </div>
       ) : (
