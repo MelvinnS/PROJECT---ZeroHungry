@@ -197,7 +197,7 @@ export function SecurityTabPanel({ fullName, email }: SecurityTabPanelProps) {
               Rahasia demo disimpan di peramban; di produksi wajib dikelola di
               server.{" "}
               <Link
-                href="/dashboard/admin/masuk"
+                href="/admin/masuk"
                 className="font-bold underline hover:opacity-80"
               >
                 Uji Alur Masuk 3 Langkah &rarr;

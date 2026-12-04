@@ -146,10 +146,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Verifikasi role HANYA dari tabel public.profiles di server
+    // Verifikasi role & status akun HANYA dari tabel public.profiles di server
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, status")
       .eq("id", authData.user.id)
       .single();
 
@@ -163,6 +163,20 @@ export async function POST(req: NextRequest) {
           ok: false,
           error: "Akun ini tidak memiliki akses admin.",
           kode: "forbidden",
+        },
+        { status: 403 }
+      );
+    }
+
+    if (profile.status && profile.status !== "aktif") {
+      await supabase.auth.signOut();
+      recordFailure(ip);
+      await ensureMinimumElapsed(startedAt);
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Akun admin ini tidak aktif atau sedang ditangguhkan.",
+          kode: "inactive",
         },
         { status: 403 }
       );

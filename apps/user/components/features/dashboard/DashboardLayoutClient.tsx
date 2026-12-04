@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   LayoutGrid,
   BarChart2,
@@ -42,7 +42,6 @@ function DashboardLayoutInner({
 }: DashboardLayoutClientProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -85,13 +84,18 @@ function DashboardLayoutInner({
   const handleSignOut = async () => {
     setShowLogoutConfirm(false);
     try {
+      if (isAdmin) {
+        await fetch("/api/admin/auth/logout", {
+          method: "POST",
+          credentials: "same-origin",
+        });
+      }
       const supabase = createClient();
       await supabase.auth.signOut();
     } catch {
       // safe fallback
     }
-    router.push(isAdmin ? "/admin/masuk" : "/");
-    router.refresh();
+    window.location.assign(isAdmin ? "/admin/masuk" : "/");
   };
 
   const userNavItems = [

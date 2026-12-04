@@ -20,12 +20,14 @@ interface AuthCardProps {
   tabAwal: "masuk" | "daftar";
   nextUrl: string;
   isConfigured: boolean;
+  initialError?: string | null;
 }
 
 export const AuthCard: React.FC<AuthCardProps> = ({
   tabAwal,
   nextUrl,
   isConfigured,
+  initialError = null,
 }) => {
   const router = useRouter();
   const [tab, setTab] = useState<"masuk" | "daftar">(tabAwal);
@@ -46,7 +48,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
   // Feedback State
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(initialError);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -75,7 +77,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   // Submit Masuk
   const handleSubmitMasuk = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isConfigured) return;
+    if (!isConfigured || isLoading) return;
 
     const newErrors: Record<string, string> = {};
     if (!masukEmail.trim()) {
@@ -112,8 +114,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         return;
       }
 
-      router.push(nextUrl);
-      router.refresh();
+      window.location.assign(nextUrl);
     } catch (err) {
       setServerError(terjemahAuthError(err));
       setIsLoading(false);
@@ -123,7 +124,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   // Submit Daftar
   const handleSubmitDaftar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isConfigured) return;
+    if (!isConfigured || isLoading) return;
 
     const newErrors: Record<string, string> = {};
     const trimmedNama = daftarNama.trim();
@@ -193,16 +194,14 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       }
 
       if (data.session) {
-        router.push(nextUrl);
-        router.refresh();
+        window.location.assign(nextUrl);
       } else if (data.user) {
         setSuccessMessage(
           "Pendaftaran berhasil. Cek email kamu untuk konfirmasi, lalu masuk."
         );
         setIsLoading(false);
       } else {
-        router.push(nextUrl);
-        router.refresh();
+        window.location.assign(nextUrl);
       }
     } catch (err) {
       setServerError(terjemahAuthError(err));

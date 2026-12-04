@@ -9,7 +9,7 @@
     "lint": "eslint",
     "lint:i18n": "npx tsx --tsconfig tsconfig.json scripts/admin/lint-i18n.ts",
     "typecheck": "tsc --noEmit",
-    "test:admin": "npx tsx --tsconfig tsconfig.json --test __tests__/admin/admin-ui.test.ts __tests__/admin/phone-and-wilayah.test.ts __tests__/admin/ingredients-categories.test.ts __tests__/admin/culinary-news.test.ts __tests__/admin/design-system-and-period.test.ts __tests__/admin/bahan-service.test.ts __tests__/admin/host-routing.test.ts",
+    "test:admin": "npx tsx --tsconfig tsconfig.json --test __tests__/admin/admin-ui.test.ts __tests__/admin/phone-and-wilayah.test.ts __tests__/admin/ingredients-categories.test.ts __tests__/admin/culinary-news.test.ts __tests__/admin/design-system-and-period.test.ts __tests__/admin/bahan-service.test.ts __tests__/admin/host-routing.test.ts __tests__/admin/auth-flow.test.ts",
     "audit:overflow": "npx tsx --tsconfig tsconfig.json scripts/admin/audit-overflow.ts"
   },
   "dependencies": {

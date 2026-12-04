@@ -60,8 +60,11 @@ export function parsePublicEnv(
     );
   }
 
+  const isProd = process.env.NODE_ENV === "production";
   const effectiveMode: DataMode =
-    requestedMode === "supabase" && isSupabaseReady ? "supabase" : "demo";
+    (requestedMode === "supabase" || isProd) && isSupabaseReady
+      ? "supabase"
+      : "demo";
 
   return {
     requestedMode,

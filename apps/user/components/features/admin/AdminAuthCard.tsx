@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Eye,
@@ -17,18 +16,19 @@ import { sanitizeAdminNext } from "@/lib/auth-client";
 interface AdminAuthCardProps {
   nextUrl: string;
   isConfigured: boolean;
+  initialError?: string | null;
 }
 
 export const AdminAuthCard: React.FC<AdminAuthCardProps> = ({
   nextUrl,
   isConfigured,
+  initialError = null,
 }) => {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(initialError);
   const [isLoading, setIsLoading] = useState(false);
 
   const emailRef = useRef<HTMLInputElement>(null);
@@ -98,8 +98,7 @@ export const AdminAuthCard: React.FC<AdminAuthCardProps> = ({
       }
 
       const destination = sanitizeAdminNext(json.redirectTo ?? safeNext);
-      router.push(destination);
-      router.refresh();
+      window.location.assign(destination);
     } catch {
       setServerError("Terjadi gangguan jaringan. Coba lagi.");
       setIsLoading(false);

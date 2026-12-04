@@ -1,6 +1,6 @@
 /**
  * Utilitas routing berbasis host untuk memisahkan pintu masuk subdomain admin
- * (mis. admin.sirkula.com) dari domain publik utama (mis. sirkula.com)
+ * (mis. admin.example.test) dari host utama (mis. sirkula-gamma.vercel.app)
  * tanpa melemahkan guard server di rute mana pun.
  */
 
